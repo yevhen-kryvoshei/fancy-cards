@@ -1,47 +1,78 @@
 package com.ninevastudios.fancycards
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.painterResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.NavController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.ninevastudios.fancycards.navigation.Destination
+import com.ninevastudios.fancycards.navigation.NavigationAction
+import com.ninevastudios.fancycards.navigation.Navigator
+import com.ninevastudios.fancycards.screen.DetailScreen
+import com.ninevastudios.fancycards.screen.MainScreen
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.ui.tooling.preview.Preview
-
-import fancycards.composeapp.generated.resources.Res
-import fancycards.composeapp.generated.resources.compose_multiplatform
+import org.koin.compose.koinInject
 
 @Composable
 @Preview
 fun App() {
     MaterialTheme {
-        var showContent by remember { mutableStateOf(false) }
-        Column(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .safeContentPadding()
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Button(onClick = { showContent = !showContent }) {
-                Text("Click me!")
-            }
-            AnimatedVisibility(showContent) {
-                val greeting = remember { Greeting().greet() }
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+        Scaffold { innerPadding ->
+            val navController = rememberNavController()
+            val navigator = koinInject<Navigator>()
+            ObserverNavigation(navController, navigator)
+
+            NavHost(
+                navController = navController,
+                startDestination = navigator.startDestination,
+                modifier = Modifier.padding(innerPadding)
+            ) {
+                navigation<Destination.MainGraph>(
+                    startDestination = Destination.MainScreen
                 ) {
-                    Image(painterResource(Res.drawable.compose_multiplatform), null)
-                    Text("Compose: $greeting")
+                    composable<Destination.MainScreen> {
+                        MainScreen()
+                    }
+                    composable<Destination.DetailScreen> {
+                        val args = it.toRoute<Destination.DetailScreen>()
+                        DetailScreen(args.selectedCardId)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ObserverNavigation(
+    navController: NavController,
+    navigator: Navigator
+) {
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(key1 = owner.lifecycle) {
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            withContext(Dispatchers.Main.immediate) {
+                navigator.navigationActions.collect { action ->
+                    when (action) {
+                        is NavigationAction.Navigate -> navController.navigate(
+                            action.destination
+                        ) {
+                            action.navOptions(this)
+                        }
+                        NavigationAction.NavigateUp -> navController.navigateUp()
+                    }
                 }
             }
         }
