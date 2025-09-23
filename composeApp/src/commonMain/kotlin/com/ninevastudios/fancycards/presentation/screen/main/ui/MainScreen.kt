@@ -1,4 +1,4 @@
-package com.ninevastudios.fancycards.screen
+package com.ninevastudios.fancycards.presentation.screen.main.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.ninevastudios.fancycards.MainViewModel
+import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable

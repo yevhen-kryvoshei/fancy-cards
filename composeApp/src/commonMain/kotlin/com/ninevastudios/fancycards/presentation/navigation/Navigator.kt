@@ -1,4 +1,4 @@
-package com.ninevastudios.fancycards.navigation
+package com.ninevastudios.fancycards.presentation.navigation
 
 import androidx.navigation.NavOptionsBuilder
 import kotlinx.coroutines.channels.Channel
@@ -27,7 +27,8 @@ class DefaultNavigator(
         destination: Destination,
         navOptions: NavOptionsBuilder.() -> Unit
     ) {
-        _navigationActions.send(NavigationAction.Navigate(
+        _navigationActions.send(
+            NavigationAction.Navigate(
             destination = destination,
             navOptions = navOptions,
         ))

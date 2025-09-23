@@ -1,9 +1,9 @@
-package com.ninevastudios.fancycards
+package com.ninevastudios.fancycards.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ninevastudios.fancycards.navigation.Destination
-import com.ninevastudios.fancycards.navigation.Navigator
+import com.ninevastudios.fancycards.presentation.navigation.Destination
+import com.ninevastudios.fancycards.presentation.navigation.Navigator
 import kotlinx.coroutines.launch
 
 class MainViewModel(

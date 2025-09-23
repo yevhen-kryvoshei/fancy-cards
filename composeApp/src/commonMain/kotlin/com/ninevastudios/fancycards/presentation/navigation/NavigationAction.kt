@@ -1,4 +1,4 @@
-package com.ninevastudios.fancycards.navigation
+package com.ninevastudios.fancycards.presentation.navigation
 
 import androidx.navigation.NavOptionsBuilder
 
