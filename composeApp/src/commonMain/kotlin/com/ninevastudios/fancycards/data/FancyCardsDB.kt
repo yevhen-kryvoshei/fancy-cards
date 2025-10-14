@@ -56,7 +56,7 @@ data class Brand(
     val logoUri: String
 )
 
-@Entity(primaryKeys = ["cardId, brandId"])
+@Entity(primaryKeys = ["cardId", "brandId"])
 data class CardBrandCrossRef(
     val cardId: Long,
     val brandId: Long
