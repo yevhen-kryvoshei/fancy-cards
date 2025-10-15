@@ -9,7 +9,7 @@ import kotlinx.coroutines.launch
 
 class MainViewModel(
     private val navigator: Navigator,
-    private val repository: FancyCardsRepository
+    private val repository: FancyCardsRepository,
 ): ViewModel() {
 
     fun goToDetailScreen(selectedCardId: Long) {

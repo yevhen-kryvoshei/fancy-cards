@@ -1,10 +1,13 @@
 package com.ninevastudios.fancycards.data
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import com.ninevastudios.fancycards.domain.FancyCardsRepository
 import kotlinx.coroutines.flow.Flow
 
 class FancyCardsRepositoryImpl(
-    private val fancyCardsDao: FancyCardsDao
+    private val fancyCardsDao: FancyCardsDao,
+    private val dataStore: DataStore<Preferences>
 ): FancyCardsRepository {
 
     override suspend fun addUser(vararg user: User) {

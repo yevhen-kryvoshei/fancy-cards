@@ -19,6 +19,6 @@ val commonModule = module {
         DefaultNavigator(startDestination = Destination.MainGraph)
     }
     single<FancyCardsDao> { get<FancyCardsDB>().getDao() }
-    single<FancyCardsRepository> { FancyCardsRepositoryImpl(get()) }
+    single<FancyCardsRepository> { FancyCardsRepositoryImpl(get(), get()) }
     viewModelOf(::MainViewModel)
 }
