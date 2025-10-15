@@ -1,4 +1,4 @@
-package com.ninevastudios.fancycards
+package com.ninevastudios.fancycards.di
 
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
@@ -11,7 +11,10 @@ import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 
-actual val dbModule = module{
+/**
+ * Koin DI module for objects that requires iOS specific initialization.
+ */
+actual val platformModule = module{
     single<FancyCardsDB> { getFancyCardsDatabase() }
 }
 

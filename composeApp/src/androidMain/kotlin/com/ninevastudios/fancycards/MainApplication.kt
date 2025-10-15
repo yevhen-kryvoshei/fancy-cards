@@ -1,7 +1,8 @@
 package com.ninevastudios.fancycards
 
 import android.app.Application
-import com.ninevastudios.fancycards.di.appModule
+import com.ninevastudios.fancycards.di.commonModule
+import com.ninevastudios.fancycards.di.platformModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
@@ -11,7 +12,7 @@ class MainApplication: Application() {
 
         startKoin {
             androidContext(this@MainApplication)
-            modules(appModule, dbModule)
+            modules(commonModule, platformModule)
         }
     }
 }

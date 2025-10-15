@@ -12,6 +12,7 @@ import androidx.room.Query
 import androidx.room.Relation
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import kotlinx.coroutines.flow.Flow
 
 @Database(
     version = 1,
@@ -30,9 +31,24 @@ abstract class FancyCardsDB : RoomDatabase() {
 @Dao
 interface FancyCardsDao {
 
-    @Transaction
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertUser(vararg userWithBrandedCard: UserWithBrandedCard): Long
+    suspend fun insertUser(vararg user: User)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertCard(vararg card: Card)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertBrand(vararg brand: Brand)
+
+    @Query("SELECT * FROM user WHERE userId = :userId")
+    fun getUserById(userId: Long): Flow<User?>
+
+    @Query("SELECT * FROM user")
+    fun getAllUsers(): List<User>
+
+    @Transaction
+    @Query("SELECT * FROM user WHERE userId = :userId")
+    fun getUserCardsWithBrandById(userId: Long): Flow<UserWithBrandedCard>
 }
 
 @Entity

@@ -1,4 +1,4 @@
-package com.ninevastudios.fancycards
+package com.ninevastudios.fancycards.di
 
 import android.content.Context
 import androidx.room.Room
@@ -7,7 +7,10 @@ import com.ninevastudios.fancycards.data.FancyCardsDB
 import kotlinx.coroutines.Dispatchers
 import org.koin.dsl.module
 
-actual val dbModule = module {
+/**
+ * Koin DI module for objects that requires android specific initialization.
+ */
+actual val platformModule = module {
     single<FancyCardsDB> { getFancyCardsDatabase(get()) }
 }
 
