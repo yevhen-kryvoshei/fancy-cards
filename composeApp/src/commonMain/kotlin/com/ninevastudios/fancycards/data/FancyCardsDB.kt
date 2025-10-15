@@ -4,6 +4,8 @@ import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Embedded
 import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.ForeignKey.Companion.CASCADE
 import androidx.room.Insert
 import androidx.room.Junction
 import androidx.room.OnConflictStrategy
@@ -39,6 +41,9 @@ interface FancyCardsDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertBrand(vararg brand: Brand)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertCardBrandRef(vararg ref: CardBrandCrossRef)
 
     @Query("SELECT * FROM user WHERE userId = :userId")
     fun getUserById(userId: Long): Flow<User?>
@@ -78,7 +83,9 @@ data class Brand(
     val logoUri: String
 )
 
-@Entity(primaryKeys = ["cardId", "brandId"])
+@Entity(
+    primaryKeys = ["cardId", "brandId"]
+)
 data class CardBrandCrossRef(
     val cardId: Long,
     val brandId: Long

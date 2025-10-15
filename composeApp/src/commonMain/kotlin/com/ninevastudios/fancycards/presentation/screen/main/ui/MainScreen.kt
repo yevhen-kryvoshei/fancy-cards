@@ -26,7 +26,10 @@ fun MainScreen() {
         verticalArrangement = Arrangement.Center
     ) {
         val selectedCardId = 15L
-        Button(onClick = { viewModel.goToDetailScreen(selectedCardId) }) {
+        Button(onClick = {
+            viewModel.getDefaultUserCards()
+            viewModel.goToDetailScreen(selectedCardId)
+        }) {
             Text("Go to Detail Screen")
         }
     }

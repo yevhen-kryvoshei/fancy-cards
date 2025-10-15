@@ -2,8 +2,15 @@ package com.ninevastudios.fancycards.data
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import com.ninevastudios.fancycards.domain.FancyCardsRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+
+private const val ACTIVE_USER_ID_KEY = "current_active_user_id"
 
 class FancyCardsRepositoryImpl(
     private val fancyCardsDao: FancyCardsDao,
@@ -22,6 +29,10 @@ class FancyCardsRepositoryImpl(
         fancyCardsDao.insertBrand(*brand)
     }
 
+    override suspend fun addCardBrandReference(vararg ref: CardBrandCrossRef) {
+        fancyCardsDao.insertCardBrandRef(*ref)
+    }
+
     override suspend fun getUserById(userId: Long): Flow<User?> {
         return fancyCardsDao.getUserById(userId)
     }
@@ -30,9 +41,15 @@ class FancyCardsRepositoryImpl(
         return fancyCardsDao.getUserCardsWithBrandById(userId)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     override suspend fun getCardsWithBrandsForActiveUser(): Flow<UserWithBrandedCard?> {
-        val userId = 0L //Get current userId from data store
-        return fancyCardsDao.getUserCardsWithBrandById(userId)
+        val key = longPreferencesKey(ACTIVE_USER_ID_KEY)
+        val userIdFlow = dataStore.data.map { prefs ->
+            prefs[key] ?: 0L
+        }
+        return userIdFlow.flatMapLatest { userId ->
+            fancyCardsDao.getUserCardsWithBrandById(userId)
+        }
     }
 
     override suspend fun getAllUsers(): Flow<List<User>> {
@@ -48,6 +65,9 @@ class FancyCardsRepositoryImpl(
     }
 
     override suspend fun cacheActiveUser(user: User) {
-        // use data store for storing long value of userId
+        val key = longPreferencesKey(ACTIVE_USER_ID_KEY)
+        dataStore.edit { prefs ->
+            prefs[key] = user.userId
+        }
     }
 }

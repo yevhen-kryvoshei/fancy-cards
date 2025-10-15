@@ -1,5 +1,6 @@
 package com.ninevastudios.fancycards.di
 
+import com.ninevastudios.fancycards.data.DataInitializer
 import com.ninevastudios.fancycards.data.FancyCardsDB
 import com.ninevastudios.fancycards.data.FancyCardsDao
 import com.ninevastudios.fancycards.data.FancyCardsRepositoryImpl
@@ -20,5 +21,6 @@ val commonModule = module {
     }
     single<FancyCardsDao> { get<FancyCardsDB>().getDao() }
     single<FancyCardsRepository> { FancyCardsRepositoryImpl(get(), get()) }
+    single<DataInitializer> { DataInitializer(get()) }
     viewModelOf(::MainViewModel)
 }
