@@ -44,11 +44,17 @@ interface FancyCardsDao {
     fun getUserById(userId: Long): Flow<User?>
 
     @Query("SELECT * FROM user")
-    fun getAllUsers(): List<User>
+    fun getAllUsers(): Flow<List<User>>
 
     @Transaction
     @Query("SELECT * FROM user WHERE userId = :userId")
-    fun getUserCardsWithBrandById(userId: Long): Flow<UserWithBrandedCard>
+    fun getUserCardsWithBrandById(userId: Long): Flow<UserWithBrandedCard?>
+
+    @Query("DELETE FROM user WHERE userId = :userId")
+    suspend fun deleteUserById(userId: Long)
+
+    @Query("DELETE FROM user")
+    suspend fun deleteAllUsed()
 }
 
 @Entity
