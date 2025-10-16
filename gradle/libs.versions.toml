@@ -18,9 +18,11 @@ navigationCompose = "2.9.0"
 koin = "4.1.1"
 koinComposeMultiplatform = "4.1.1"
 kotlinxSerialization = "1.9.0"
-room = "2.8.0"
-sqlite = "2.6.0"
+room = "2.8.2"
+sqlite = "2.6.1"
 datastore = "1.1.7"
+glideCore = "5.0.5"
+glideCompose = "1.0.0-beta08"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -46,6 +48,9 @@ androidx-room-compiler = { group = "androidx.room", name = "room-compiler", vers
 androidx-sqlite-bundled = { group = "androidx.sqlite", name = "sqlite-bundled", version.ref = "sqlite" }
 androidx-datastore = { group = "androidx.datastore", name = "datastore", version.ref = "datastore" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+glide-core = { group = "com.github.bumptech.glide", name = "glide", version.ref = "glideCore" }
+glide-compiler = { group = "com.github.bumptech.glide", name = "compiler", version.ref = "glideCore" }
+glide-compose = { group = "com.github.bumptech.glide", name = "compose", version.ref = "glideCompose" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

@@ -6,13 +6,19 @@ import com.ninevastudios.fancycards.data.DataInitializer
 import com.ninevastudios.fancycards.domain.FancyCardsRepository
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.navigation.Navigator
+import com.ninevastudios.fancycards.presentation.screen.main.state.MainScreenState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class MainViewModel(
     private val navigator: Navigator,
     private val repository: FancyCardsRepository,
     dataInitializer: DataInitializer
-): ViewModel() {
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(MainScreenState())
+    val uiState = _uiState.asStateFlow()
 
     init {
         dataInitializer.init()
@@ -35,7 +41,11 @@ class MainViewModel(
     fun getDefaultUserCards() {
         viewModelScope.launch {
             repository.getCardsWithBrandsForActiveUser().collect {
-                println("MY_LOG --- getDefaultUserCards --- user with card : $it")
+                _uiState.emit(
+                    _uiState.value.copy(
+                        cards = it?.cards ?: emptyList()
+                    )
+                )
             }
         }
     }

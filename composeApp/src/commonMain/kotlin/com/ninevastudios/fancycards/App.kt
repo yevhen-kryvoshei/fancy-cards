@@ -43,7 +43,7 @@ fun App() {
                     startDestination = Destination.MainScreen
                 ) {
                     composable<Destination.MainScreen> {
-                        MainScreen()
+                        MainScreen(innerPadding)
                     }
                     composable<Destination.DetailScreen> {
                         val args = it.toRoute<Destination.DetailScreen>()
