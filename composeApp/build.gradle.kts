@@ -56,9 +56,9 @@ kotlin {
             implementation(libs.androidx.sqlite.bundled)
             implementation(libs.androidx.datastore)
             implementation(libs.androidx.datastore.preferences)
-            implementation(libs.glide.core)
-            implementation(libs.glide.compiler)
-            implementation(libs.glide.compose)
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor)
+            implementation(libs.chaintech.barcode)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

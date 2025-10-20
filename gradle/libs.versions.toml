@@ -23,6 +23,8 @@ sqlite = "2.6.1"
 datastore = "1.1.7"
 glideCore = "5.0.5"
 glideCompose = "1.0.0-beta08"
+coil = "3.3.0"
+cnainTechBarcode = "3.1.3"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -51,6 +53,10 @@ androidx-datastore-preferences = { group = "androidx.datastore", name = "datasto
 glide-core = { group = "com.github.bumptech.glide", name = "glide", version.ref = "glideCore" }
 glide-compiler = { group = "com.github.bumptech.glide", name = "compiler", version.ref = "glideCore" }
 glide-compose = { group = "com.github.bumptech.glide", name = "compose", version.ref = "glideCompose" }
+coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
+coil-network-ktor = { group = "io.coil-kt.coil3", name = "coil-network-ktor3", version.ref = "coil" }
+coil-svg-adapter = { group = "io.coil-kt.coil3", name = "coil-svg", version.ref = "coil" }
+chaintech-barcode = { group = "network.chaintech", name = "qr-kit", version.ref = "cnainTechBarcode" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
