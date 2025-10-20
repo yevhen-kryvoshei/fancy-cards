@@ -21,6 +21,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,9 +43,11 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
+import com.ninevastudios.fancycards.presentation.screen.main.state.MainScreenState
 import qrgenerator.barcodepainter.BarcodeFormat
 import qrgenerator.barcodepainter.rememberBarcodePainter
 import kotlin.math.cos
@@ -52,7 +55,7 @@ import kotlin.math.sin
 
 @Composable
 fun FancyCard(
-
+    uiState: MainScreenState
 ) {
     var rotationX by remember { mutableFloatStateOf(0f) }
     var rotationY by remember { mutableFloatStateOf(0f) }
@@ -60,6 +63,9 @@ fun FancyCard(
     var touchY by remember { mutableStateOf(0.5f) }
     var cardHeight by remember { mutableFloatStateOf(0f) }
     var cardWidth by remember { mutableStateOf(0f) }
+
+    val data = uiState.rotationData
+    println("MY_LOG --- data.pitch: ${data.pitch} / data.azimuth: ${data.azimuth} / data.roll: ${data.roll}")
 
     var isFlipped by rememberSaveable { mutableStateOf(false) }
     val cardAnimationFlip by animateFloatAsState(

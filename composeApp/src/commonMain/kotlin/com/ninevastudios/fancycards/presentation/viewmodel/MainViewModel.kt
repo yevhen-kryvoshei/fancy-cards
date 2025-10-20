@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ninevastudios.fancycards.data.DataInitializer
 import com.ninevastudios.fancycards.domain.FancyCardsRepository
+import com.ninevastudios.fancycards.domain.RotationSensorManager
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.navigation.Navigator
 import com.ninevastudios.fancycards.presentation.screen.main.state.MainScreenState
@@ -14,6 +15,7 @@ import kotlinx.coroutines.launch
 class MainViewModel(
     private val navigator: Navigator,
     private val repository: FancyCardsRepository,
+    private val rotationManager: RotationSensorManager,
     dataInitializer: DataInitializer
 ) : ViewModel() {
 
@@ -48,5 +50,13 @@ class MainViewModel(
                 )
             }
         }
+    }
+
+    fun onResume() {
+        rotationManager.register()
+    }
+
+    fun onPause() {
+        rotationManager.unregister()
     }
 }

@@ -41,5 +41,5 @@ fun FavoriteCardsList(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val userCards = viewModel.uiState.collectAsStateWithLifecycle().value.cards
 
-    FancyCard()
+    FancyCard(uiState)
 }

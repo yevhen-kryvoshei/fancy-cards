@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import com.ninevastudios.fancycards.data.FancyCardsDB
 import com.ninevastudios.fancycards.data.getDataStore
 import com.ninevastudios.fancycards.data.getDatabase
+import com.ninevastudios.fancycards.domain.RotationSensorManager
 import org.koin.dsl.module
 
 /**
@@ -13,4 +14,5 @@ import org.koin.dsl.module
 actual val platformModule = module {
     single<FancyCardsDB> { getDatabase() }
     single<DataStore<Preferences>> { getDataStore() }
+    single<RotationSensorManager> { RotationSensorManager() }
 }
