@@ -103,6 +103,22 @@ fun FancyCard(
             stiffness = Spring.StiffnessMediumLow
         )
     )
+    val normalizedPitch = ((uiState.rotationData.pitch / 180) * 30f).toFloat()
+    val normalizedRoll = ((uiState.rotationData.roll / 90f) * 20).toFloat()
+    val testX by animateFloatAsState(
+        targetValue = normalizedPitch,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessLow
+        )
+    )
+    val testY by animateFloatAsState(
+        targetValue = normalizedRoll,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessLow
+        )
+    )
     val localDensity = LocalDensity.current
     Box(
         modifier = Modifier
@@ -146,16 +162,18 @@ fun FancyCard(
                 )
             }
             .graphicsLayer {
-                this.rotationY = cardAnimationRotationY + cardAnimationFlip
-                this.rotationX = cardAnimationRotationX
+//                this.rotationY = cardAnimationRotationY + cardAnimationFlip
+//                this.rotationX = cardAnimationRotationX
+                this.rotationX = testX
+                this.rotationY = testY + cardAnimationFlip
                 cameraDistance = 12f * localDensity.density
             }, contentAlignment = Alignment.Center
     ) {
         CardFace(
             flipValue = cardAnimationFlip,
             hasGradient = true,
-            touchX = cardAnimationTouchX,
-            touchY = cardAnimationY
+            touchX = normalizedRoll.toFloat() / 90f,
+            touchY = normalizedRoll.toFloat() / 90f
         )
     }
 }

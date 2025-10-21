@@ -1,3 +1,9 @@
+FancyCards 0.0.2 (2025.10.21)
+
+Feature
+- Added card animation on changing phone position.
+
+
 FancyCards 0.0.1 (2025.10.21)
 
 Features
