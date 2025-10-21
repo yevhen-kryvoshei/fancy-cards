@@ -9,7 +9,10 @@ import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.navigation.Navigator
 import com.ninevastudios.fancycards.presentation.screen.main.state.MainScreenState
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class MainViewModel(
@@ -20,7 +23,7 @@ class MainViewModel(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MainScreenState())
-    val uiState = _uiState.asStateFlow()
+    val uiState: StateFlow<MainScreenState> = _uiState
 
     init {
         dataInitializer.init()
@@ -54,9 +57,20 @@ class MainViewModel(
 
     fun onResume() {
         rotationManager.register()
+        collectDataFromSensorManager()
     }
 
     fun onPause() {
         rotationManager.unregister()
+    }
+
+    private fun collectDataFromSensorManager() {
+        if (rotationManager.isAvailable) {
+            viewModelScope.launch {
+                rotationManager.rotationData.collectLatest { data ->
+                    _uiState.emit(_uiState.value.copy(rotationData = data))
+                }
+            }
+        }
     }
 }

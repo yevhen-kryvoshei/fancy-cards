@@ -12,6 +12,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 @Suppress("EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING")
@@ -19,12 +22,10 @@ actual class RotationSensorManager(
     context: Context
 ) : SensorEventListener {
 
-    private val scope by lazy {
-        CoroutineScope(Dispatchers.Main)
-    }
+    private var scope: CoroutineScope? = null
 
-    private val _rotationData = MutableSharedFlow<RotationData>()
-    actual val rotationData: Flow<RotationData> = _rotationData
+    private val _rotationData = MutableSharedFlow<RotationData>(1, 1)
+    actual val rotationData: SharedFlow<RotationData> = _rotationData
 
     private val sensorManager by lazy {
         context.getSystemService(SENSOR_SERVICE) as SensorManager
@@ -35,6 +36,7 @@ actual class RotationSensorManager(
     actual val isAvailable = rotationVectorSensor != null
 
     actual fun register() {
+        scope = CoroutineScope(Dispatchers.Main)
         sensorManager.registerListener(
             this,
             rotationVectorSensor,
@@ -47,7 +49,8 @@ actual class RotationSensorManager(
             this,
             rotationVectorSensor
         )
-        scope.cancel()
+        scope?.cancel()
+        scope = null
     }
 
     override fun onSensorChanged(event: SensorEvent) {
@@ -61,7 +64,7 @@ actual class RotationSensorManager(
         val roll = Math.toDegrees(orientationAngles[2].toDouble())
         println("MY_LOG --- / azimuth: ${azimuth} / pitch: ${pitch} / roll: ${roll} /")
 
-        scope.launch { _rotationData.emit(RotationData(azimuth, pitch, roll)) }
+        scope?.launch { _rotationData.emit(RotationData(azimuth, pitch, roll)) }
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
