@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "720425028391",
+    "project_id": "fancycards-3effc",
+    "storage_bucket": "fancycards-3effc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:720425028391:android:e46fc193f4270fca3b7702",
+        "android_client_info": {
+          "package_name": "com.ninevastudios.fancycards.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCbXMIMArbKoO7GokrIboWRxStb6QSm0eo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:720425028391:android:e46fc193f4270fca3b7702",
+        "android_client_info": {
+          "package_name": "com.ninevastudios.fancycards.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCbXMIMArbKoO7GokrIboWRxStb6QSm0eo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

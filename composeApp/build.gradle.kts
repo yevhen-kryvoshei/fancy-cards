@@ -1,4 +1,4 @@
-import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import com.google.firebase.appdistribution.gradle.firebaseAppDistribution
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -9,6 +9,8 @@ plugins {
     alias(libs.plugins.jetrains.kotlin.serialization)
     alias(libs.plugins.androidx.room)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.googleServices)
+    alias(libs.plugins.firebase.distribution)
 }
 
 kotlin {
@@ -36,6 +38,7 @@ kotlin {
             implementation(libs.koin.androidx.compose)
         }
         commonMain.dependencies {
+            api(libs.android.firebase.bom)
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)
@@ -59,6 +62,7 @@ kotlin {
             implementation(libs.coil.compose)
             implementation(libs.coil.network.ktor)
             implementation(libs.chaintech.barcode)
+
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -75,7 +79,7 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
-        versionName = "1.0"
+        versionName = "0.0.1"
     }
     packaging {
         resources {
@@ -83,6 +87,17 @@ android {
         }
     }
     buildTypes {
+        getByName("debug") {
+            isMinifyEnabled = false
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-DEBUG"
+            firebaseAppDistribution {
+                serviceCredentialsFile = file("${project.rootDir}/composeApp/firebase/fancycards-service-account-key-dev.json").path
+                appId = "1:720425028391:android:e46fc193f4270fca3b7702"
+                releaseNotesFile = "${project.rootDir}/composeApp/firebase/releasenotes.txt"
+                groups = "testers, developers"
+            }
+        }
         getByName("release") {
             isMinifyEnabled = false
         }

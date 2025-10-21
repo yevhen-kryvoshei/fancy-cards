@@ -9,4 +9,5 @@ plugins {
     alias(libs.plugins.jetrains.kotlin.serialization) apply false
     alias(libs.plugins.androidx.room) apply false
     alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.firebase.distribution) apply false
 }

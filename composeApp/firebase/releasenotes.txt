@@ -1,0 +1,10 @@
+FancyCards 0.0.1 (2025.10.21)
+
+Features
+- Added Home screen;
+- Added favorite card with
+    - 2 sides,
+    - template logo,
+    - template barcode
+    - static gradient and gradient on touch;
+
