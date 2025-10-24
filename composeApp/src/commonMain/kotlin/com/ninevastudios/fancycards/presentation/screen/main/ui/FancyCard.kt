@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -47,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
+import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.presentation.screen.main.state.MainScreenState
 import qrgenerator.barcodepainter.BarcodeFormat
 import qrgenerator.barcodepainter.rememberBarcodePainter
@@ -55,19 +57,19 @@ import kotlin.math.sin
 
 @Composable
 fun FancyCard(
-    uiState: MainScreenState
+    uiState: MainScreenState,
+    selectedCardIndex: Int
 ) {
+    val selectedCard = uiState.cards[selectedCardIndex]
+
     var rotationX by remember { mutableFloatStateOf(0f) }
     var rotationY by remember { mutableFloatStateOf(0f) }
     var touchX by remember { mutableFloatStateOf(0.5f) }
     var touchY by remember { mutableStateOf(0.5f) }
     var cardHeight by remember { mutableFloatStateOf(0f) }
     var cardWidth by remember { mutableStateOf(0f) }
-
-    val data = uiState.rotationData
-    println("MY_LOG --- data.pitch: ${data.pitch} / data.azimuth: ${data.azimuth} / data.roll: ${data.roll}")
-
     var isFlipped by rememberSaveable { mutableStateOf(false) }
+
     val cardAnimationFlip by animateFloatAsState(
         targetValue = if (isFlipped) 180f else 0f,
         animationSpec = tween(
@@ -170,6 +172,7 @@ fun FancyCard(
             }, contentAlignment = Alignment.Center
     ) {
         CardFace(
+            selectedCard = selectedCard,
             flipValue = cardAnimationFlip,
             hasGradient = true,
             touchX = normalizedRoll.toFloat() / 90f,
@@ -181,16 +184,15 @@ fun FancyCard(
 @Composable
 fun CardFace(
     modifier: Modifier = Modifier,
-    frontImageUrl: String? = null,
-    backgroundColor: Color = Color.White,
+    selectedCard: CardWithBrand,
     flipValue: Float,
     hasGradient: Boolean = false,
     touchX: Float = 0.5f,
     touchY: Float = 0.5f
 ) {
+    val cardLogo = selectedCard.brand.logoUri
     val barcodeText = "A123456789B"
-    val testImgUrl =
-        "https://giftmall.com.ua/media/cache/catalog_preview_catalog_picture/uploads/media/catalog_preview/0001/08/4786c94afad11c6aafa8c338d037f2a57ffe3743.jpeg"
+
     val barcodePainter = rememberBarcodePainter(
         content = barcodeText,
         format = BarcodeFormat.Codabar
@@ -202,14 +204,14 @@ fun CardFace(
             modifier = modifier
                 .clip(shape = RoundedCornerShape(20.dp))
                 .aspectRatio(1.6f),
-            colors = CardDefaults.cardColors(containerColor = backgroundColor),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
         ) {
             if (flipValue <= 90f) {
                 AsyncImage(
                     model = ImageRequest.Builder(LocalPlatformContext.current)
-                        .data(testImgUrl)
+                        .data(cardLogo)
                         .build(),
-                    placeholder = ColorPainter(Color.Blue),
+                    placeholder = ColorPainter(Color.White),
                     contentDescription = "",
                     contentScale = ContentScale.FillWidth,
                     modifier = Modifier.fillMaxWidth()

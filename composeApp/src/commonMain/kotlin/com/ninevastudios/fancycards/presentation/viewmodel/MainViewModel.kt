@@ -27,6 +27,7 @@ class MainViewModel(
 
     init {
         dataInitializer.init()
+        getCardsData()
     }
 
     fun goToDetailScreen(selectedCardId: Long) {
@@ -68,7 +69,19 @@ class MainViewModel(
         if (rotationManager.isAvailable) {
             viewModelScope.launch {
                 rotationManager.rotationData.collectLatest { data ->
-                    _uiState.emit(_uiState.value.copy(rotationData = data))
+                    _uiState.update { currentState ->
+                        currentState.copy(rotationData = data)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun getCardsData() {
+        viewModelScope.launch {
+            repository.getCardsWithBrandsForActiveUser().collect { user ->
+                user?.cards?.let { cards ->
+                    _uiState.emit(_uiState.value.copy(cards = cards))
                 }
             }
         }

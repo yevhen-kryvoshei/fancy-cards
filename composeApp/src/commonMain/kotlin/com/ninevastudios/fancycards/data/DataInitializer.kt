@@ -1,11 +1,13 @@
 package com.ninevastudios.fancycards.data
 
+import androidx.compose.ui.graphics.Color
 import com.ninevastudios.fancycards.domain.FancyCardsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlin.getValue
+import kotlin.random.Random
 
 class DataInitializer(
     private val repository: FancyCardsRepository
@@ -46,23 +48,33 @@ class DataInitializer(
         listOf(
             Brand(
                 brandId = 1,
-                name = "1",
-                logoUri = "https://picsum.photos/200/300"
+                name = "Comfy",
+                logoUri = "https://picsum.photos/200/300",
+                accentColor = "#43b02a"
             ),
             Brand(
                 brandId = 2,
-                name = "2",
-                logoUri = "https://picsum.photos/200/300"
+                name = "Epicentr",
+                logoUri = "https://picsum.photos/200/300",
+                accentColor = "#1b4a96"
             ),
             Brand(
                 brandId = 3,
-                name = "3",
-                logoUri = "https://picsum.photos/200/300"
+                name = "Auchan",
+                logoUri = "https://picsum.photos/200/300",
+                accentColor = "#dc000f"
             ),
             Brand(
                 brandId = 4,
-                name = "4",
-                logoUri = "https://picsum.photos/200/300"
+                name = "Lifecell",
+                logoUri = "https://picsum.photos/200/300",
+                accentColor = "#fdcb0a"
+            ),
+            Brand(
+                brandId = 5,
+                name = "Ajax",
+                logoUri = "https://picsum.photos/200/300",
+                accentColor = "#ffffff"
             ),
         )
     }
@@ -83,6 +95,15 @@ class DataInitializer(
             repository.addBrand(*defaultBrands.toTypedArray())
             repository.addCardBrandReference(*cardBrandReferences.toTypedArray())
         }
+    }
+
+    private fun newRandomARGBColor(): Color {
+        return Color(
+            red = Random(1).nextInt(256),
+            green = Random(1).nextInt(256),
+            blue = Random(1).nextInt(256),
+            alpha = 255
+        )
     }
 
     companion object {

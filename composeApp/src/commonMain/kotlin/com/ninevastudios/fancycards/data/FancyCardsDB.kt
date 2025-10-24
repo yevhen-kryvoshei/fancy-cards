@@ -1,11 +1,12 @@
 package com.ninevastudios.fancycards.data
 
+import androidx.compose.ui.graphics.Color
+import androidx.room.AutoMigration
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Embedded
 import androidx.room.Entity
-import androidx.room.ForeignKey
-import androidx.room.ForeignKey.Companion.CASCADE
 import androidx.room.Insert
 import androidx.room.Junction
 import androidx.room.OnConflictStrategy
@@ -17,12 +18,15 @@ import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 @Database(
-    version = 1,
+    version = 2,
     entities = [
         User::class,
         Card::class,
         Brand::class,
         CardBrandCrossRef::class
+    ],
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2)
     ]
 )
 
@@ -80,7 +84,8 @@ data class Card(
 data class Brand(
     @PrimaryKey val brandId: Long,
     val name: String,
-    val logoUri: String
+    val logoUri: String,
+    @ColumnInfo(defaultValue = "#FF000000") val accentColor: String,
 )
 
 @Entity(
