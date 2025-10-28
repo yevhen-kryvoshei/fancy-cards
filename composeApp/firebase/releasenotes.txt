@@ -1,3 +1,10 @@
+FancyCards 0.0.3 (2025.10.28)
+
+Feature
+- Added new horizontal pager.
+- Added new app icon.
+
+
 FancyCards 0.0.2 (2025.10.21)
 
 Feature
