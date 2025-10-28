@@ -37,7 +37,6 @@ fun App() {
             NavHost(
                 navController = navController,
                 startDestination = navigator.startDestination,
-                modifier = Modifier.padding(innerPadding)
             ) {
                 navigation<Destination.MainGraph>(
                     startDestination = Destination.MainScreen

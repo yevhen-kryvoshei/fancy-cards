@@ -3,11 +3,13 @@ package com.ninevastudios.fancycards.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ninevastudios.fancycards.data.DataInitializer
+import com.ninevastudios.fancycards.data.sensor.RotationData
 import com.ninevastudios.fancycards.domain.FancyCardsRepository
 import com.ninevastudios.fancycards.domain.RotationSensorManager
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.navigation.Navigator
 import com.ninevastudios.fancycards.presentation.screen.main.state.MainScreenState
+import com.ninevastudios.fancycards.presentation.screen.main.state.SensorDataState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,7 +25,10 @@ class MainViewModel(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MainScreenState())
-    val uiState: StateFlow<MainScreenState> = _uiState
+    val uiState = _uiState.asStateFlow()
+
+    private val _rotationDataState = MutableStateFlow(SensorDataState())
+    val rotationDataState = _rotationDataState.asStateFlow()
 
     init {
         dataInitializer.init()
@@ -69,7 +74,7 @@ class MainViewModel(
         if (rotationManager.isAvailable) {
             viewModelScope.launch {
                 rotationManager.rotationData.collectLatest { data ->
-                    _uiState.update { currentState ->
+                    _rotationDataState.update { currentState ->
                         currentState.copy(rotationData = data)
                     }
                 }

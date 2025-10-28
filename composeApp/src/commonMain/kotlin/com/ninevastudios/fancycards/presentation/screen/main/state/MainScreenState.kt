@@ -5,5 +5,5 @@ import com.ninevastudios.fancycards.data.sensor.RotationData
 
 data class MainScreenState(
     val cards: List<CardWithBrand> = emptyList(),
-    val rotationData: RotationData = RotationData()
+    val currentFavoriteItem: Int = 0
 )

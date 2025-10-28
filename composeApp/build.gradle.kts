@@ -62,7 +62,6 @@ kotlin {
             implementation(libs.coil.compose)
             implementation(libs.coil.network.ktor)
             implementation(libs.chaintech.barcode)
-
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

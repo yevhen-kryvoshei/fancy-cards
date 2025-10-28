@@ -1,6 +1,5 @@
 package com.ninevastudios.fancycards.data
 
-import androidx.compose.ui.graphics.Color
 import androidx.room.AutoMigration
 import androidx.room.ColumnInfo
 import androidx.room.Dao
@@ -18,7 +17,7 @@ import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 @Database(
-    version = 2,
+    version = 3,
     entities = [
         User::class,
         Card::class,
@@ -26,7 +25,8 @@ import kotlinx.coroutines.flow.Flow
         CardBrandCrossRef::class
     ],
     autoMigrations = [
-        AutoMigration(from = 1, to = 2)
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3),
     ]
 )
 
@@ -78,6 +78,8 @@ data class Card(
     @PrimaryKey val cardId: Long,
     val ownerId: Long,
     val number: String,
+    @ColumnInfo(defaultValue = "0") val hasGradient: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val hasRotationBySensor: Boolean = false
 )
 
 @Entity

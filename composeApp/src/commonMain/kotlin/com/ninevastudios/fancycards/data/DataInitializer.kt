@@ -29,17 +29,21 @@ class DataInitializer(
             Card(
                 ownerId = DEFAULT_USER_ID,
                 cardId = 1,
-                number = DEFAULT_NUMBER_FOR_CARDS
+                number = DEFAULT_NUMBER_FOR_CARDS,
+                hasRotationBySensor = true
             ),
             Card(
                 ownerId = DEFAULT_USER_ID,
                 cardId = 2,
-                number = DEFAULT_NUMBER_FOR_CARDS
+                number = DEFAULT_NUMBER_FOR_CARDS,
+                hasGradient = true,
+                hasRotationBySensor = true
             ),
             Card(
                 ownerId = DEFAULT_USER_ID,
                 cardId = 3,
-                number = DEFAULT_NUMBER_FOR_CARDS
+                number = DEFAULT_NUMBER_FOR_CARDS,
+                hasRotationBySensor = true
             ),
         )
     }
@@ -49,31 +53,31 @@ class DataInitializer(
             Brand(
                 brandId = 1,
                 name = "Comfy",
-                logoUri = "https://picsum.photos/200/300",
+                logoUri = "https://picsum.photos/300/200",
                 accentColor = "#43b02a"
             ),
             Brand(
                 brandId = 2,
                 name = "Epicentr",
-                logoUri = "https://picsum.photos/200/300",
+                logoUri = "https://picsum.photos/300/200",
                 accentColor = "#1b4a96"
             ),
             Brand(
                 brandId = 3,
                 name = "Auchan",
-                logoUri = "https://picsum.photos/200/300",
+                logoUri = "https://picsum.photos/300/200",
                 accentColor = "#dc000f"
             ),
             Brand(
                 brandId = 4,
                 name = "Lifecell",
-                logoUri = "https://picsum.photos/200/300",
+                logoUri = "https://picsum.photos/300/200",
                 accentColor = "#fdcb0a"
             ),
             Brand(
                 brandId = 5,
                 name = "Ajax",
-                logoUri = "https://picsum.photos/200/300",
+                logoUri = "https://picsum.photos/300/200",
                 accentColor = "#ffffff"
             ),
         )
