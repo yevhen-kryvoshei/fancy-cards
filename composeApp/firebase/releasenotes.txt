@@ -1,5 +1,11 @@
 FancyCards 0.0.3 (2025.10.28)
 
+Fixes
+- Fixed issue with app's launcher icon background
+
+
+FancyCards 0.0.3 (2025.10.28)
+
 Feature
 - Added new horizontal pager.
 - Added new app icon.
