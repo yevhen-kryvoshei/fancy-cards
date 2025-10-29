@@ -83,7 +83,6 @@ fun FavoriteCardsList(
         }
         PagerIndicator(pageCount, pagerState.currentPage) { index ->
             coroutineScope.launch {
-                delay(100)
                 pagerState.animateScrollToPage(
                     page = index,
                     animationSpec = spring(
@@ -93,90 +92,6 @@ fun FavoriteCardsList(
                 )
             }
         }
-
-//    LazyRow(
-//        modifier = Modifier.fillMaxWidth().height(200.dp)
-//    ) {
-//        items(
-//            items = uiState.cards,
-//            key = { it.card.cardId }) { currentCard ->
-//            val pagerState = rememberPagerState(pageCount = { uiState.cards.size })
-//            val currentPage = pagerState.settledPage
-//            val pagerCard = items[pagerState.currentPage]
-//            val accentColorString = currentCard.brand.accentColor.removePrefix("#")
-//            val test = "#03DAC5".removePrefix("#").toLong(16)
-//            val accentColorLong = accentColorString.toLong(16)
-//            println("MY_LOG_2 --- test $test")
-//            val targetColor = Color(test)
-//            println("MY_LOG_2 --- targetColor $targetColor")
-//
-//            val currentTitle = "${currentCard.brand.name} - [${currentCard.card.number}]"
-//            val titleStyle = MaterialTheme.typography.bodyLarge.copy(
-//                color = Color.White.copy(alpha = 0.7f),
-//                textAlign = TextAlign.Center,
-//                fontSize = 24.sp
-//            )
-//            val animatedColor by animateColorAsState(
-//                targetValue = targetColor,
-//                animationSpec = tween(durationMillis = 600),
-//                label = "accentColorAnimation"
-//            )
-//            Column(
-//                modifier = Modifier
-//                    .fillMaxSize()
-//                    .background(
-//                        brush = Brush.radialGradient(
-//                            colors = listOf(
-////                            Color.White,
-//                                targetColor,
-////                            Color(424242),
-////                            Color(212121),
-//                                animatedColor
-//                            ),
-//                            center = Offset.Zero,
-//                            radius = 2400f
-//                        )
-//                    )
-//                    .padding(paddingValues)
-//                    .verticalScroll(rememberScrollState())
-//            ) {
-//                Column(
-//                    modifier = Modifier
-//                        .fillMaxWidth()
-//                        .fillMaxHeight(0.75f)
-//                ) {
-//                    Column(
-//                        modifier = Modifier
-//                            .fillMaxWidth()
-//                            .padding(32.dp)
-//                    ) {
-//                        AnimatedContent(
-//                            targetState = currentPage,
-//                            transitionSpec = {
-//                                slideInHorizontally(tween(500)) togetherWith fadeOut()
-//                            }
-//                        ) {
-//                            Text(
-//                                text = currentTitle,
-//                                style = titleStyle,
-//                                textAlign = TextAlign.Start
-//                            )
-//                        }
-//                    }
-////                HorizontalPager() {
-////
-////                }
-//                }
-//            }
-//
-//            FancyCard(
-//                viewModel = viewModel,
-//                selectedCardIndex = currentPage,
-//                useGyroscopicAnimations = currentCard.card.hasRotationBySensor,
-//                hasGradient = currentCard.card.hasGradient
-//            )
-//        }
-//    }
     } else {
         //TODO show error state for list
     }
@@ -220,13 +135,11 @@ fun PagerIndicator(
     modifier: Modifier = Modifier,
     onClickAction: ((index: Int) -> Unit)? = null
 ) {
-    Box(modifier = Modifier.height(32.dp)) {
+    Box(modifier = Modifier.height(24.dp)) {
         Row(
             modifier = Modifier
-                .wrapContentHeight()
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-                .padding(all = 8.dp),
+                .fillMaxSize()
+                .align(Alignment.BottomCenter),
             horizontalArrangement = Arrangement.Center
         ) {
             repeat(pageCount) { iteration ->
@@ -237,7 +150,7 @@ fun PagerIndicator(
                         .padding(2.dp)
                         .clip(CircleShape)
                         .background(color)
-                        .size(24.dp)
+                        .size(16.dp)
                         .clickable(true) {
                             onClickAction?.invoke(iteration)
                         }

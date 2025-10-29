@@ -168,31 +168,31 @@ fun FancyCard(
                 cardHeight = layoutCoordinates.size.height.toFloat()
             }
             .pointerInput(Unit) {
-                detectDragGestures(
-                    onDragEnd = {
-                        rotationX = 0f
-                        rotationY = 0f
-                        touchX = 0.5f
-                        touchY = 0.5f
-                    },
-                    onDragCancel = {
-                        rotationX = 0f
-                        rotationY = 0f
-                        touchX = 0.5f
-                        touchY = 0.5f
-                    }
-                ) { inputChange, dragOffset ->
-                    inputChange.consume()
-                    val currentTouchX = inputChange.position.x
-                    val currentTouchY = inputChange.position.y
-                    val normalizedX = (currentTouchX - cardWidth / 2f) / (cardWidth / 2f)
-                    val normalizedY = (currentTouchY - cardHeight / 2f) / (cardHeight / 2f)
-                    val maxRotation = 25f
-                    rotationX = -normalizedY * maxRotation
-                    rotationY = normalizedX * maxRotation
-                    touchX = (currentTouchX / cardWidth).coerceIn(0f, 1f)
-                    touchY = (currentTouchY / cardHeight).coerceIn(0f, 1f)
-                }
+//                detectDragGestures(
+//                    onDragEnd = {
+//                        rotationX = 0f
+//                        rotationY = 0f
+//                        touchX = 0.5f
+//                        touchY = 0.5f
+//                    },
+//                    onDragCancel = {
+//                        rotationX = 0f
+//                        rotationY = 0f
+//                        touchX = 0.5f
+//                        touchY = 0.5f
+//                    }
+//                ) { inputChange, dragOffset ->
+//                    inputChange.consume()
+//                    val currentTouchX = inputChange.position.x
+//                    val currentTouchY = inputChange.position.y
+//                    val normalizedX = (currentTouchX - cardWidth / 2f) / (cardWidth / 2f)
+//                    val normalizedY = (currentTouchY - cardHeight / 2f) / (cardHeight / 2f)
+//                    val maxRotation = 25f
+//                    rotationX = -normalizedY * maxRotation
+//                    rotationY = normalizedX * maxRotation
+//                    touchX = (currentTouchX / cardWidth).coerceIn(0f, 1f)
+//                    touchY = (currentTouchY / cardHeight).coerceIn(0f, 1f)
+//                }
             }
             .pointerInput(Unit) {
                 detectTapGestures(
