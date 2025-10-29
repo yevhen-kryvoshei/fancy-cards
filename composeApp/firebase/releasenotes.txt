@@ -1,4 +1,9 @@
-FancyCards 0.0.X (#date)
+FancyCards 0.0.5 (2025.10.29)
+
+Feature:
+- New images for each card
+- New Title for each card
+- New background for each card
 
 Fixes:
 - Fixed rotation animation for card view
