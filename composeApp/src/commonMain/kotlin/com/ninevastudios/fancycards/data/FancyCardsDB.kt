@@ -17,7 +17,7 @@ import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 @Database(
-    version = 3,
+    version = 4,
     entities = [
         User::class,
         Card::class,
@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.Flow
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
+        AutoMigration(from = 3, to = 4),
     ]
 )
 
@@ -87,7 +88,7 @@ data class Brand(
     @PrimaryKey val brandId: Long,
     val name: String,
     val logoUri: String,
-    @ColumnInfo(defaultValue = "#FF000000") val accentColor: String,
+    @ColumnInfo(defaultValue = "0xFF9fa8da") val accentColor: Long,
 )
 
 @Entity(

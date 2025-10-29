@@ -47,6 +47,20 @@ class DataInitializer(
                 hasGradient = true,
                 hasRotationBySensor = true
             ),
+            Card(
+                ownerId = DEFAULT_USER_ID,
+                cardId = 4,
+                number = DEFAULT_NUMBER_FOR_CARDS,
+                hasGradient = true,
+                hasRotationBySensor = true
+            ),
+            Card(
+                ownerId = DEFAULT_USER_ID,
+                cardId = 5,
+                number = DEFAULT_NUMBER_FOR_CARDS,
+                hasGradient = true,
+                hasRotationBySensor = true
+            ),
         )
     }
 
@@ -55,32 +69,32 @@ class DataInitializer(
             Brand(
                 brandId = 1,
                 name = "Comfy",
-                logoUri = "https://picsum.photos/300/200",
-                accentColor = "#43b02a"
+                logoUri = "https://picsum.photos/id/26/300/200",
+                accentColor = 0xFF43b02a
             ),
             Brand(
                 brandId = 2,
                 name = "Epicentr",
-                logoUri = "https://picsum.photos/300/200",
-                accentColor = "#1b4a96"
+                logoUri = "https://picsum.photos/id/165/300/200",
+                accentColor = 0xFF1b4a96
             ),
             Brand(
                 brandId = 3,
                 name = "Auchan",
-                logoUri = "https://picsum.photos/300/200",
-                accentColor = "#dc000f"
+                logoUri = "https://picsum.photos/id/63/300/200",
+                accentColor = 0xFFdc000f
             ),
             Brand(
                 brandId = 4,
                 name = "Lifecell",
-                logoUri = "https://picsum.photos/300/200",
-                accentColor = "#fdcb0a"
+                logoUri = "https://picsum.photos/id/419/300/200",
+                accentColor = 0xFFfdcb0a
             ),
             Brand(
                 brandId = 5,
                 name = "Ajax",
-                logoUri = "https://picsum.photos/300/200",
-                accentColor = "#ffffff"
+                logoUri = "https://picsum.photos/id/433/300/200",
+                accentColor = 0xFFffffff
             ),
         )
     }
