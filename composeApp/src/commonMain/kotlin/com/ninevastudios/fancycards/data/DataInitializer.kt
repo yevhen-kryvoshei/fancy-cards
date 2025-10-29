@@ -30,6 +30,7 @@ class DataInitializer(
                 ownerId = DEFAULT_USER_ID,
                 cardId = 1,
                 number = DEFAULT_NUMBER_FOR_CARDS,
+                hasGradient = true,
                 hasRotationBySensor = true
             ),
             Card(
@@ -43,6 +44,7 @@ class DataInitializer(
                 ownerId = DEFAULT_USER_ID,
                 cardId = 3,
                 number = DEFAULT_NUMBER_FOR_CARDS,
+                hasGradient = true,
                 hasRotationBySensor = true
             ),
         )

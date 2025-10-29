@@ -1,6 +1,11 @@
 package com.ninevastudios.fancycards.presentation.screen.main.ui
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +37,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -43,8 +49,7 @@ fun MainScreen(
     ViewmodelLifecycleCallbacks(viewModel)
     Column(
         modifier = Modifier
-            .background(Color.DarkGray)
-            .safeContentPadding()
+            .background(Color(0xFF9fa8da))
             .padding(paddingValues)
             .fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -64,21 +69,30 @@ fun FavoriteCardsList(
     if (uiState.cards.isNotEmpty()) {
         val pageCount = uiState.cards.size
         val pagerState = rememberPagerState(initialPage = uiState.currentFavoriteItem) { pageCount }
+        val isCountValid = pagerState.currentPage <= 0 || pagerState.currentPage >= pageCount
+        val beyondViewportPageCount = if (isCountValid) pageCount else 0
 
         HorizontalPager(
             state = pagerState,
-            beyondViewportPageCount = if (pagerState.currentPage <= 0 || pagerState.currentPage >= pageCount) pageCount else 0
+            beyondViewportPageCount = beyondViewportPageCount
         ) { page ->
-            coroutineScope.launch {
-                pagerState.animateScrollToPage(pagerState.currentPage + 1)
-            }
-            val currentCard = remember { mutableStateOf(uiState.cards[page]) }.value.card
             FancyCard(
                 viewModel = viewModel,
                 selectedCardIndex = page,
             )
         }
-        PagerIndicator(pageCount, pagerState.currentPage)
+        PagerIndicator(pageCount, pagerState.currentPage) { index ->
+            coroutineScope.launch {
+                delay(100)
+                pagerState.animateScrollToPage(
+                    page = index,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioLowBouncy,
+                        stiffness = Spring.StiffnessMediumLow
+                    )
+                )
+            }
+        }
 
 //    LazyRow(
 //        modifier = Modifier.fillMaxWidth().height(200.dp)
@@ -200,8 +214,13 @@ private fun ViewmodelLifecycleCallbacks(viewModel: MainViewModel) {
 }
 
 @Composable
-fun PagerIndicator(pageCount: Int, currentPageIndex: Int, modifier: Modifier = Modifier) {
-    Box(modifier = Modifier.height(28.dp)) {
+fun PagerIndicator(
+    pageCount: Int,
+    currentPageIndex: Int,
+    modifier: Modifier = Modifier,
+    onClickAction: ((index: Int) -> Unit)? = null
+) {
+    Box(modifier = Modifier.height(32.dp)) {
         Row(
             modifier = Modifier
                 .wrapContentHeight()
@@ -211,13 +230,17 @@ fun PagerIndicator(pageCount: Int, currentPageIndex: Int, modifier: Modifier = M
             horizontalArrangement = Arrangement.Center
         ) {
             repeat(pageCount) { iteration ->
-                val color = if (currentPageIndex == iteration) Color.White else Color.LightGray
+                val color =
+                    if (currentPageIndex == iteration) Color(0xFF7986CB) else Color(0xFF3F51B5)
                 Box(
                     modifier = modifier
                         .padding(2.dp)
                         .clip(CircleShape)
                         .background(color)
-                        .size(16.dp)
+                        .size(24.dp)
+                        .clickable(true) {
+                            onClickAction?.invoke(iteration)
+                        }
                 )
             }
         }

@@ -1,6 +1,7 @@
 package com.ninevastudios.fancycards.presentation.screen.main.ui
 
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeGesturesPadding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -31,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -71,15 +74,22 @@ fun FancyCard(
     var rotationX by remember { mutableFloatStateOf(0f) }
     var rotationY by remember { mutableFloatStateOf(0f) }
     var touchX by remember { mutableFloatStateOf(0.5f) }
-    var touchY by remember { mutableStateOf(0.5f) }
+    var touchY by remember { mutableFloatStateOf(0.5f) }
     var cardHeight by remember { mutableFloatStateOf(0f) }
-    var cardWidth by remember { mutableStateOf(0f) }
+    var cardWidth by remember { mutableFloatStateOf(0f) }
     var isFlipped by rememberSaveable { mutableStateOf(false) }
 
     val cardFlip by animateFloatAsState(
         targetValue = if (isFlipped) 180f else 0f,
         animationSpec = tween(
-            durationMillis = 600,
+            durationMillis = 500,
+            easing = FastOutSlowInEasing
+        )
+    )
+    val moreCardFlip by animateFloatAsState(
+        targetValue = if (isFlipped) 180f else 360f,
+        animationSpec = tween(
+            durationMillis = 500,
             easing = FastOutSlowInEasing
         )
     )
@@ -127,8 +137,9 @@ fun FancyCard(
             stiffness = Spring.StiffnessLow
         )
     )
-    val rotationByGesture = cardAnimationRotationX to (cardAnimationRotationY + cardFlip)
-    val rotationBySensor = testX to testY + cardFlip
+    val targetFlip = if (isFlipped) moreCardFlip else cardFlip
+    val rotationByGesture = cardAnimationRotationX to (cardAnimationRotationY + targetFlip)
+    val rotationBySensor = testX to testY + targetFlip
     val currentRotationAnimationsTargets =
         if (isRequireSensorRotation) rotationBySensor else rotationByGesture
 
@@ -137,9 +148,21 @@ fun FancyCard(
     val currentGradientAnimationsTargets =
         if (isRequireSensorRotation) gradientBySensor else gradientByGesture
     val localDensity = LocalDensity.current
+
+    val cardScaleMod = animateFloatAsState(
+        targetValue = if ((targetFlip >= 90f && targetFlip < 180f)
+            || (targetFlip >= 270f && targetFlip < 360f)
+        ) 0.75f else 1f,
+        animationSpec = tween(
+            durationMillis = 250,
+            easing = LinearEasing
+        ),
+    )
+
     Box(
         modifier = Modifier
             .wrapContentSize()
+            .safeGesturesPadding()
             .onGloballyPositioned { layoutCoordinates ->
                 cardWidth = layoutCoordinates.size.width.toFloat()
                 cardHeight = layoutCoordinates.size.height.toFloat()
@@ -179,15 +202,17 @@ fun FancyCard(
                 )
             }
             .graphicsLayer {
+                scaleX = cardScaleMod.value
+                scaleY = cardScaleMod.value
                 this.rotationX = currentRotationAnimationsTargets.first
                 this.rotationY = currentRotationAnimationsTargets.second
                 cameraDistance = 12f * localDensity.density
-            }, contentAlignment = Alignment.Center
+            },
+        contentAlignment = Alignment.Center
     ) {
         CardFace(
             selectedCard = selectedCard,
-            flipValue = cardFlip,
-            hasGradient = selectedCard.card.hasGradient,
+            flipValue = targetFlip,
             touchX = currentGradientAnimationsTargets.first,
             touchY = currentGradientAnimationsTargets.second
         )
@@ -199,7 +224,6 @@ fun CardFace(
     modifier: Modifier = Modifier,
     selectedCard: CardWithBrand,
     flipValue: Float,
-    hasGradient: Boolean,
     touchX: Float = 0.5f,
     touchY: Float = 0.5f
 ) {
@@ -210,16 +234,19 @@ fun CardFace(
         content = barcodeText,
         format = BarcodeFormat.Codabar
     )
+    val cardShape = RoundedCornerShape(20.dp)
     Box(
-        modifier = modifier
+        modifier = modifier.shadow(24.dp, cardShape)
     ) {
         Card(
             modifier = modifier
-                .clip(shape = RoundedCornerShape(20.dp))
+                .clip(shape = cardShape)
                 .aspectRatio(1.6f),
             colors = CardDefaults.cardColors(containerColor = Color.White),
         ) {
-            if (flipValue <= 90f) {
+            val shouldDisplayFrontSide = (flipValue in 270f..360f) || (flipValue in 0f..90f)
+
+            if (shouldDisplayFrontSide) {
                 AsyncImage(
                     model = ImageRequest.Builder(LocalPlatformContext.current)
                         .data(cardLogo)
@@ -247,27 +274,21 @@ fun CardFace(
                 }
             }
         }
-        if (hasGradient) {
-            val chromaticColors = listOf(
-                Color(0xFFFF004c).copy(alpha = 0.12f),
-                Color(0xFFFF8200).copy(alpha = 0.12f),
-                Color(0xFFFFcb00).copy(alpha = 0.12f),
-                Color(0xFFBEFF00).copy(alpha = 0.12f),
-                Color(0xFF00FFB1).copy(alpha = 0.12f),
-                Color.Transparent
-            )
-            val partialChromaticColors = listOf(
-                Color(0xFF00FFB1).copy(alpha = 0.12f),
-                Color.Transparent,
-                Color(0xFFFF004c).copy(alpha = 0.12f)
-            )
+        val reflectionColor = listOf(
+            Color(0xEEEEEE).copy(alpha = 0.12f),
+            Color(0xBDBDBD).copy(alpha = 0.12f),
+            Color.Transparent,
+            Color(0xBDBDBD).copy(alpha = 0.12f),
+            Color(0xEEEEEE).copy(alpha = 0.12f),
+        )
+        if (selectedCard.card.hasGradient) {
             Canvas(
                 modifier = Modifier
                     .matchParentSize()
-                    .clip(shape = RoundedCornerShape(size = 20.dp))
+                    .clip(shape = cardShape)
             ) {
                 val staticGradientBrush = Brush.linearGradient(
-                    colors = chromaticColors,
+                    colors = reflectionColor,
                     start = Offset.Zero,
                     end = Offset(
                         x = size.width * 0.5f,
@@ -276,7 +297,7 @@ fun CardFace(
                 )
                 val angle = (touchX - 0.5f) * 3.14f * 2f
                 val motionGradientBrush = Brush.linearGradient(
-                    colors = partialChromaticColors,
+                    colors = reflectionColor,
                     start = Offset(
                         x = size.width * touchX - cos(angle) * size.width * 0.5f,
                         y = size.height * touchY - sin(angle) * size.height * 0.5f,
@@ -286,7 +307,11 @@ fun CardFace(
                         y = size.height * touchY + sin(angle) * size.height * 0.5f,
                     )
                 )
-                //TODO Add another drawRect for staticGradientBrush if needed
+                drawRect(
+                    brush = staticGradientBrush,
+                    size = size,
+                    blendMode = BlendMode.Multiply
+                )
                 drawRect(
                     brush = motionGradientBrush,
                     size = size,

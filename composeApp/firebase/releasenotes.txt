@@ -1,3 +1,12 @@
+FancyCards 0.0.X (#date)
+
+Fixes:
+- Fixed rotation animation for card view
+
+Changes:
+- Changed card gradient colors to grey-white
+
+
 FancyCards 0.0.3 (2025.10.28)
 
 Fixes
