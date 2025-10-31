@@ -1,4 +1,4 @@
-package com.ninevastudios.fancycards.presentation.screen.main.ui
+package com.ninevastudios.fancycards.presentation.screen.main.components
 
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -34,23 +34,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.painter.ColorPainter
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.TextPainter
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -65,7 +56,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 @Composable
-fun FancyCard(
+internal fun FancyCard(
     viewModel: MainViewModel,
     selectedCardIndex: Int,
 ) {
@@ -227,7 +218,7 @@ fun FancyCard(
 }
 
 @Composable
-fun CardFace(
+private fun CardFace(
     modifier: Modifier = Modifier,
     selectedCard: CardWithBrand,
     flipValue: Float,
