@@ -1,6 +1,13 @@
 FancyCards 0.0.6 (2025.11.3)
 
 Feature:
+- Removed paged list for all cards
+- Cards are now scrolling im portrait orientation
+
+
+FancyCards 0.0.6 (2025.11.3)
+
+Feature:
 - Added paged list for all cards
 - Can mak card favorite
 

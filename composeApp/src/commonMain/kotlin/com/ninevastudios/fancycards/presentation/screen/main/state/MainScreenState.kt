@@ -5,5 +5,5 @@ import com.ninevastudios.fancycards.data.CardWithBrand
 data class MainScreenState(
     val allUserCards: List<CardWithBrand> = emptyList(),
     val favoriteCards: List<CardWithBrand> = emptyList(),
-    val currentFavoriteItem: Int = 0
+    var currentFavoriteItem: Int = 0
 )

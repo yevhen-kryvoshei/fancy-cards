@@ -8,6 +8,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +44,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -57,6 +60,7 @@ import kotlin.math.sin
 
 @Composable
 internal fun FancyCard(
+    isVisible: Boolean,
     viewModel: MainViewModel,
     selectedCardIndex: Int,
 ) {
@@ -195,7 +199,9 @@ internal fun FancyCard(
             .pointerInput(Unit) {
                 detectTapGestures(
                     onTap = {
-                        isFlipped = !isFlipped
+                        if (isVisible) {
+                            isFlipped = !isFlipped
+                        }
                     }
                 )
             }
@@ -233,26 +239,56 @@ private fun CardFace(
         format = BarcodeFormat.Codabar
     )
     val cardShape = RoundedCornerShape(20.dp)
+    val barcodeShape = RoundedCornerShape(8.dp)
     Box(
         modifier = modifier.shadow(24.dp, cardShape)
     ) {
         Card(
             modifier = modifier
                 .clip(shape = cardShape)
-                .aspectRatio(1.6f),
+                .aspectRatio(0.66f),
             colors = CardDefaults.cardColors(containerColor = Color.White),
         ) {
             val shouldDisplayFrontSide = (flipValue in 270f..360f) || (flipValue in 0f..90f)
 
             if (shouldDisplayFrontSide) {
-                AsyncImage(
-                    model = ImageRequest.Builder(LocalPlatformContext.current)
-                        .data(cardLogo)
-                        .build(),
-                    contentDescription = "",
-                    contentScale = ContentScale.FillWidth,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Box(
+                    contentAlignment = Alignment.BottomCenter
+                ) {
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalPlatformContext.current)
+                            .data(cardLogo)
+                            .build(),
+                        contentDescription = "",
+                        contentScale = ContentScale.FillWidth,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Card(
+                        modifier = modifier
+                            .clip(shape = barcodeShape)
+                            .padding(24.dp)
+                            .aspectRatio(2.4f)
+                    ) {
+                        Image(
+                            alignment = Alignment.Center,
+                            painter = barcodePainter,
+                            contentDescription = "",
+                            modifier = Modifier.fillMaxWidth()
+                                .height(60.dp)
+                                .aspectRatio(2.4f)
+                                .padding(
+                                    horizontal = 16.dp,
+                                )
+                        )
+                        Text(
+                            textAlign = TextAlign.Center,
+                            fontSize = 14.sp,
+                            text = barcodeText,
+                            letterSpacing = 1.sp,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
             } else {
                 Column(
                     modifier = Modifier.padding(32.dp)

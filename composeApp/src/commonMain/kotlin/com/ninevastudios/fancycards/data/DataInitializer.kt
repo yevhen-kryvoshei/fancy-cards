@@ -31,35 +31,40 @@ class DataInitializer(
                 cardId = 1,
                 number = DEFAULT_NUMBER_FOR_CARDS,
                 hasGradient = true,
-                hasRotationBySensor = true
+                hasRotationBySensor = true,
+                isFavorite = true
             ),
             Card(
                 ownerId = DEFAULT_USER_ID,
                 cardId = 2,
                 number = DEFAULT_NUMBER_FOR_CARDS,
                 hasGradient = true,
-                hasRotationBySensor = true
+                hasRotationBySensor = true,
+                isFavorite = true
             ),
             Card(
                 ownerId = DEFAULT_USER_ID,
                 cardId = 3,
                 number = DEFAULT_NUMBER_FOR_CARDS,
                 hasGradient = true,
-                hasRotationBySensor = true
+                hasRotationBySensor = true,
+                isFavorite = true
             ),
             Card(
                 ownerId = DEFAULT_USER_ID,
                 cardId = 4,
                 number = DEFAULT_NUMBER_FOR_CARDS,
                 hasGradient = true,
-                hasRotationBySensor = true
+                hasRotationBySensor = true,
+                isFavorite = true
             ),
             Card(
                 ownerId = DEFAULT_USER_ID,
                 cardId = 5,
                 number = DEFAULT_NUMBER_FOR_CARDS,
                 hasGradient = true,
-                hasRotationBySensor = true
+                hasRotationBySensor = true,
+                isFavorite = true
             ),
         )
     }
@@ -69,31 +74,31 @@ class DataInitializer(
             Brand(
                 brandId = 1,
                 name = "Comfy",
-                logoUri = "https://picsum.photos/id/26/300/200",
+                logoUri = "https://picsum.photos/id/26/220/350",
                 accentColor = 0xFF43b02a
             ),
             Brand(
                 brandId = 2,
                 name = "Epicentr",
-                logoUri = "https://picsum.photos/id/165/300/200",
+                logoUri = "https://picsum.photos/id/165/220/350",
                 accentColor = 0xFF1b4a96
             ),
             Brand(
                 brandId = 3,
                 name = "Auchan",
-                logoUri = "https://picsum.photos/id/63/300/200",
+                logoUri = "https://picsum.photos/id/63/220/350",
                 accentColor = 0xFFdc000f
             ),
             Brand(
                 brandId = 4,
                 name = "Lifecell",
-                logoUri = "https://picsum.photos/id/419/300/200",
+                logoUri = "https://picsum.photos/id/419/220/350",
                 accentColor = 0xFFfdcb0a
             ),
             Brand(
                 brandId = 5,
                 name = "Ajax",
-                logoUri = "https://picsum.photos/id/433/300/200",
+                logoUri = "https://picsum.photos/id/433/220/350",
                 accentColor = 0xFFffffff
             ),
         )

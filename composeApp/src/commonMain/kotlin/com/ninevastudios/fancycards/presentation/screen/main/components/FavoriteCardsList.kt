@@ -10,9 +10,12 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.TargetedFlingBehavior
+import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,17 +24,28 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.carousel.CarouselDefaults
+import androidx.compose.material3.carousel.CarouselState
+import androidx.compose.material3.carousel.HorizontalUncontainedCarousel
+import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,56 +61,53 @@ import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FavoriteCardsList(
     viewModel: MainViewModel,
-    onCardSelectedAction: (card: CardWithBrand) -> Unit
+    onCardSelectedAction: (CardWithBrand) -> Unit
 ) {
     val coroutineScope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Column(
-        modifier = Modifier.height(420.dp).fillMaxWidth(),
-        verticalArrangement = Arrangement.Top,
+        modifier = Modifier.height(650.dp).fillMaxWidth(),
+        verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (uiState.favoriteCards.isNotEmpty()) {
+            var lastSelectedItemIndex by remember { mutableStateOf(uiState.currentFavoriteItem) }
             val pageCount = uiState.favoriteCards.size
             val pagerState =
-                rememberPagerState(initialPage = uiState.currentFavoriteItem) { pageCount }
+                rememberPagerState(initialPage = lastSelectedItemIndex) { pageCount }
             val isCountValid = pagerState.currentPage <= 0 || pagerState.currentPage >= pageCount
             val beyondViewportPageCount = if (isCountValid) pageCount else 0
 
             LaunchedEffect(pagerState, pageCount) {
                 snapshotFlow { pagerState.currentPage }.collect { index ->
                     onCardSelectedAction(uiState.favoriteCards[pagerState.currentPage])
+                    lastSelectedItemIndex = index
                 }
             }
 
-            PagerAnimatedTitle(
-                viewModel = viewModel,
-                selectedCardIndex = pagerState.currentPage
-            )
+//            PagerAnimatedTitle(
+//                viewModel = viewModel,
+//                selectedCardIndex = pagerState.currentPage
+//            )
+
             HorizontalPager(
                 state = pagerState,
                 beyondViewportPageCount = beyondViewportPageCount,
-                modifier = Modifier.size(width = 410.dp, 320.dp)
+                modifier = Modifier.fillMaxSize().wrapContentSize(Alignment.Center),
+                pageSize = PageSize.Fixed(340.dp),
+                snapPosition = SnapPosition.Center,
             ) { page ->
                 FancyCard(
+                    //TODO currently isVisible not working
+                    isVisible = page == pagerState.currentPage,
                     viewModel = viewModel,
                     selectedCardIndex = page,
                 )
-            }
-            PagerIndicator(pageCount, pagerState.currentPage) { index ->
-                coroutineScope.launch {
-                    pagerState.animateScrollToPage(
-                        page = index,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioLowBouncy,
-                            stiffness = Spring.StiffnessMediumLow
-                        )
-                    )
-                }
             }
         } else {
             Text(

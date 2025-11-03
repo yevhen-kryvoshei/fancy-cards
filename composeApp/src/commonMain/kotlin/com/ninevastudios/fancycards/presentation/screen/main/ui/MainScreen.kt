@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.presentation.screen.main.components.CardsList
 import com.ninevastudios.fancycards.presentation.screen.main.components.FavoriteCardsList
 import com.ninevastudios.fancycards.presentation.screen.main.components.ViewmodelLifecycleCallbacks
@@ -24,7 +25,8 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun MainScreen(
-    paddingValues: PaddingValues
+    paddingValues: PaddingValues,
+    onCardSelectedAction: (CardWithBrand) -> Unit
 ) {
     val viewModel = koinViewModel<MainViewModel>()
 
@@ -42,9 +44,9 @@ fun MainScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top
     ) {
-        FavoriteCardsList(viewModel) { newColor ->
-            backgroundColor = Color(newColor.brand.accentColor).copy(alpha = 0.4f)
+        FavoriteCardsList(viewModel) { selectedCard ->
+            backgroundColor = Color(selectedCard.brand.accentColor).copy(alpha = 0.4f)
+            onCardSelectedAction.invoke(selectedCard)
         }
-        CardsList(viewModel)
     }
 }
