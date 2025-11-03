@@ -1,3 +1,10 @@
+FancyCards 0.0.6 (2025.11.3)
+
+Feature:
+- Added paged list for all cards
+- Can mak card favorite
+
+
 FancyCards 0.0.5 (2025.10.29)
 
 Feature:

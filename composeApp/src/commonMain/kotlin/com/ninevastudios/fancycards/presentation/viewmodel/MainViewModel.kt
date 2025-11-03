@@ -3,7 +3,6 @@ package com.ninevastudios.fancycards.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ninevastudios.fancycards.data.DataInitializer
-import com.ninevastudios.fancycards.data.sensor.RotationData
 import com.ninevastudios.fancycards.domain.FancyCardsRepository
 import com.ninevastudios.fancycards.domain.RotationSensorManager
 import com.ninevastudios.fancycards.presentation.navigation.Destination
@@ -11,7 +10,6 @@ import com.ninevastudios.fancycards.presentation.navigation.Navigator
 import com.ninevastudios.fancycards.presentation.screen.main.state.MainScreenState
 import com.ninevastudios.fancycards.presentation.screen.main.state.SensorDataState
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
@@ -35,6 +33,17 @@ class MainViewModel(
         getCardsData()
     }
 
+    fun setCardFavoriteState(cardId: Long, isFavorite: Boolean) {
+        viewModelScope.launch {
+            val updateState = repository.updateCardFavoriteState(cardId, isFavorite)
+            if (updateState == 1) {
+                getCardsData()
+            } else {
+                //SHow update error message
+            }
+        }
+    }
+
     fun goToDetailScreen(selectedCardId: Long) {
         viewModelScope.launch {
             navigator.navigate(
@@ -54,7 +63,7 @@ class MainViewModel(
             repository.getCardsWithBrandsForActiveUser().collect {
                 _uiState.emit(
                     _uiState.value.copy(
-                        cards = it?.cards ?: emptyList()
+                        allUserCards = it?.cards ?: emptyList()
                     )
                 )
             }
@@ -86,7 +95,12 @@ class MainViewModel(
         viewModelScope.launch {
             repository.getCardsWithBrandsForActiveUser().collect { user ->
                 user?.cards?.let { cards ->
-                    _uiState.emit(_uiState.value.copy(cards = cards))
+                    _uiState.emit(
+                        _uiState.value.copy(
+                            allUserCards = cards,
+                            favoriteCards = cards.filter { it.card.isFavorite }
+                        )
+                    )
                 }
             }
         }

@@ -12,11 +12,11 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeGesturesPadding
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -61,7 +61,7 @@ internal fun FancyCard(
     selectedCardIndex: Int,
 ) {
     val uiState = viewModel.uiState.collectAsState().value
-    val selectedCard = uiState.cards[selectedCardIndex]
+    val selectedCard = uiState.allUserCards[selectedCardIndex]
     val isRequireSensorRotation = selectedCard.card.hasRotationBySensor
     val rotationData = if (isRequireSensorRotation) {
         viewModel.rotationDataState.collectAsState().value.rotationData
@@ -159,7 +159,7 @@ internal fun FancyCard(
 
     Box(
         modifier = Modifier
-            .wrapContentSize()
+            .fillMaxSize()
             .safeGesturesPadding()
             .onGloballyPositioned { layoutCoordinates ->
                 cardWidth = layoutCoordinates.size.width.toFloat()

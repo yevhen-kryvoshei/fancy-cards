@@ -30,4 +30,6 @@ interface FancyCardsRepository {
     suspend fun deleteAllUsers()
 
     suspend fun cacheActiveUser(user: User)
+
+    suspend fun updateCardFavoriteState(cardId: Long, isFavorite: Boolean): Int
 }

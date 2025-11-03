@@ -70,4 +70,8 @@ class FancyCardsRepositoryImpl(
             prefs[key] = user.userId
         }
     }
+
+    override suspend fun updateCardFavoriteState(cardId: Long, isFavorite: Boolean): Int {
+        return fancyCardsDao.updateCard(cardId, isFavorite)
+    }
 }

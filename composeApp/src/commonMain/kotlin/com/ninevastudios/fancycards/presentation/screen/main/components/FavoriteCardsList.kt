@@ -55,44 +55,64 @@ internal fun FavoriteCardsList(
     val coroutineScope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    if (uiState.cards.isNotEmpty()) {
-        val pageCount = uiState.cards.size
-        val pagerState = rememberPagerState(initialPage = uiState.currentFavoriteItem) { pageCount }
-        val isCountValid = pagerState.currentPage <= 0 || pagerState.currentPage >= pageCount
-        val beyondViewportPageCount = if (isCountValid) pageCount else 0
+    Column(
+        modifier = Modifier.height(420.dp).fillMaxWidth(),
+        verticalArrangement = Arrangement.Top,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        if (uiState.favoriteCards.isNotEmpty()) {
+            val pageCount = uiState.favoriteCards.size
+            val pagerState =
+                rememberPagerState(initialPage = uiState.currentFavoriteItem) { pageCount }
+            val isCountValid = pagerState.currentPage <= 0 || pagerState.currentPage >= pageCount
+            val beyondViewportPageCount = if (isCountValid) pageCount else 0
 
-        LaunchedEffect(pagerState, pageCount) {
-            snapshotFlow { pagerState.currentPage }.collect { index ->
-                onCardSelectedAction(uiState.cards[pagerState.currentPage])
+            LaunchedEffect(pagerState, pageCount) {
+                snapshotFlow { pagerState.currentPage }.collect { index ->
+                    onCardSelectedAction(uiState.favoriteCards[pagerState.currentPage])
+                }
             }
-        }
 
-        PagerAnimatedTitle(
-            viewModel = viewModel,
-            selectedCardIndex = pagerState.currentPage
-        )
-        HorizontalPager(
-            state = pagerState,
-            beyondViewportPageCount = beyondViewportPageCount
-        ) { page ->
-            FancyCard(
+            PagerAnimatedTitle(
                 viewModel = viewModel,
-                selectedCardIndex = page,
+                selectedCardIndex = pagerState.currentPage
             )
-        }
-        PagerIndicator(pageCount, pagerState.currentPage) { index ->
-            coroutineScope.launch {
-                pagerState.animateScrollToPage(
-                    page = index,
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioLowBouncy,
-                        stiffness = Spring.StiffnessMediumLow
-                    )
+            HorizontalPager(
+                state = pagerState,
+                beyondViewportPageCount = beyondViewportPageCount,
+                modifier = Modifier.size(width = 410.dp, 320.dp)
+            ) { page ->
+                FancyCard(
+                    viewModel = viewModel,
+                    selectedCardIndex = page,
                 )
             }
+            PagerIndicator(pageCount, pagerState.currentPage) { index ->
+                coroutineScope.launch {
+                    pagerState.animateScrollToPage(
+                        page = index,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioLowBouncy,
+                            stiffness = Spring.StiffnessMediumLow
+                        )
+                    )
+                }
+            }
+        } else {
+            Text(
+                modifier = Modifier.fillMaxSize()
+                    .wrapContentHeight(align = Alignment.CenterVertically),
+                text = "No favorite cards",
+                style = MaterialTheme.typography.headlineLarge.copy(
+                    color = Color.DarkGray.copy(
+                        alpha = 0.3f
+                    ),
+                    textAlign = TextAlign.Center
+                ),
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+            )
         }
-    } else {
-        //TODO show error state for list
     }
 }
 
@@ -102,7 +122,7 @@ private fun PagerAnimatedTitle(
     selectedCardIndex: Int,
 ) {
     val uiState = viewModel.uiState.collectAsState().value
-    val selectedCard = uiState.cards[selectedCardIndex]
+    val selectedCard = uiState.favoriteCards[selectedCardIndex]
     val title = selectedCard.brand.name.uppercase()
     val subTitle = "CN: [ ${selectedCard.card.number} ]"
 
