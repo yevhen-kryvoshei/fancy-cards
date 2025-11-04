@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.presentation.screen.main.components.CardsList
-import com.ninevastudios.fancycards.presentation.screen.main.components.FavoriteCardsList
+import com.ninevastudios.fancycards.presentation.screen.main.components.FancyCardsList
 import com.ninevastudios.fancycards.presentation.screen.main.components.ViewmodelLifecycleCallbacks
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import org.koin.compose.viewmodel.koinViewModel
@@ -26,11 +26,12 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun MainScreen(
     paddingValues: PaddingValues,
+    showList: Boolean,
     onCardSelectedAction: (CardWithBrand) -> Unit
 ) {
     val viewModel = koinViewModel<MainViewModel>()
 
-    var backgroundColor by remember { mutableStateOf(Color(0xFF9fa8da).copy(alpha = 0.4f)) }
+    var backgroundColor by remember { mutableStateOf(Color.White.copy(alpha = 0.4f)) }
     val animatedColor by animateColorAsState(
         targetValue = backgroundColor,
         animationSpec = tween(durationMillis = 1000)
@@ -44,9 +45,14 @@ fun MainScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top
     ) {
-        FavoriteCardsList(viewModel) { selectedCard ->
-            backgroundColor = Color(selectedCard.brand.accentColor).copy(alpha = 0.4f)
-            onCardSelectedAction.invoke(selectedCard)
+        if (showList) {
+            CardsList(viewModel) { clickedCard ->
+            }
+        } else {
+            FancyCardsList(viewModel) { selectedCard ->
+                backgroundColor = Color(selectedCard.brand.accentColor).copy(alpha = 0.4f)
+                onCardSelectedAction.invoke(selectedCard)
+            }
         }
     }
 }

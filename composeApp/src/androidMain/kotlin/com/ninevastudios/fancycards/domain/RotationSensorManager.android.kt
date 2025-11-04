@@ -62,7 +62,6 @@ actual class RotationSensorManager(
         val azimuth = Math.toDegrees(orientationAngles[0].toDouble())
         val pitch = Math.toDegrees(orientationAngles[1].toDouble())
         val roll = Math.toDegrees(orientationAngles[2].toDouble())
-        println("MY_LOG --- / azimuth: ${azimuth} / pitch: ${pitch} / roll: ${roll} /")
 
         scope?.launch { _rotationData.emit(RotationData(azimuth, pitch, roll)) }
     }

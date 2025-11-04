@@ -1,3 +1,10 @@
+FancyCards 0.0.7 (2025.11.4)
+
+Feature:
+- Added Cards list view
+- Added selection for page or list view on main screen
+
+
 FancyCards 0.0.6 (2025.11.3)
 
 Feature:

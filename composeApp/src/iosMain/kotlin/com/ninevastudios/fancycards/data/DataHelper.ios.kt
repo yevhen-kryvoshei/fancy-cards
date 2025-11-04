@@ -18,6 +18,7 @@ fun getDatabase(): FancyCardsDB {
         .databaseBuilder<FancyCardsDB>(
             name = dbFilePath
         )
+        .addMigrations(migration_5_6)
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()

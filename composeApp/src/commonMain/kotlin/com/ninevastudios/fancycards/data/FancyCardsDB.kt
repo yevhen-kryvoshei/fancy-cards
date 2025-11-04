@@ -14,11 +14,13 @@ import androidx.room.Query
 import androidx.room.Relation
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
-import androidx.room.Update
+import androidx.room.migration.Migration
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 import kotlinx.coroutines.flow.Flow
 
 @Database(
-    version = 5,
+    version = 6,
     entities = [
         User::class,
         Card::class,
@@ -32,7 +34,6 @@ import kotlinx.coroutines.flow.Flow
         AutoMigration(from = 4, to = 5),
     ]
 )
-
 abstract class FancyCardsDB : RoomDatabase() {
     abstract fun getDao(): FancyCardsDao
 }
@@ -93,7 +94,8 @@ data class Card(
 data class Brand(
     @PrimaryKey val brandId: Long,
     val name: String,
-    val logoUri: String,
+    val smallLogoUrl: String,
+    val largeLogoUrl: String,
     @ColumnInfo(defaultValue = "0xFF9fa8da") val accentColor: Long,
 )
 
@@ -124,3 +126,10 @@ data class UserWithBrandedCard(
     )
     val cards: List<CardWithBrand>
 )
+
+val migration_5_6 = object : Migration(5, 6) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE Brand RENAME COLUMN logoUri TO smallLogoUrl")
+        connection.execSQL("ALTER TABLE Brand ADD largeLogoUrl TEXT NOT NULL DEFAULT 'url'")
+    }
+}

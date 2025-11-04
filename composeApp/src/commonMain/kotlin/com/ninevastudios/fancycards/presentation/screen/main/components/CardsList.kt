@@ -1,24 +1,25 @@
 package com.ninevastudios.fancycards.presentation.screen.main.components
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,138 +32,148 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 
-private const val MAX_PAGE_SIZE = 5
+private const val DEFAULT_ROW_SIZE = 3
 
 @Composable
-internal fun CardsList(viewModel: MainViewModel) {
+internal fun CardsList(
+    viewModel: MainViewModel,
+    onCardSelectedAction: (CardWithBrand) -> Unit
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val cardShape = RoundedCornerShape(8.dp)
+    var itemsInARow by remember { mutableStateOf(DEFAULT_ROW_SIZE) }
 
-    LazyColumn(
-        modifier = Modifier.padding(all = 12.dp)
-    ) {
-        items(uiState.allUserCards.size) {
-            val currentCard = uiState.allUserCards[it]
-            var isFavorite by remember { mutableStateOf(currentCard.card.isFavorite) }
+    if (uiState.allUserCards.isNotEmpty()) {
+        val chunkedCardsList by remember {
+            mutableStateOf(uiState.allUserCards.chunked(itemsInARow))
+        }
 
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 4.dp)
-                    .padding(vertical = 4.dp)
-                    .shadow(
-                        elevation = 4.dp,
-                        shape = cardShape,
-                        clip = true
-                    ),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                onClick = {
-                    println("MY_LOG_3 --- Card clicked")
-                }
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxSize()
-                        .padding(all = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Start,
-                ) {
-                    CardImage(currentCard, cardShape)
-                    CardText(currentCard)
-                    FavoriteButton(isFavorite) { isFavorite ->
-                        viewModel.setCardFavoriteState(currentCard.card.cardId, isFavorite)
-                    }
+        LazyColumn(
+            modifier = Modifier.wrapContentSize(align = Alignment.TopCenter)
+        ) {
+            items(chunkedCardsList.size) { index ->
+                ListRow(
+                    itemsInARow,
+                    chunkedCardsList[index],
+                    onCardSelectedAction
+                ) { cardId, isFavorite ->
+                    viewModel.setCardFavoriteState(cardId, isFavorite)
                 }
             }
         }
+    } else {
+        NoCardsView()
     }
-    PageIndicator {}
 }
 
 @Composable
-private fun PageIndicator(
-    onBackClickedAction: (() -> Unit)? = null,
-    onForwardClickedAction: (() -> Unit)? = null,
+private fun ListRow(
+    itemsInARow: Int,
+    list: List<CardWithBrand>,
+    onCardSelectedAction: (CardWithBrand) -> Unit,
+    onFavoriteClickedAction: ((Long, Boolean) -> Unit)?
 ) {
+    val additionalHorizontalPadding = 8.dp
     Row(
-        modifier = Modifier.height(36.dp).padding(vertical = 4.dp)
-    ) {
-        IconButton(
-            onClick = { onBackClickedAction },
-            modifier = Modifier.size(24.dp)
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                contentDescription = ""
-            )
-        }
-//        Row() instead of text
-        Text(
-            text = "1",
-            modifier = Modifier.padding(horizontal = 16.dp),
-            style = MaterialTheme.typography.bodyLarge.copy(color = Color.DarkGray),
-            fontWeight = FontWeight.SemiBold
-        )
-        IconButton(
-            onClick = { onForwardClickedAction },
-            modifier = Modifier.size(24.dp)
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = ""
-            )
-        }
-    }
-}
-
-@Composable
-private fun CardImage(
-    currentCard: CardWithBrand,
-    cardShape: Shape
-) {
-    Card(
         modifier = Modifier
-            .height(48.dp)
-            .aspectRatio(1.6f)
-            .clip(cardShape)
+            .fillMaxWidth()
+            .wrapContentHeight()
+            .padding(horizontal = additionalHorizontalPadding),
+        horizontalArrangement = Arrangement.Start
     ) {
-        AsyncImage(
-            model = ImageRequest.Builder(LocalPlatformContext.current)
-                .data(currentCard.brand.logoUri)
-                .build(),
-            contentDescription = "",
-            contentScale = ContentScale.FillWidth,
-        )
+        repeat(list.size) { index ->
+            ListItem(list[index],
+                itemsInARow,
+                additionalHorizontalPadding,
+                onCardSelectedAction,
+                onFavoriteClickedAction
+            )
+        }
     }
 }
 
 @Composable
-private fun CardText(
-    currentCard: CardWithBrand,
+private fun ListItem(
+    card: CardWithBrand,
+    itemsInARow: Int,
+    additionalHorizontalPadding: Dp,
+    onCardSelectedAction: (CardWithBrand) -> Unit,
+    onFavoriteClickedAction: ((Long, Boolean) -> Unit)?
 ) {
+    var isFavorite by remember { mutableStateOf(card.card.isFavorite) }
+    val cardShape = RoundedCornerShape(12.dp)
+
+    val width = LocalWindowInfo.current.containerSize.width
+    val density = LocalDensity.current
+
+    val widthPadding = 4.dp
+    val resultSize = ((with(density) { width.toDp() }) - (widthPadding * 2) - (additionalHorizontalPadding * 2))
+    println("MY_LOG --- resultSize: $resultSize")
     Column(
-        modifier = Modifier.fillMaxHeight().padding(start = 24.dp),
+        modifier = Modifier.width(resultSize / itemsInARow)
+            .padding(horizontal = widthPadding)
+            .padding(bottom = 8.dp)
     ) {
+        Box(
+            modifier = Modifier.wrapContentSize(align = Alignment.BottomCenter)
+                .clip(cardShape)
+        ) {
+            Card(
+                modifier = Modifier.fillMaxSize()
+                    .aspectRatio(1f).border(
+                        width = 1.dp,
+                        color = Color.LightGray,
+                        shape = RoundedCornerShape(12.dp)
+                    ),
+                shape = cardShape,
+                onClick = { onCardSelectedAction.invoke(card) }
+            ) {
+                AsyncImage(
+                    modifier = Modifier.fillMaxSize(),
+                    model = ImageRequest.Builder(LocalPlatformContext.current)
+                        .data(card.brand.smallLogoUrl)
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = "",
+                    placeholder = rememberVectorPainter(Icons.Filled.Image),
+                    error = rememberVectorPainter(Icons.Filled.Image),
+                )
+            }
+            FavoriteButton(isFavorite) { isFavorite ->
+                onFavoriteClickedAction?.invoke(card.card.cardId, isFavorite)
+            }
+        }
         Text(
-            text = currentCard.brand.name,
-            style = MaterialTheme.typography.bodyLarge.copy(color = Color.DarkGray),
-            fontWeight = FontWeight.SemiBold
+            text = card.brand.name,
+            textAlign = TextAlign.Start,
+            style = MaterialTheme.typography.bodyLarge.copy(Color.DarkGray.copy(alpha = 0.8f)),
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.MiddleEllipsis
         )
         Text(
-            text = currentCard.card.number,
-            style = MaterialTheme.typography.bodyMedium.copy(color = Color.DarkGray)
+            text = card.card.number,
+            textAlign = TextAlign.Start,
+            style = MaterialTheme.typography.bodySmall.copy(Color.DarkGray.copy(alpha = 0.7f)),
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.MiddleEllipsis
         )
     }
 }
@@ -173,13 +184,13 @@ private fun FavoriteButton(
     onFavoriteClickedAction: ((Boolean) -> Unit)? = null
 ) {
     var isFavoriteState by remember { mutableStateOf(isFavorite) }
+
     Row(
-        modifier = Modifier.fillMaxSize().padding(end = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.wrapContentHeight().fillMaxWidth().padding(12.dp),
         horizontalArrangement = Arrangement.End
     ) {
         IconButton(
-            modifier = Modifier.size(24.dp).padding(.8.dp),
+            modifier = Modifier.size(24.dp),
             onClick = {
                 isFavoriteState = !isFavoriteState
                 onFavoriteClickedAction?.invoke(isFavoriteState)
@@ -190,16 +201,18 @@ private fun FavoriteButton(
             Icon(
                 imageVector = targetIcon,
                 contentDescription = "",
-                tint = Color.Red.copy(alpha = 0.7f)
+                tint = Color.White
             )
         }
     }
 }
 
-private fun pagerUtil(allItemsList: List<CardWithBrand>): Map<Int, List<CardWithBrand>> {
-    val result = mutableMapOf<Int, List<CardWithBrand>>()
-    allItemsList.chunked(MAX_PAGE_SIZE).forEachIndexed { index, list ->
-        result.put(index, list)
+@Composable
+private fun NoCardsView() {
+    Box(modifier = Modifier.fillMaxSize()) {
+        Text(
+            text = "No cards available",
+            textAlign = TextAlign.Center
+        )
     }
-    return result
 }

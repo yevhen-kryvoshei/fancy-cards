@@ -35,11 +35,12 @@ class MainViewModel(
 
     fun setCardFavoriteState(cardId: Long, isFavorite: Boolean) {
         viewModelScope.launch {
+            //TODO check why favorite state not surviving app recreation
             val updateState = repository.updateCardFavoriteState(cardId, isFavorite)
             if (updateState == 1) {
                 getCardsData()
             } else {
-                //SHow update error message
+                //TODO show update error message
             }
         }
     }
