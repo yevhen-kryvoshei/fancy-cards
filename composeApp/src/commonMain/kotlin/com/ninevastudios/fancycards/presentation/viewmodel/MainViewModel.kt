@@ -2,7 +2,6 @@ package com.ninevastudios.fancycards.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.data.DataInitializer
 import com.ninevastudios.fancycards.domain.FancyCardsRepository
 import com.ninevastudios.fancycards.domain.RotationSensorManager
@@ -46,20 +45,12 @@ class MainViewModel(
         }
     }
 
-    fun onCardSelected(card: CardWithBrand) {
-        viewModelScope.launch {
-//            _uiState.emit(
-//                _uiState.value.copy(
-//                    currentScreenTitle = card.brand.name,
-//                    currentScreenSubtitle = card.card.number
-//                )
-//            )
-            _uiState.update { state ->
-                state.copy(
-                    currentScreenTitle = card.brand.name,
-                    currentScreenSubtitle = card.card.number
-                )
-            }
+    fun setToolbarTitles(title: String, subTitle: String? = null) {
+        _uiState.update { state ->
+            state.copy(
+                currentScreenTitle = title,
+                currentScreenSubtitle = subTitle
+            )
         }
     }
 

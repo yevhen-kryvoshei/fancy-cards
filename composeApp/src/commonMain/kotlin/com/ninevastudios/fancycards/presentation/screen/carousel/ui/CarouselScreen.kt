@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.ninevastudios.fancycards.data.CardWithBrand
-import com.ninevastudios.fancycards.presentation.screen.carousel.components.CardsList
 import com.ninevastudios.fancycards.presentation.screen.carousel.components.FancyCardsList
 import com.ninevastudios.fancycards.presentation.screen.carousel.components.ViewmodelLifecycleCallbacks
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
@@ -29,7 +28,6 @@ fun CarouselScreen(
     onCardSelectedAction: (CardWithBrand) -> Unit
 ) {
     val viewModel = koinViewModel<MainViewModel>()
-
     var backgroundColor by remember { mutableStateOf(Color.White.copy(alpha = 0.4f)) }
     val animatedColor by animateColorAsState(
         targetValue = backgroundColor,
@@ -46,7 +44,6 @@ fun CarouselScreen(
     ) {
         FancyCardsList(viewModel) { selectedCard ->
             backgroundColor = Color(selectedCard.brand.accentColor).copy(alpha = 0.4f)
-            viewModel.onCardSelected(selectedCard)
             onCardSelectedAction.invoke(selectedCard)
         }
     }
