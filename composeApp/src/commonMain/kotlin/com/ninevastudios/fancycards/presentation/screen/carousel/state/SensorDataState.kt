@@ -1,4 +1,4 @@
-package com.ninevastudios.fancycards.presentation.screen.main.state
+package com.ninevastudios.fancycards.presentation.screen.carousel.state
 
 import com.ninevastudios.fancycards.data.sensor.RotationData
 

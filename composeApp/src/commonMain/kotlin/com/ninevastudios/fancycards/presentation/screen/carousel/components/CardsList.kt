@@ -1,6 +1,5 @@
-package com.ninevastudios.fancycards.presentation.screen.main.components
+package com.ninevastudios.fancycards.presentation.screen.carousel.components
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -98,7 +98,8 @@ private fun ListRow(
         horizontalArrangement = Arrangement.Start
     ) {
         repeat(list.size) { index ->
-            ListItem(list[index],
+            ListItem(
+                list[index],
                 itemsInARow,
                 additionalHorizontalPadding,
                 onCardSelectedAction,
@@ -123,24 +124,24 @@ private fun ListItem(
     val density = LocalDensity.current
 
     val widthPadding = 4.dp
-    val resultSize = ((with(density) { width.toDp() }) - (widthPadding * 2) - (additionalHorizontalPadding * 2))
+    val resultSize =
+        ((with(density) { width.toDp() }) - (widthPadding * 2) - (additionalHorizontalPadding * 2))
     println("MY_LOG --- resultSize: $resultSize")
     Column(
-        modifier = Modifier.width(resultSize / itemsInARow)
+        modifier = Modifier
+            .width(resultSize / itemsInARow)
             .padding(horizontal = widthPadding)
             .padding(bottom = 8.dp)
     ) {
         Box(
-            modifier = Modifier.wrapContentSize(align = Alignment.BottomCenter)
+            modifier = Modifier
+                .wrapContentSize(align = Alignment.BottomCenter)
                 .clip(cardShape)
         ) {
             Card(
-                modifier = Modifier.fillMaxSize()
-                    .aspectRatio(1f).border(
-                        width = 1.dp,
-                        color = Color.LightGray,
-                        shape = RoundedCornerShape(12.dp)
-                    ),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .aspectRatio(1f),
                 shape = cardShape,
                 onClick = { onCardSelectedAction.invoke(card) }
             ) {
@@ -186,11 +187,14 @@ private fun FavoriteButton(
     var isFavoriteState by remember { mutableStateOf(isFavorite) }
 
     Row(
-        modifier = Modifier.wrapContentHeight().fillMaxWidth().padding(12.dp),
+        modifier = Modifier
+            .height(height = 48.dp)
+            .fillMaxWidth()
+            .padding(4.dp),
         horizontalArrangement = Arrangement.End
     ) {
         IconButton(
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(40.dp),
             onClick = {
                 isFavoriteState = !isFavoriteState
                 onFavoriteClickedAction?.invoke(isFavoriteState)

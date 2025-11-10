@@ -1,4 +1,4 @@
-package com.ninevastudios.fancycards.presentation.screen.main.components
+package com.ninevastudios.fancycards.presentation.screen.carousel.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect

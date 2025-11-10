@@ -1,30 +1,17 @@
 package com.ninevastudios.fancycards
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Pages
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.ViewCompactAlt
+import androidx.compose.material.icons.filled.ViewCozy
+import androidx.compose.material.icons.outlined.Pages
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.ViewCozy
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -35,18 +22,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
@@ -57,23 +41,29 @@ import androidx.navigation.toRoute
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.navigation.NavigationAction
 import com.ninevastudios.fancycards.presentation.navigation.Navigator
-import com.ninevastudios.fancycards.presentation.screen.detail.ui.DetailScreen
-import com.ninevastudios.fancycards.presentation.screen.main.ui.MainScreen
+import com.ninevastudios.fancycards.presentation.screen.carousel.ui.CarouselScreen
+import com.ninevastudios.fancycards.presentation.screen.settings.ui.SettingsScreen
+import com.ninevastudios.fancycards.presentation.screen.tiles.ui.TilesScreen
+import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @Preview
 fun App() {
     MaterialTheme {
-        val defaultTitle = "Fancy Cards"
-        var title by remember { mutableStateOf(defaultTitle) }
-        var number by remember { mutableStateOf("") }
-        var topBarBackgroundColor by remember { mutableStateOf(Color.White) }
-        var showList by remember { mutableStateOf(false) }
+        val viewModel = koinViewModel<MainViewModel>()
+        val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+        var title by remember { mutableStateOf(uiState.currentScreenTitle.orEmpty()) }
+        var subTitle by remember { mutableStateOf(uiState.currentScreenSubtitle.orEmpty()) }
+        var barsBackgroundColor by remember { mutableStateOf(Color.White.copy(0.8f)) }
+        val navController = rememberNavController()
+        val navigator = koinInject<Navigator>()
+
         Scaffold(
             topBar = {
                 TopAppBar(
@@ -96,7 +86,7 @@ fun App() {
                                     fontSize = MaterialTheme.typography.headlineSmall.fontSize
                                 )
                             ) {
-                                append(number)
+                                append(subTitle)
                             }
                         }
                         Text(
@@ -105,33 +95,47 @@ fun App() {
                         )
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.LightGray.copy(alpha = 0.4f),
+                        containerColor = barsBackgroundColor,
                         titleContentColor = Color.DarkGray.copy(alpha = 0.9f)
-                    )
+                    ),
                 )
             },
             bottomBar = {
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                        .height(80.dp)
-                        .background(Color.LightGray.copy(alpha = 0.4f)),
-                    horizontalArrangement = Arrangement.SpaceAround
+                NavigationBar(
+                    containerColor = barsBackgroundColor
                 ) {
-                    MenuButton(Icons.Default.Pages, "Page", this) {
-                        showList = false
+                    var selectedItemIndex by remember {
+                        mutableStateOf(0)
                     }
-                    MenuButton(Icons.Default.ViewCompactAlt, "List", this) {
-                        showList = true
-                        title = it
-                    }
-                    MenuButton(Icons.Default.Settings, "Settings", this) {
-                        title = it
+                    getNavigationItemsList(viewModel).forEachIndexed { index, item ->
+                        NavigationBarItem(
+                            selected = selectedItemIndex == index,
+                            onClick = {
+                                selectedItemIndex = index
+                                item.onClickedAction.invoke()
+                            },
+                            icon = {
+                                Icon(
+                                    imageVector =
+                                        if (selectedItemIndex == index) {
+                                            item.selectedIcon
+                                        } else {
+                                            item.unselectedIcon
+                                        },
+                                    contentDescription = ""
+                                )
+
+                            },
+                            label = {
+                                Text(
+                                    text = item.label
+                                )
+                            }
+                        )
                     }
                 }
             }
         ) { innerPadding ->
-            val navController = rememberNavController()
-            val navigator = koinInject<Navigator>()
             ObserverNavigation(navController, navigator)
 
             NavHost(
@@ -139,18 +143,17 @@ fun App() {
                 startDestination = navigator.startDestination,
             ) {
                 navigation<Destination.MainGraph>(
-                    startDestination = Destination.MainScreen
+                    startDestination = Destination.CarouselScreen
                 ) {
-                    composable<Destination.MainScreen> {
-                        MainScreen(innerPadding, showList) {
-                            title = it.brand.name
-                            number = it.card.number
-                            topBarBackgroundColor = Color(it.brand.accentColor).copy(alpha = 0.4f)
-                        }
+                    composable<Destination.CarouselScreen> {
+                        CarouselScreen(innerPadding) {}
                     }
-                    composable<Destination.DetailScreen> {
-                        val args = it.toRoute<Destination.DetailScreen>()
-                        DetailScreen(args.selectedCardId)
+                    composable<Destination.TilesScreen> {
+                        TilesScreen()
+                    }
+                    composable<Destination.SettingsScreen> {
+                        val args = it.toRoute<Destination.SettingsScreen>()
+                        SettingsScreen()
                     }
                 }
             }
@@ -158,32 +161,45 @@ fun App() {
     }
 }
 
-@Composable
-private fun MenuButton(
-    icon: ImageVector,
-    label: String,
-    scope: RowScope,
-    onClickAction: (String) -> Unit
-) {
-    scope.apply {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .clickable(onClick = { onClickAction.invoke("Your Cards") }),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Icon(
-                modifier = Modifier.padding(top = 8.dp),
-                imageVector = icon,
-                contentDescription = "",
-                tint = Color.DarkGray
+private fun getNavigationItemsList(
+    viewModel: MainViewModel
+): List<NavigationItem> {
+    val itemsList = mutableListOf<NavigationItem>()
+    itemsList.apply {
+        add(
+            NavigationItem(
+                label = "Favorites",
+                unselectedIcon = Icons.Outlined.Pages,
+                selectedIcon = Icons.Filled.Pages,
+                onClickedAction = { viewModel.goToCarouselScreen() }
             )
-            Text(
-                text = label
+        )
+        add(
+            NavigationItem(
+                label = "All Cards",
+                unselectedIcon = Icons.Outlined.ViewCozy,
+                selectedIcon = Icons.Filled.ViewCozy,
+                onClickedAction = { viewModel.goToTilesScreen() }
             )
-        }
+        )
+        add(
+            NavigationItem(
+                label = "Settings",
+                unselectedIcon = Icons.Outlined.Settings,
+                selectedIcon = Icons.Filled.Settings,
+                onClickedAction = { viewModel.goToSettingsScreen() }
+            )
+        )
     }
+    return itemsList
 }
+
+private data class NavigationItem(
+    val label: String,
+    val unselectedIcon: ImageVector,
+    val selectedIcon: ImageVector,
+    val onClickedAction: () -> Unit
+)
 
 @Composable
 fun ObserverNavigation(

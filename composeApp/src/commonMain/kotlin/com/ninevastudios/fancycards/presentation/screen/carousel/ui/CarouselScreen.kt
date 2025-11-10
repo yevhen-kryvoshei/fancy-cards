@@ -1,4 +1,4 @@
-package com.ninevastudios.fancycards.presentation.screen.main.ui
+package com.ninevastudios.fancycards.presentation.screen.carousel.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -17,16 +17,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.ninevastudios.fancycards.data.CardWithBrand
-import com.ninevastudios.fancycards.presentation.screen.main.components.CardsList
-import com.ninevastudios.fancycards.presentation.screen.main.components.FancyCardsList
-import com.ninevastudios.fancycards.presentation.screen.main.components.ViewmodelLifecycleCallbacks
+import com.ninevastudios.fancycards.presentation.screen.carousel.components.CardsList
+import com.ninevastudios.fancycards.presentation.screen.carousel.components.FancyCardsList
+import com.ninevastudios.fancycards.presentation.screen.carousel.components.ViewmodelLifecycleCallbacks
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun MainScreen(
+fun CarouselScreen(
     paddingValues: PaddingValues,
-    showList: Boolean,
     onCardSelectedAction: (CardWithBrand) -> Unit
 ) {
     val viewModel = koinViewModel<MainViewModel>()
@@ -45,14 +44,10 @@ fun MainScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top
     ) {
-        if (showList) {
-            CardsList(viewModel) { clickedCard ->
-            }
-        } else {
-            FancyCardsList(viewModel) { selectedCard ->
-                backgroundColor = Color(selectedCard.brand.accentColor).copy(alpha = 0.4f)
-                onCardSelectedAction.invoke(selectedCard)
-            }
+        FancyCardsList(viewModel) { selectedCard ->
+            backgroundColor = Color(selectedCard.brand.accentColor).copy(alpha = 0.4f)
+            viewModel.onCardSelected(selectedCard)
+            onCardSelectedAction.invoke(selectedCard)
         }
     }
 }

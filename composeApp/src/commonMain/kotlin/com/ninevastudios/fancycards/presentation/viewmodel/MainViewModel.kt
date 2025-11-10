@@ -2,13 +2,14 @@ package com.ninevastudios.fancycards.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.data.DataInitializer
 import com.ninevastudios.fancycards.domain.FancyCardsRepository
 import com.ninevastudios.fancycards.domain.RotationSensorManager
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.navigation.Navigator
-import com.ninevastudios.fancycards.presentation.screen.main.state.MainScreenState
-import com.ninevastudios.fancycards.presentation.screen.main.state.SensorDataState
+import com.ninevastudios.fancycards.presentation.screen.carousel.state.MainScreenState
+import com.ninevastudios.fancycards.presentation.screen.carousel.state.SensorDataState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -45,11 +46,38 @@ class MainViewModel(
         }
     }
 
-    fun goToDetailScreen(selectedCardId: Long) {
+    fun onCardSelected(card: CardWithBrand) {
         viewModelScope.launch {
-            navigator.navigate(
-                destination = Destination.DetailScreen(selectedCardId),
-            )
+//            _uiState.emit(
+//                _uiState.value.copy(
+//                    currentScreenTitle = card.brand.name,
+//                    currentScreenSubtitle = card.card.number
+//                )
+//            )
+            _uiState.update { state ->
+                state.copy(
+                    currentScreenTitle = card.brand.name,
+                    currentScreenSubtitle = card.card.number
+                )
+            }
+        }
+    }
+
+    fun goToCarouselScreen() {
+        viewModelScope.launch {
+            navigator.navigate(Destination.CarouselScreen)
+        }
+    }
+
+    fun goToTilesScreen() {
+        viewModelScope.launch {
+            navigator.navigate(Destination.TilesScreen)
+        }
+    }
+
+    fun goToSettingsScreen() {
+        viewModelScope.launch {
+            navigator.navigate(Destination.SettingsScreen)
         }
     }
 

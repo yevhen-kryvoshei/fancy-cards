@@ -1,14 +1,18 @@
 package com.ninevastudios.fancycards.presentation.navigation
 
+import androidx.compose.ui.graphics.vector.ImageVector
 import kotlinx.serialization.Serializable
 
 sealed interface Destination {
     @Serializable
-    data object MainGraph: Destination
+    data object MainGraph : Destination
 
     @Serializable
-    data object MainScreen: Destination
+    data object CarouselScreen : Destination
 
     @Serializable
-    data class DetailScreen(val selectedCardId: Long): Destination
+    data object TilesScreen : Destination
+
+    @Serializable
+    data object SettingsScreen : Destination
 }

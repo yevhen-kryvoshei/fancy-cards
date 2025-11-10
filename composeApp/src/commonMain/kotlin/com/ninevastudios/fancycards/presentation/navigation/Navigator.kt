@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 interface Navigator {
     val startDestination: Destination
     val navigationActions: Flow<NavigationAction>
-
+    val currentDestination: Destination
     suspend fun navigate(
         destination: Destination,
         navOptions: NavOptionsBuilder.() -> Unit = {}
@@ -19,19 +19,26 @@ interface Navigator {
 
 class DefaultNavigator(
     override val startDestination: Destination
-): Navigator {
+) : Navigator {
     private val _navigationActions = Channel<NavigationAction>()
     override val navigationActions = _navigationActions.receiveAsFlow()
+
+    private var _currentDestination: Destination = Destination.CarouselScreen
+    override val currentDestination = _currentDestination
 
     override suspend fun navigate(
         destination: Destination,
         navOptions: NavOptionsBuilder.() -> Unit
     ) {
-        _navigationActions.send(
-            NavigationAction.Navigate(
-            destination = destination,
-            navOptions = navOptions,
-        ))
+        if (_currentDestination != destination) {
+            _currentDestination = destination
+            _navigationActions.send(
+                NavigationAction.Navigate(
+                    destination = destination,
+                    navOptions = navOptions,
+                )
+            )
+        }
     }
 
     override suspend fun navigateUp() {
