@@ -5,6 +5,7 @@ import com.ninevastudios.fancycards.domain.FancyCardsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlin.getValue
 import kotlin.random.Random
@@ -19,7 +20,7 @@ class DataInitializer(
 ) {
 
     private val job = SupervisorJob()
-    private val dataScope = CoroutineScope(Dispatchers.Default + job)
+    private var dataScope: CoroutineScope? = null
 
     private val defaultUser by lazy {
         User(
@@ -347,14 +348,20 @@ class DataInitializer(
         refMutableList.toList()
     }
 
-    fun init() {
-        dataScope.launch {
+    fun initMockdata() {
+        dataScope = CoroutineScope(Dispatchers.Default + job)
+        dataScope?.launch {
             repository.addUser(defaultUser)
             repository.cacheActiveUser(defaultUser)
             repository.addCard(*defaultCards.toTypedArray())
             repository.addBrand(*defaultBrands.toTypedArray())
             repository.addCardBrandReference(*cardBrandReferences.toTypedArray())
         }
+    }
+
+    fun clear() {
+        dataScope?.cancel()
+        dataScope = null
     }
 
     private fun newRandomARGBColor(): Color {

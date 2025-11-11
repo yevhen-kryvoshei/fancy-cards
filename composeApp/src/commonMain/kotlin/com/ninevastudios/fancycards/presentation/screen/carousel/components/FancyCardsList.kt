@@ -48,7 +48,7 @@ internal fun FancyCardsList(
             var lastSelectedItemIndex by remember { mutableStateOf(uiState.currentFavoriteItem) }
             val pageCount = uiState.favoriteCards.size
             val pagerState =
-                rememberPagerState(initialPage = lastSelectedItemIndex) { pageCount }
+                rememberPagerState(initialPage = 0) { pageCount }
             val isCountValid = pagerState.currentPage <= 0 || pagerState.currentPage >= pageCount
             val beyondViewportPageCount = if (isCountValid) pageCount else 0
 

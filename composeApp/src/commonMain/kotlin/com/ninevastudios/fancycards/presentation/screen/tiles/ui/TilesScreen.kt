@@ -1,5 +1,10 @@
 package com.ninevastudios.fancycards.presentation.screen.tiles.ui
 
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.animateBounds
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +20,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
@@ -51,37 +60,33 @@ import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
-private const val DEFAULT_ROW_SIZE = 3
-
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun TilesScreen(
     paddingValues: PaddingValues,
     onTitleChangedAction: (String) -> Unit,
     onCardSelectedAction: (CardWithBrand) -> Unit
 ) {
-    val viewModel = koinViewModel<MainViewModel>()
     onTitleChangedAction.invoke("Available Cards")
-
+    val viewModel = koinViewModel<MainViewModel>()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var itemsInARow by remember { mutableStateOf(DEFAULT_ROW_SIZE) }
 
     if (uiState.allUserCards.isNotEmpty()) {
-        val chunkedCardsList by remember {
-            mutableStateOf(uiState.allUserCards.chunked(itemsInARow))
-        }
+        val sortedItems = uiState.allUserCards
+            .sortedByDescending({it.card.isFavorite})
 
-        LazyColumn(
-            modifier = Modifier
-                .wrapContentSize(align = Alignment.TopCenter)
-                .padding(paddingValues)
+        LazyVerticalGrid(
+            modifier = Modifier.padding(paddingValues).animateContentSize(
+                animationSpec = tween(500)
+            ),
+            columns = GridCells.Adaptive(minSize = 120.dp),
+            contentPadding = PaddingValues(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(chunkedCardsList.size) { index ->
-                ListRow(
-                    itemsInARow,
-                    chunkedCardsList[index],
-                    onCardSelectedAction
-                ) { cardId, isFavorite ->
-                    viewModel.setCardFavoriteState(cardId, isFavorite)
+            items(sortedItems, key = { it.card.cardId }) { card ->
+                ListItem(card, viewModel) {
+                    onCardSelectedAction.invoke(card)
                 }
             }
         }
@@ -91,55 +96,14 @@ internal fun TilesScreen(
 }
 
 @Composable
-private fun ListRow(
-    itemsInARow: Int,
-    list: List<CardWithBrand>,
-    onCardSelectedAction: (CardWithBrand) -> Unit,
-    onFavoriteClickedAction: ((Long, Boolean) -> Unit)?
-) {
-    val additionalHorizontalPadding = 8.dp
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .wrapContentHeight()
-            .padding(horizontal = additionalHorizontalPadding),
-        horizontalArrangement = Arrangement.Start
-    ) {
-        repeat(list.size) { index ->
-            ListItem(
-                list[index],
-                itemsInARow,
-                additionalHorizontalPadding,
-                onCardSelectedAction,
-                onFavoriteClickedAction
-            )
-        }
-    }
-}
-
-@Composable
 private fun ListItem(
     card: CardWithBrand,
-    itemsInARow: Int,
-    additionalHorizontalPadding: Dp,
+    viewModel: MainViewModel,
     onCardSelectedAction: (CardWithBrand) -> Unit,
-    onFavoriteClickedAction: ((Long, Boolean) -> Unit)?
 ) {
-    var isFavorite by remember { mutableStateOf(card.card.isFavorite) }
     val cardShape = RoundedCornerShape(12.dp)
 
-    val width = LocalWindowInfo.current.containerSize.width
-    val density = LocalDensity.current
-
-    val widthPadding = 4.dp
-    val resultSize =
-        ((with(density) { width.toDp() }) - (widthPadding * 2) - (additionalHorizontalPadding * 2))
-    Column(
-        modifier = Modifier
-            .width(resultSize / itemsInARow)
-            .padding(horizontal = widthPadding)
-            .padding(bottom = 8.dp)
-    ) {
+    Column {
         Box(
             modifier = Modifier
                 .wrapContentSize(align = Alignment.BottomCenter)
@@ -163,8 +127,9 @@ private fun ListItem(
                     error = rememberVectorPainter(Icons.Filled.Image),
                 )
             }
+            var isFavorite by remember { mutableStateOf(card.card.isFavorite) }
             FavoriteButton(isFavorite) { isFavorite ->
-                onFavoriteClickedAction?.invoke(card.card.cardId, isFavorite)
+                viewModel.setCardFavoriteState(card.card.cardId, isFavorite)
             }
         }
         Text(

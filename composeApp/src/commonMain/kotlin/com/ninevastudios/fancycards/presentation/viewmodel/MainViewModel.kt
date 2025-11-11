@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.ninevastudios.fancycards.data.DataInitializer
 import com.ninevastudios.fancycards.domain.FancyCardsRepository
 import com.ninevastudios.fancycards.domain.RotationSensorManager
+import com.ninevastudios.fancycards.domain.ScreenUtils
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.navigation.Navigator
 import com.ninevastudios.fancycards.presentation.screen.carousel.state.MainScreenState
@@ -19,7 +20,8 @@ class MainViewModel(
     private val navigator: Navigator,
     private val repository: FancyCardsRepository,
     private val rotationManager: RotationSensorManager,
-    dataInitializer: DataInitializer
+    private val dataInitializer: DataInitializer,
+    private val screenUtils: ScreenUtils
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MainScreenState())
@@ -29,19 +31,12 @@ class MainViewModel(
     val rotationDataState = _rotationDataState.asStateFlow()
 
     init {
-        dataInitializer.init()
         getCardsData()
     }
 
     fun setCardFavoriteState(cardId: Long, isFavorite: Boolean) {
         viewModelScope.launch {
-            //TODO check why favorite state not surviving app recreation
-            val updateState = repository.updateCardFavoriteState(cardId, isFavorite)
-            if (updateState == 1) {
-                getCardsData()
-            } else {
-                //TODO show update error message
-            }
+            repository.updateCardFavoriteState(cardId, isFavorite)
         }
     }
 
@@ -78,16 +73,12 @@ class MainViewModel(
         }
     }
 
-    fun getDefaultUserCards() {
-        viewModelScope.launch {
-            repository.getCardsWithBrandsForActiveUser().collect {
-                _uiState.emit(
-                    _uiState.value.copy(
-                        allUserCards = it?.cards ?: emptyList()
-                    )
-                )
-            }
-        }
+    fun setBrightnessToMax() {
+        screenUtils.setMaxScreenBrightness()
+    }
+
+    fun setBrightnessToNormal() {
+        screenUtils.setNormalBrightness()
     }
 
     fun onResume() {
@@ -115,14 +106,22 @@ class MainViewModel(
         viewModelScope.launch {
             repository.getCardsWithBrandsForActiveUser().collect { user ->
                 user?.cards?.let { cards ->
-                    _uiState.emit(
-                        _uiState.value.copy(
+                    _uiState.update { state ->
+                        state.copy(
                             allUserCards = cards,
                             favoriteCards = cards.filter { it.card.isFavorite }
+                                .sortedByDescending({ it.card.isFavorite })
                         )
-                    )
+                    }
+                } ?: run {
+                    dataInitializer.initMockdata()
                 }
             }
         }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        dataInitializer.clear()
     }
 }

@@ -9,14 +9,19 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeGesturesPadding
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,12 +37,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -52,7 +64,10 @@ import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.data.sensor.RotationData
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import qrgenerator.barcodepainter.BarcodeFormat
+import qrgenerator.barcodepainter.BarcodePathGenerator
+import qrgenerator.barcodepainter.PainterFactory
 import qrgenerator.barcodepainter.rememberBarcodePainter
+import qrgenerator.qrkitpainter.BufferedPainter
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -63,7 +78,7 @@ internal fun FancyCard(
     selectedCardIndex: Int,
 ) {
     val uiState = viewModel.uiState.collectAsState().value
-    val selectedCard = uiState.allUserCards[selectedCardIndex]
+    val selectedCard = uiState.favoriteCards[selectedCardIndex]
     val isRequireSensorRotation = selectedCard.card.hasRotationBySensor
     val rotationData = if (isRequireSensorRotation) {
         viewModel.rotationDataState.collectAsState().value.rotationData
@@ -78,6 +93,7 @@ internal fun FancyCard(
     var cardHeight by remember { mutableFloatStateOf(0f) }
     var cardWidth by remember { mutableFloatStateOf(0f) }
     var isFlipped by rememberSaveable { mutableStateOf(false) }
+    var isRequiredMaxBrightness by rememberSaveable { mutableStateOf(isFlipped)}
 
     val cardFlip by animateFloatAsState(
         targetValue = if (isFlipped) 180f else 0f,
@@ -200,6 +216,11 @@ internal fun FancyCard(
                         if (isVisible) {
                             isFlipped = !isFlipped
                         }
+                        if (isRequiredMaxBrightness) {
+                            viewModel.setBrightnessToMax()
+                        } else {
+                            viewModel.setBrightnessToNormal()
+                        }
                     }
                 )
             }
@@ -234,7 +255,8 @@ private fun CardFace(
 
     val barcodePainter = rememberBarcodePainter(
         content = barcodeText,
-        format = BarcodeFormat.Codabar
+        format = BarcodeFormat.Codabar,
+        factory = CustomPainterFactory()
     )
     val cardShape = RoundedCornerShape(20.dp)
     val barcodeShape = RoundedCornerShape(8.dp)
@@ -259,44 +281,51 @@ private fun CardFace(
                             .build(),
                         contentDescription = "",
                         contentScale = ContentScale.FillWidth,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxSize()
                     )
                     Card(
                         modifier = modifier
+                            .wrapContentSize()
+                            .padding(bottom = 48.dp)
+                            .padding(horizontal = 24.dp)
                             .clip(shape = barcodeShape)
-                            .padding(24.dp)
-                            .aspectRatio(2.4f)
+                            .aspectRatio(1.6f),
                     ) {
-                        Image(
-                            alignment = Alignment.Center,
-                            painter = barcodePainter,
-                            contentDescription = "",
-                            modifier = Modifier.fillMaxWidth()
-                                .height(60.dp)
-                                .aspectRatio(2.4f)
-                                .padding(
-                                    horizontal = 16.dp,
-                                )
-                        )
-                        Text(
-                            textAlign = TextAlign.Center,
-                            fontSize = 14.sp,
-                            text = barcodeText,
-                            letterSpacing = 1.sp,
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                        Column (
+                            modifier = Modifier.fillMaxSize().clip(barcodeShape),
+                            verticalArrangement = Arrangement.SpaceBetween,
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Image(
+                                alignment = Alignment.Center,
+                                painter = barcodePainter,
+                                contentDescription = "",
+                                modifier = Modifier.fillMaxWidth(0.85f).wrapContentHeight(align = Alignment.Top).padding(top = 8.dp)
+                            )
+                            Text(
+                                textAlign = TextAlign.Center,
+                                fontSize = 14.sp,
+                                text = barcodeText,
+                                letterSpacing = 1.sp,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
                 }
             } else {
                 Column(
-                    modifier = Modifier.padding(32.dp)
-                        .graphicsLayer(rotationY = 180f)
+                    modifier = Modifier
+                        .fillMaxSize(fraction = 0.95f)
+                        .graphicsLayer(rotationY = 180f, scaleX = 1.2f, scaleY = 1.2f)
+                        .rotate(270f),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Image(
-                        alignment = Alignment.Center,
+                        alignment = Alignment.TopStart,
                         painter = barcodePainter,
                         contentDescription = "",
-                        modifier = Modifier.fillMaxWidth().height(120.dp)
+                        modifier = Modifier.fillMaxWidth().padding(24.dp)
                     )
                     Text(
                         fontSize = 24.sp,
@@ -351,4 +380,51 @@ private fun CardFace(
             }
         }
     }
+}
+
+private class CustomPainterFactory: PainterFactory {
+    override fun createPainter(
+        content: String,
+        format: BarcodeFormat,
+        brush: Brush,
+        pathGenerator: BarcodePathGenerator
+    ): Painter {
+        return CustomBarcodePainter(format.generator.generate(content), brush, ::defaultBarcodePathGenerator)
+    }
+
+    private fun defaultBarcodePathGenerator(dimensions: Size, barcodeData: BooleanArray): Path {
+        val path = Path()
+        val width = dimensions.width / barcodeData.size
+        barcodeData.forEachIndexed { index, bit ->
+            if (bit) {
+                path.addRect(
+                    Rect(
+                        left = index * width,
+                        top = 0f,
+                        right = (index + 1) * width,
+                        bottom = dimensions.height
+                    )
+                )
+            }
+        }
+        return path
+    }
+}
+private class CustomBarcodePainter(
+    private val barcodeData : BooleanArray,
+    private val brush: Brush = SolidColor(Color.Black),
+    private val pathGenerator : BarcodePathGenerator
+): BufferedPainter() {
+    override fun DrawScope.bufferContent() {
+        drawPath(
+            path = pathGenerator(size, barcodeData),
+            brush = brush
+        )
+    }
+
+    override val intrinsicSize: Size
+        get() = Size(
+            width = 6f * barcodeData.size,
+            height = 480f
+        )
 }

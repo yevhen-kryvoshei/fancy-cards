@@ -8,6 +8,7 @@ import com.ninevastudios.fancycards.domain.FancyCardsRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.map
 
 private const val ACTIVE_USER_ID_KEY = "current_active_user_id"
@@ -47,7 +48,7 @@ class FancyCardsRepositoryImpl(
         val userIdFlow = dataStore.data.map { prefs ->
             prefs[key] ?: 0L
         }
-        return userIdFlow.flatMapLatest { userId ->
+        return userIdFlow.flatMapMerge { userId ->
             fancyCardsDao.getUserCardsWithBrandById(userId)
         }
     }

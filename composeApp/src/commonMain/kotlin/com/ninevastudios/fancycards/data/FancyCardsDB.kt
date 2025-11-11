@@ -53,23 +53,23 @@ interface FancyCardsDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertCardBrandRef(vararg ref: CardBrandCrossRef)
 
-    @Query("SELECT * FROM user WHERE userId = :userId")
+    @Query("SELECT * FROM User WHERE userId = :userId")
     fun getUserById(userId: Long): Flow<User?>
 
-    @Query("SELECT * FROM user")
+    @Query("SELECT * FROM User")
     fun getAllUsers(): Flow<List<User>>
 
     @Transaction
-    @Query("SELECT * FROM user WHERE userId = :userId")
+    @Query("SELECT * FROM User WHERE userId = :userId")
     fun getUserCardsWithBrandById(userId: Long): Flow<UserWithBrandedCard?>
 
-    @Query("DELETE FROM user WHERE userId = :userId")
+    @Query("DELETE FROM User WHERE userId = :userId")
     suspend fun deleteUserById(userId: Long)
 
-    @Query("DELETE FROM user")
+    @Query("DELETE FROM User")
     suspend fun deleteAllUsed()
 
-    @Query("UPDATE card SET isFavorite = :isFavorite WHERE cardId = :cardId")
+    @Query("UPDATE Card SET isFavorite = :isFavorite WHERE cardId = :cardId")
     suspend fun updateCard(cardId: Long, isFavorite: Boolean): Int
 }
 

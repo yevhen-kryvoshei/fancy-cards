@@ -26,7 +26,7 @@ fun FancyTopBar(
     viewModel: MainViewModel,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val title = uiState.currentScreenTitle.orEmpty()
+    val title = uiState.currentScreenTitle ?: "Favorite Cards"
     val subTitle = uiState.currentScreenSubtitle.orEmpty()
 
     TopAppBar(

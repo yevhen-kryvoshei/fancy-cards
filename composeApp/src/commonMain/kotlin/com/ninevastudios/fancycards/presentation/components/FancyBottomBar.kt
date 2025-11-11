@@ -1,10 +1,10 @@
 package com.ninevastudios.fancycards.presentation.components
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Pages
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ViewCozy
-import androidx.compose.material.icons.outlined.Pages
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.ViewCozy
 import androidx.compose.material3.Icon
@@ -71,8 +71,8 @@ private fun getNavigationItemsList(
         add(
             NavigationItem(
                 label = "Favorites",
-                unselectedIcon = Icons.Outlined.Pages,
-                selectedIcon = Icons.Filled.Pages,
+                unselectedIcon = Icons.Outlined.FavoriteBorder,
+                selectedIcon = Icons.Filled.Favorite,
                 onClickedAction = { viewModel.goToCarouselScreen() }
             )
         )
