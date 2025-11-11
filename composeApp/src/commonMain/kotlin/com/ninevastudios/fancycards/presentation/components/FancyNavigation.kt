@@ -1,0 +1,95 @@
+package com.ninevastudios.fancycards.presentation.components
+
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.NavController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.ninevastudios.fancycards.presentation.navigation.Destination
+import com.ninevastudios.fancycards.presentation.navigation.NavigationAction
+import com.ninevastudios.fancycards.presentation.navigation.Navigator
+import com.ninevastudios.fancycards.presentation.screen.carousel.ui.CarouselScreen
+import com.ninevastudios.fancycards.presentation.screen.settings.ui.SettingsScreen
+import com.ninevastudios.fancycards.presentation.screen.tiles.ui.TilesScreen
+import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.koin.compose.koinInject
+
+@Composable
+fun FancyNavigation(
+    viewModel: MainViewModel,
+    innerPadding: PaddingValues
+) {
+    val navigator = koinInject<Navigator>()
+    val navController = rememberNavController()
+
+    ObserverNavigation(navController, navigator)
+    NavHost(
+        navController = navController,
+        startDestination = navigator.startDestination,
+    ) {
+        navigation<Destination.MainGraph>(
+            startDestination = Destination.CarouselScreen
+        ) {
+            composable<Destination.CarouselScreen> {
+                CarouselScreen(innerPadding) { card ->
+                    viewModel.setToolbarTitles(
+                        title = card.brand.name,
+                        subTitle = card.card.number
+                    )
+                }
+            }
+            composable<Destination.TilesScreen> {
+                TilesScreen(
+                    paddingValues = innerPadding,
+                    onTitleChangedAction = {
+                        viewModel.setToolbarTitles("All Cards")
+                    },
+                    onCardSelectedAction = {}
+                )
+            }
+            composable<Destination.SettingsScreen> {
+                val args = it.toRoute<Destination.SettingsScreen>()
+                SettingsScreen(innerPadding) {
+                    viewModel.setToolbarTitles("Settings")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ObserverNavigation(
+    navController: NavController,
+    navigator: Navigator
+) {
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(key1 = owner.lifecycle) {
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            withContext(Dispatchers.Main.immediate) {
+                navigator.navigationActions.collect { action ->
+                    when (action) {
+                        is NavigationAction.Navigate -> navController.navigate(
+                            route = action.destination,
+                        ) {
+                            action.navOptions(this)
+                            popUpTo(Destination.MainGraph) {
+                                inclusive = true
+                            }
+                        }
+
+                        NavigationAction.NavigateUp -> navController.navigateUp()
+                    }
+                }
+            }
+        }
+    }
+}
