@@ -13,15 +13,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeGesturesPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -40,16 +37,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -62,12 +53,10 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.data.sensor.RotationData
+import com.ninevastudios.fancycards.domain.FancyBarcodePainterFactory
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import qrgenerator.barcodepainter.BarcodeFormat
-import qrgenerator.barcodepainter.BarcodePathGenerator
-import qrgenerator.barcodepainter.PainterFactory
 import qrgenerator.barcodepainter.rememberBarcodePainter
-import qrgenerator.qrkitpainter.BufferedPainter
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -76,6 +65,7 @@ internal fun FancyCard(
     isVisible: Boolean,
     viewModel: MainViewModel,
     selectedCardIndex: Int,
+    onBrightnessChangeRequired: (Boolean) -> Unit
 ) {
     val uiState = viewModel.uiState.collectAsState().value
     val selectedCard = uiState.favoriteCards[selectedCardIndex]
@@ -93,7 +83,6 @@ internal fun FancyCard(
     var cardHeight by remember { mutableFloatStateOf(0f) }
     var cardWidth by remember { mutableFloatStateOf(0f) }
     var isFlipped by rememberSaveable { mutableStateOf(false) }
-    var isRequiredMaxBrightness by rememberSaveable { mutableStateOf(isFlipped)}
 
     val cardFlip by animateFloatAsState(
         targetValue = if (isFlipped) 180f else 0f,
@@ -216,10 +205,10 @@ internal fun FancyCard(
                         if (isVisible) {
                             isFlipped = !isFlipped
                         }
-                        if (isRequiredMaxBrightness) {
-                            viewModel.setBrightnessToMax()
+                        if (isFlipped) {
+                            onBrightnessChangeRequired.invoke(true)
                         } else {
-                            viewModel.setBrightnessToNormal()
+                            onBrightnessChangeRequired.invoke(false)
                         }
                     }
                 )
@@ -250,16 +239,17 @@ private fun CardFace(
     touchX: Float = 0.5f,
     touchY: Float = 0.5f
 ) {
+    val cardShape = RoundedCornerShape(20.dp)
+    val barcodeShape = RoundedCornerShape(8.dp)
+
     val cardLogo = selectedCard.brand.largeLogoUrl
     val barcodeText = selectedCard.card.number
-
+    val painterFactory = FancyBarcodePainterFactory()
     val barcodePainter = rememberBarcodePainter(
         content = barcodeText,
         format = BarcodeFormat.Codabar,
-        factory = CustomPainterFactory()
+        factory = painterFactory
     )
-    val cardShape = RoundedCornerShape(20.dp)
-    val barcodeShape = RoundedCornerShape(8.dp)
     Box(
         modifier = modifier.shadow(24.dp, cardShape)
     ) {
@@ -291,7 +281,7 @@ private fun CardFace(
                             .clip(shape = barcodeShape)
                             .aspectRatio(1.6f),
                     ) {
-                        Column (
+                        Column(
                             modifier = Modifier.fillMaxSize().clip(barcodeShape),
                             verticalArrangement = Arrangement.SpaceBetween,
                             horizontalAlignment = Alignment.CenterHorizontally
@@ -300,7 +290,8 @@ private fun CardFace(
                                 alignment = Alignment.Center,
                                 painter = barcodePainter,
                                 contentDescription = "",
-                                modifier = Modifier.fillMaxWidth(0.85f).wrapContentHeight(align = Alignment.Top).padding(top = 8.dp)
+                                modifier = Modifier.fillMaxWidth(0.85f)
+                                    .wrapContentHeight(align = Alignment.Top).padding(top = 8.dp)
                             )
                             Text(
                                 textAlign = TextAlign.Center,
@@ -380,51 +371,4 @@ private fun CardFace(
             }
         }
     }
-}
-
-private class CustomPainterFactory: PainterFactory {
-    override fun createPainter(
-        content: String,
-        format: BarcodeFormat,
-        brush: Brush,
-        pathGenerator: BarcodePathGenerator
-    ): Painter {
-        return CustomBarcodePainter(format.generator.generate(content), brush, ::defaultBarcodePathGenerator)
-    }
-
-    private fun defaultBarcodePathGenerator(dimensions: Size, barcodeData: BooleanArray): Path {
-        val path = Path()
-        val width = dimensions.width / barcodeData.size
-        barcodeData.forEachIndexed { index, bit ->
-            if (bit) {
-                path.addRect(
-                    Rect(
-                        left = index * width,
-                        top = 0f,
-                        right = (index + 1) * width,
-                        bottom = dimensions.height
-                    )
-                )
-            }
-        }
-        return path
-    }
-}
-private class CustomBarcodePainter(
-    private val barcodeData : BooleanArray,
-    private val brush: Brush = SolidColor(Color.Black),
-    private val pathGenerator : BarcodePathGenerator
-): BufferedPainter() {
-    override fun DrawScope.bufferContent() {
-        drawPath(
-            path = pathGenerator(size, barcodeData),
-            brush = brush
-        )
-    }
-
-    override val intrinsicSize: Size
-        get() = Size(
-            width = 6f * barcodeData.size,
-            height = 480f
-        )
 }

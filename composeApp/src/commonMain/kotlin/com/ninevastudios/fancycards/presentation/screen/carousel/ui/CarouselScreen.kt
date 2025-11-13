@@ -25,7 +25,8 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun CarouselScreen(
     paddingValues: PaddingValues,
-    onCardSelectedAction: (CardWithBrand) -> Unit
+    onCardSelectedAction: (CardWithBrand) -> Unit,
+    onBrightnessChangeRequired: (Boolean) -> Unit,
 ) {
     val viewModel = koinViewModel<MainViewModel>()
     var backgroundColor by remember { mutableStateOf(Color.White.copy(alpha = 0.4f)) }
@@ -42,9 +43,13 @@ fun CarouselScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top
     ) {
-        FancyCardsList(viewModel) { selectedCard ->
-            backgroundColor = Color(selectedCard.brand.accentColor).copy(alpha = 0.4f)
-            onCardSelectedAction.invoke(selectedCard)
-        }
+        FancyCardsList(
+            viewModel = viewModel,
+            onCardSelectedAction = { selectedCard ->
+                backgroundColor = Color(selectedCard.brand.accentColor).copy(alpha = 0.4f)
+                onCardSelectedAction.invoke(selectedCard)
+            },
+            onBrightnessChangeRequired = onBrightnessChangeRequired
+        )
     }
 }

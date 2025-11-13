@@ -35,7 +35,8 @@ import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 @Composable
 internal fun FancyCardsList(
     viewModel: MainViewModel,
-    onCardSelectedAction: (CardWithBrand) -> Unit
+    onCardSelectedAction: (CardWithBrand) -> Unit,
+    onBrightnessChangeRequired: (Boolean) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -71,6 +72,7 @@ internal fun FancyCardsList(
                     isVisible = page == pagerState.currentPage,
                     viewModel = viewModel,
                     selectedCardIndex = page,
+                    onBrightnessChangeRequired = onBrightnessChangeRequired
                 )
             }
         } else {

@@ -1,10 +1,15 @@
 package com.ninevastudios.fancycards.presentation.screen.tiles.ui
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.animateBounds
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,20 +21,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -42,56 +44,86 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.ninevastudios.fancycards.data.CardWithBrand
+import com.ninevastudios.fancycards.domain.FancyBarcodePainterFactory
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import org.koin.compose.viewmodel.koinViewModel
+import qrgenerator.barcodepainter.BarcodeFormat
+import qrgenerator.barcodepainter.rememberBarcodePainter
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun TilesScreen(
     paddingValues: PaddingValues,
-    onTitleChangedAction: (String) -> Unit,
-    onCardSelectedAction: (CardWithBrand) -> Unit
+    onTitleChangedAction: (title: String, subtitle: String?) -> Unit
 ) {
-    onTitleChangedAction.invoke("Available Cards")
     val viewModel = koinViewModel<MainViewModel>()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var clickedCard by remember { mutableStateOf<CardWithBrand?>(null) }
+    var isFlipped by remember { mutableStateOf(false) }
 
     if (uiState.allUserCards.isNotEmpty()) {
         val sortedItems = uiState.allUserCards
-            .sortedByDescending({it.card.isFavorite})
-
-        LazyVerticalGrid(
-            modifier = Modifier.padding(paddingValues).animateContentSize(
-                animationSpec = tween(500)
-            ),
-            columns = GridCells.Adaptive(minSize = 120.dp),
-            contentPadding = PaddingValues(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            .sortedByDescending({ it.card.isFavorite })
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
         ) {
-            items(sortedItems, key = { it.card.cardId }) { card ->
-                ListItem(card, viewModel) {
-                    onCardSelectedAction.invoke(card)
+            AnimatedContent(
+                targetState = isFlipped,
+                transitionSpec = {
+                    scaleIn(animationSpec = tween(300))
+                        .togetherWith(
+                            fadeOut(animationSpec = tween(300))
+                        )
                 }
+            ) {
+                if (it) {
+                    clickedCard?.let { card ->
+                        onTitleChangedAction.invoke(card.brand.name, card.card.number)
+                        BackSide(selectedCard = card) {
+                            isFlipped = false
+                        }
+                    }
+                } else {
+                    onTitleChangedAction.invoke("Available Cards", null)
+                    LazyVerticalGrid(
+                        modifier = Modifier.padding(paddingValues).animateContentSize(
+                            animationSpec = tween(500)
+                        ),
+                        columns = GridCells.Adaptive(minSize = 120.dp),
+                        contentPadding = PaddingValues(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        items(sortedItems, key = { it.card.cardId }) { card ->
+                            ListItem(card, viewModel) { card, flipped ->
+                                clickedCard = card
+                                isFlipped = true
+                            }
+                        }
+                    }
+                }
+
             }
         }
     } else {
-        NoCardsView()
+        NoCardsView(paddingValues)
     }
 }
 
@@ -99,7 +131,7 @@ internal fun TilesScreen(
 private fun ListItem(
     card: CardWithBrand,
     viewModel: MainViewModel,
-    onCardSelectedAction: (CardWithBrand) -> Unit,
+    onCardSelectedAction: (CardWithBrand, Boolean) -> Unit,
 ) {
     val cardShape = RoundedCornerShape(12.dp)
 
@@ -114,7 +146,9 @@ private fun ListItem(
                     .fillMaxSize()
                     .aspectRatio(1f),
                 shape = cardShape,
-                onClick = { onCardSelectedAction.invoke(card) }
+                onClick = {
+                    onCardSelectedAction(card, true)
+                }
             ) {
                 AsyncImage(
                     modifier = Modifier.fillMaxSize(),
@@ -184,8 +218,67 @@ private fun FavoriteButton(
 }
 
 @Composable
-private fun NoCardsView() {
-    Box(modifier = Modifier.fillMaxSize()) {
+private fun FrontSide() {
+
+}
+
+@Composable
+private fun BackSide(
+    selectedCard: CardWithBrand,
+    onClick: () -> Unit
+) {
+    val cardShape = RoundedCornerShape(20.dp)
+    val barcodeText = selectedCard.card.number
+    val painterFactory = FancyBarcodePainterFactory()
+    val barcodePainter = rememberBarcodePainter(
+        content = barcodeText,
+        format = BarcodeFormat.Codabar,
+        factory = painterFactory
+    )
+    Box(
+        modifier = Modifier.fillMaxSize().background(
+            Color(selectedCard.brand.accentColor).copy(alpha = 0.3f)
+        ),
+        contentAlignment = Alignment.Center
+    ) {
+        Card(
+            modifier = Modifier
+                .fillMaxSize(0.8f)
+                .aspectRatio(0.66f)
+                .shadow(elevation = 8.dp, shape = cardShape, clip = true),
+            colors = CardDefaults.cardColors().copy(containerColor = Color.White),
+        ) {
+            Column(
+                modifier = Modifier.clickable(
+                    onClick = { onClick.invoke() }
+                )
+                    .fillMaxSize()
+                    .scale(1.2f)
+                    .rotate(270f),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Image(
+                    alignment = Alignment.TopStart,
+                    painter = barcodePainter,
+                    contentDescription = "",
+                    modifier = Modifier.fillMaxWidth().padding(24.dp)
+                )
+                Text(
+                    fontSize = 24.sp,
+                    text = "CN: $barcodeText",
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoCardsView(paddingValues: PaddingValues) {
+    Box(
+        modifier = Modifier.fillMaxSize().padding(paddingValues),
+        contentAlignment = Alignment.Center
+    ) {
         Text(
             text = "No cards available",
             textAlign = TextAlign.Center

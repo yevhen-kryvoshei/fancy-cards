@@ -4,6 +4,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import com.ninevastudios.fancycards.domain.ScreenUtils
 import com.ninevastudios.fancycards.presentation.components.FancyBottomBar
 import com.ninevastudios.fancycards.presentation.components.FancyNavigation
 import com.ninevastudios.fancycards.presentation.components.FancyTopBar
@@ -14,10 +15,11 @@ import org.koin.compose.viewmodel.koinViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @Preview
-fun App() {
+fun App(
+    screenUtils: ScreenUtils
+) {
     MaterialTheme {
         val viewModel = koinViewModel<MainViewModel>()
-
         Scaffold(
             topBar = {
                 FancyTopBar(viewModel)
@@ -26,7 +28,7 @@ fun App() {
                 FancyBottomBar(viewModel)
             }
         ) { innerPadding ->
-            FancyNavigation(viewModel, innerPadding)
+            FancyNavigation(viewModel, screenUtils, innerPadding)
         }
     }
 }

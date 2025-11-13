@@ -20,5 +20,4 @@ actual val platformModule = module {
     single<FancyCardsDB> { getDatabase(get()) }
     single<DataStore<Preferences>> { getDataStore(get()) }
     single<RotationSensorManager> { RotationSensorManager(get()) }
-    single<ScreenUtils> { ScreenUtils(get()) }
 }

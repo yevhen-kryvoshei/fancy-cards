@@ -21,7 +21,6 @@ class MainViewModel(
     private val repository: FancyCardsRepository,
     private val rotationManager: RotationSensorManager,
     private val dataInitializer: DataInitializer,
-    private val screenUtils: ScreenUtils
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MainScreenState())
@@ -71,14 +70,6 @@ class MainViewModel(
         viewModelScope.launch {
             navigator.navigateUp()
         }
-    }
-
-    fun setBrightnessToMax() {
-        screenUtils.setMaxScreenBrightness()
-    }
-
-    fun setBrightnessToNormal() {
-        screenUtils.setNormalBrightness()
     }
 
     fun onResume() {
