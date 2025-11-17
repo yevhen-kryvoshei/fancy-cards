@@ -1,5 +1,8 @@
 package com.ninevastudios.fancycards.presentation.components
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,17 +42,22 @@ fun FancyNavigation(
         startDestination = navigator.startDestination,
     ) {
         navigation<Destination.MainGraph>(
-            startDestination = Destination.CarouselScreen
+            enterTransition = {
+                fadeIn(
+                    animationSpec = tween(300)
+                )
+            },
+            exitTransition = {
+                fadeOut(
+                    animationSpec = tween(300)
+                )
+            },
+            startDestination = Destination.CarouselScreen,
         ) {
             composable<Destination.CarouselScreen> {
                 CarouselScreen(
                     paddingValues = innerPadding,
-                    onCardSelectedAction = { card ->
-                        viewModel.setToolbarTitles(
-                            title = card.brand.name,
-                            subTitle = card.card.number
-                        )
-                    },
+                    viewModel = viewModel,
                     onBrightnessChangeRequired = { isMaxBrightness ->
                         if (isMaxBrightness) {
                             screenUtils.setMaxScreenBrightness()
@@ -62,16 +70,15 @@ fun FancyNavigation(
             composable<Destination.TilesScreen> {
                 TilesScreen(
                     paddingValues = innerPadding,
-                    onTitleChangedAction = { title, subtitle ->
-                        viewModel.setToolbarTitles(title, subtitle)
-                    },
+                    viewModel = viewModel
                 )
             }
             composable<Destination.SettingsScreen> {
                 val args = it.toRoute<Destination.SettingsScreen>()
-                SettingsScreen(innerPadding) {
-                    viewModel.setToolbarTitles("Settings")
-                }
+                SettingsScreen(
+                    paddingValues = innerPadding,
+                    viewModel = viewModel
+                )
             }
         }
     }

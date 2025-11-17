@@ -1,3 +1,13 @@
+FancyCards 0.0.11 (2025.17.10)
+
+Features
+- Added Search, edit and delete options for top bar.
+
+Fixes:
+- Fixed screen change animations
+- Removed cards sorting by favorite status.
+- Faster screen transition animations.
+
 FancyCards 0.0.10 (2025.11.10)
 
 Feature:

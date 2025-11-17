@@ -4,6 +4,7 @@ import androidx.room.AutoMigration
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
+import androidx.room.Delete
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.Insert
@@ -14,6 +15,7 @@ import androidx.room.Query
 import androidx.room.Relation
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import androidx.room.Update
 import androidx.room.migration.Migration
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
@@ -69,8 +71,11 @@ interface FancyCardsDao {
     @Query("DELETE FROM User")
     suspend fun deleteAllUsed()
 
-    @Query("UPDATE Card SET isFavorite = :isFavorite WHERE cardId = :cardId")
-    suspend fun updateCard(cardId: Long, isFavorite: Boolean): Int
+    @Update(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun updateCard(card: Card): Int
+
+    @Delete
+    suspend fun deleteCard(card: Card): Int
 }
 
 @Entity

@@ -4,8 +4,10 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -61,8 +63,8 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.domain.FancyBarcodePainterFactory
+import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
-import org.koin.compose.viewmodel.koinViewModel
 import qrgenerator.barcodepainter.BarcodeFormat
 import qrgenerator.barcodepainter.rememberBarcodePainter
 
@@ -70,38 +72,49 @@ import qrgenerator.barcodepainter.rememberBarcodePainter
 @Composable
 internal fun TilesScreen(
     paddingValues: PaddingValues,
-    onTitleChangedAction: (title: String, subtitle: String?) -> Unit
+    viewModel: MainViewModel
 ) {
-    val viewModel = koinViewModel<MainViewModel>()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var clickedCard by remember { mutableStateOf<CardWithBrand?>(null) }
-    var isFlipped by remember { mutableStateOf(false) }
+    var currentSelectedCard = uiState.currentSelectedCard
+    var isFlipped by remember { mutableStateOf(currentSelectedCard != null) }
 
     if (uiState.allUserCards.isNotEmpty()) {
         val sortedItems = uiState.allUserCards
-            .sortedByDescending({ it.card.isFavorite })
         Box(
             modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.TopCenter
         ) {
             AnimatedContent(
                 targetState = isFlipped,
                 transitionSpec = {
-                    scaleIn(animationSpec = tween(300))
-                        .togetherWith(
-                            fadeOut(animationSpec = tween(300))
-                        )
+                    if (isFlipped) {
+                        scaleIn(animationSpec = tween(300))
+                            .togetherWith(
+                                fadeOut(animationSpec = tween(100))
+                            )
+                    } else {
+                        fadeIn(animationSpec = tween(300))
+                            .togetherWith(
+                                scaleOut(animationSpec = tween(100))
+                            )
+                    }
                 }
             ) {
                 if (it) {
-                    clickedCard?.let { card ->
-                        onTitleChangedAction.invoke(card.brand.name, card.card.number)
+                    currentSelectedCard?.let { card ->
+                        viewModel.setToolbarTitle(card.brand.name)
+                        viewModel.setTobBarActionsForDestination(
+                            destination = Destination.DetailsScreen,
+                            currentCard = card
+                        )
                         BackSide(selectedCard = card) {
                             isFlipped = false
                         }
                     }
                 } else {
-                    onTitleChangedAction.invoke("Available Cards", null)
+                    viewModel.setToolbarTitle("Available Cards")
+                    viewModel.setTobBarActionsForDestination(Destination.TilesScreen)
+
                     LazyVerticalGrid(
                         modifier = Modifier.padding(paddingValues).animateContentSize(
                             animationSpec = tween(500)
@@ -111,9 +124,9 @@ internal fun TilesScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        items(sortedItems, key = { it.card.cardId }) { card ->
-                            ListItem(card, viewModel) { card, flipped ->
-                                clickedCard = card
+                        items(sortedItems, key = { it.card.cardId }) { currentCard ->
+                            ListItem(currentCard, viewModel) { card, flipped ->
+                                viewModel.selectCard(card)
                                 isFlipped = true
                             }
                         }
@@ -129,7 +142,7 @@ internal fun TilesScreen(
 
 @Composable
 private fun ListItem(
-    card: CardWithBrand,
+    selectedCard: CardWithBrand,
     viewModel: MainViewModel,
     onCardSelectedAction: (CardWithBrand, Boolean) -> Unit,
 ) {
@@ -147,13 +160,14 @@ private fun ListItem(
                     .aspectRatio(1f),
                 shape = cardShape,
                 onClick = {
-                    onCardSelectedAction(card, true)
+                    println("MY_LOG --- ListItem -- selectedCard: $selectedCard")
+                    onCardSelectedAction(selectedCard, true)
                 }
             ) {
                 AsyncImage(
                     modifier = Modifier.fillMaxSize(),
                     model = ImageRequest.Builder(LocalPlatformContext.current)
-                        .data(card.brand.smallLogoUrl)
+                        .data(selectedCard.brand.smallLogoUrl)
                         .crossfade(true)
                         .build(),
                     contentDescription = "",
@@ -161,13 +175,17 @@ private fun ListItem(
                     error = rememberVectorPainter(Icons.Filled.Image),
                 )
             }
-            var isFavorite by remember { mutableStateOf(card.card.isFavorite) }
+            var isFavorite by remember { mutableStateOf(selectedCard.card.isFavorite) }
             FavoriteButton(isFavorite) { isFavorite ->
-                viewModel.setCardFavoriteState(card.card.cardId, isFavorite)
+                viewModel.updateCard(
+                    selectedCard.copy(
+                        card = selectedCard.card.copy(isFavorite = isFavorite)
+                    )
+                )
             }
         }
         Text(
-            text = card.brand.name,
+            text = selectedCard.brand.name,
             textAlign = TextAlign.Start,
             style = MaterialTheme.typography.bodyLarge.copy(Color.DarkGray.copy(alpha = 0.8f)),
             fontWeight = FontWeight.SemiBold,
@@ -175,7 +193,7 @@ private fun ListItem(
             overflow = TextOverflow.MiddleEllipsis
         )
         Text(
-            text = card.card.number,
+            text = selectedCard.card.number,
             textAlign = TextAlign.Start,
             style = MaterialTheme.typography.bodySmall.copy(Color.DarkGray.copy(alpha = 0.7f)),
             fontWeight = FontWeight.SemiBold,
@@ -215,11 +233,6 @@ private fun FavoriteButton(
             )
         }
     }
-}
-
-@Composable
-private fun FrontSide() {
-
 }
 
 @Composable

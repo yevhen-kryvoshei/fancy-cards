@@ -17,9 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.data.CardWithBrand
+import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,7 +44,8 @@ internal fun FancyCardsList(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (uiState.favoriteCards.isNotEmpty()) {
-            var lastSelectedItemIndex by remember { mutableStateOf(uiState.currentFavoriteItem) }
+            viewModel.setTobBarActionsForDestination(Destination.AddCardScreen)
+
             val pageCount = uiState.favoriteCards.size
             val pagerState =
                 rememberPagerState(initialPage = 0) { pageCount }
@@ -56,7 +55,6 @@ internal fun FancyCardsList(
             LaunchedEffect(pagerState, pageCount) {
                 snapshotFlow { pagerState.currentPage }.collect { index ->
                     onCardSelectedAction(uiState.favoriteCards[pagerState.currentPage])
-                    lastSelectedItemIndex = index
                 }
             }
 

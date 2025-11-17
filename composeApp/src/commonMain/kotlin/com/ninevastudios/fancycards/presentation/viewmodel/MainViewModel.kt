@@ -2,14 +2,14 @@ package com.ninevastudios.fancycards.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.data.DataInitializer
 import com.ninevastudios.fancycards.domain.FancyCardsRepository
 import com.ninevastudios.fancycards.domain.RotationSensorManager
-import com.ninevastudios.fancycards.domain.ScreenUtils
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.navigation.Navigator
-import com.ninevastudios.fancycards.presentation.screen.carousel.state.MainScreenState
-import com.ninevastudios.fancycards.presentation.screen.carousel.state.SensorDataState
+import com.ninevastudios.fancycards.presentation.state.MainScreenState
+import com.ninevastudios.fancycards.presentation.state.SensorDataState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -33,18 +33,79 @@ class MainViewModel(
         getCardsData()
     }
 
-    fun setCardFavoriteState(cardId: Long, isFavorite: Boolean) {
+    fun updateCard(currentCard: CardWithBrand) {
         viewModelScope.launch {
-            repository.updateCardFavoriteState(cardId, isFavorite)
+            val result = repository.updateCard(currentCard.card)
+            println("MY_LOG --- updateCard state: $result")
+
+            if (result == 1) {
+                _uiState.update { state ->
+                    state.copy(
+                        currentSelectedCard = currentCard
+                    )
+                }
+            }
         }
     }
 
-    fun setToolbarTitles(title: String, subTitle: String? = null) {
+    fun deleteCard(card: CardWithBrand) {
+        viewModelScope.launch {
+            val result = repository.deleteCard(card.card)
+            println("MY_LOG --- deleteCard state: $result")
+            if (result == 1) {
+                _uiState.update { state ->
+                    state.copy(
+                        currentSelectedCard = null
+                    )
+                }
+            }
+        }
+    }
+
+    fun setToolbarTitle(title: String) {
         _uiState.update { state ->
             state.copy(
-                currentScreenTitle = title,
-                currentScreenSubtitle = subTitle
+                currentScreenTitle = title
             )
+        }
+    }
+
+    fun selectCard(cardWithBrand: CardWithBrand) {
+        viewModelScope.launch {
+            _uiState.update { state ->
+                state.copy(currentSelectedCard = cardWithBrand)
+            }
+        }
+    }
+
+    fun setTobBarActionsForDestination(
+        destination: Destination,
+        currentCard: CardWithBrand? = null
+    ) {
+        println("MY_LOG --- setTobBarActionsForDestination")
+        println("MY_LOG --- currentCard: $currentCard")
+        viewModelScope.launch {
+            _uiState.update { state ->
+                state.copy(
+                    currentDestination = destination,
+                    currentSelectedCard = currentCard
+                )
+            }
+        }
+    }
+
+    fun onCardSearch(query: String) {
+        viewModelScope.launch {
+            if (query.isNotEmpty()) {
+                val sortedList = _uiState.value.allUserCards.filter { (card, brand) ->
+                    card.number.contains(query) || brand.name.contains(query)
+                }
+                _uiState.update { state ->
+                    state.copy(allUserCards = sortedList)
+                }
+            } else {
+                getCardsData()
+            }
         }
     }
 
@@ -61,6 +122,12 @@ class MainViewModel(
     }
 
     fun goToSettingsScreen() {
+        viewModelScope.launch {
+            navigator.navigate(Destination.SettingsScreen)
+        }
+    }
+
+    fun goToAddCardScreen() {
         viewModelScope.launch {
             navigator.navigate(Destination.SettingsScreen)
         }

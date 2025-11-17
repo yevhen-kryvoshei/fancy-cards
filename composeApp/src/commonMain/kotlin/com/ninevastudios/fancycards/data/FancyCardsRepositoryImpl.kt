@@ -7,7 +7,6 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import com.ninevastudios.fancycards.domain.FancyCardsRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.map
 
@@ -72,7 +71,11 @@ class FancyCardsRepositoryImpl(
         }
     }
 
-    override suspend fun updateCardFavoriteState(cardId: Long, isFavorite: Boolean): Int {
-        return fancyCardsDao.updateCard(cardId, isFavorite)
+    override suspend fun updateCard(card: Card): Int {
+        return fancyCardsDao.updateCard(card)
+    }
+
+    override suspend fun deleteCard(card: Card): Int {
+        return fancyCardsDao.deleteCard(card)
     }
 }

@@ -13,13 +13,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
+import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 
 @Composable
 fun SettingsScreen(
     paddingValues: PaddingValues,
-    updateToolbarTitle: (String) -> Unit
+    viewModel: MainViewModel
 ) {
-    updateToolbarTitle.invoke("Settings")
+    viewModel.setToolbarTitle("Settings")
     Column(
         modifier = Modifier
             .fillMaxSize()

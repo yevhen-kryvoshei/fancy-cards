@@ -1,6 +1,5 @@
 package com.ninevastudios.fancycards.presentation.navigation
 
-import androidx.compose.ui.graphics.vector.ImageVector
 import kotlinx.serialization.Serializable
 
 sealed interface Destination {
@@ -14,5 +13,11 @@ sealed interface Destination {
     data object TilesScreen : Destination
 
     @Serializable
+    data object DetailsScreen: Destination
+
+    @Serializable
     data object SettingsScreen : Destination
+
+    @Serializable
+    data object AddCardScreen : Destination
 }
