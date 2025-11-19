@@ -29,6 +29,7 @@ firebase-bom = "34.4.0"
 firebase-destribution = "5.1.1"
 google-service-plugin = "4.4.4"
 material-icons = "1.7.3"
+crashkytics-plugin = "3.0.6"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -75,3 +76,4 @@ androidx-room = { id = "androidx.room", version.ref = "room" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 googleServices = { id = "com.google.gms.google-services", version.ref = "google-service-plugin" }
 firebase-distribution = { id = "com.google.firebase.appdistribution", version.ref = "firebase-destribution" }
+crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "crashkytics-plugin" }

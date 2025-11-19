@@ -10,4 +10,5 @@ plugins {
     alias(libs.plugins.androidx.room) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.firebase.distribution) apply false
+    alias(libs.plugins.crashlytics) apply false
 }

@@ -11,6 +11,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.googleServices)
     alias(libs.plugins.firebase.distribution)
+    alias(libs.plugins.crashlytics)
 }
 
 kotlin {
