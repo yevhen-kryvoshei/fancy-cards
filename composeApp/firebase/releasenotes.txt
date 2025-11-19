@@ -1,3 +1,17 @@
+FancyCards 0.0.12 (2025.17.10)
+
+Features
+- Added ui messages for edit and delete card.
+- Added brightness increase when flip to cards details with barcode.
+
+Fixes:
+- Fixed style for edit card dialog.
+- Fixed style for car details screen,
+    removed bottom navigation bar,
+    removed click on card
+    and added 'close details screen button to top bar'
+
+
 FancyCards 0.0.11 (2025.17.10)
 
 Features

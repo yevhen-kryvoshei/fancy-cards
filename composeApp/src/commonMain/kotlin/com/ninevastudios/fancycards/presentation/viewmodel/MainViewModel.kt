@@ -37,11 +37,16 @@ class MainViewModel(
         viewModelScope.launch {
             val result = repository.updateCard(currentCard.card)
             if (result == 1) {
-                _uiState.update { state ->
-                    state.copy(
-                        currentSelectedCard = currentCard
-                    )
+                if (_uiState.value.currentSelectedCard != null) {
+                    _uiState.update { state ->
+                        state.copy(
+                            currentSelectedCard = currentCard
+                        )
+                    }
                 }
+                showUserMessage("Card updated!")
+            } else {
+                showUserMessage("Failed to update card!")
             }
         }
     }
@@ -55,6 +60,9 @@ class MainViewModel(
                         currentSelectedCard = null
                     )
                 }
+                showUserMessage("Card removed!")
+            } else {
+                showUserMessage("Failed to remove card!")
             }
         }
     }
@@ -71,11 +79,43 @@ class MainViewModel(
         toggleBottomNavBarVisibility(false)
     }
 
+    fun toggleFullBrightness(isFullBright: Boolean) {
+        viewModelScope.launch {
+            _uiState.update { state ->
+                state.copy(
+                    isFullBrightnessRequired = isFullBright
+                )
+            }
+        }
+    }
+
+    fun showUserMessage(message: String) {
+        viewModelScope.launch {
+            _uiState.update { state ->
+                state.copy(
+                    userMessage = message
+                )
+            }
+        }
+    }
+
+    fun onUserMessageShown() {
+        viewModelScope.launch {
+            _uiState.update { state ->
+                state.copy(
+                    userMessage = null
+                )
+            }
+        }
+    }
+
     fun setToolbarTitle(title: String) {
-        _uiState.update { state ->
-            state.copy(
-                currentScreenTitle = title
-            )
+        viewModelScope.launch {
+            _uiState.update { state ->
+                state.copy(
+                    currentScreenTitle = title
+                )
+            }
         }
     }
 
@@ -111,7 +151,12 @@ class MainViewModel(
         viewModelScope.launch {
             if (query.isNotEmpty()) {
                 val sortedList = _uiState.value.allUserCards.filter { (card, brand) ->
-                    card.number.contains(query) || brand.name.contains(query)
+                    card.number.contains(
+                        query,
+                        true)
+                            || brand.name.contains(
+                        query,
+                        true)
                 }
                 _uiState.update { state ->
                     state.copy(allUserCards = sortedList)
@@ -139,6 +184,7 @@ class MainViewModel(
             _uiState.update { state ->
                 state.copy(
                     currentSelectedCard = null,
+                    lastNavIndex = 1
                 )
             }
         }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +33,7 @@ import qrgenerator.barcodepainter.rememberBarcodePainter
 
 @Composable
 fun CardDetailsScreen(
+    paddingValues: PaddingValues,
     viewModel: MainViewModel,
     onCardClickedAction: () -> Unit
 ) {
@@ -50,9 +52,12 @@ fun CardDetailsScreen(
             factory = painterFactory
         )
         Box(
-            modifier = Modifier.fillMaxSize().background(
-                Color(currentSelectedCard.brand.accentColor).copy(alpha = 0.3f)
-            ),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .background(
+                    Color(currentSelectedCard.brand.accentColor).copy(alpha = 0.3f)
+                ),
             contentAlignment = Alignment.Center
         ) {
             Card(
@@ -63,22 +68,23 @@ fun CardDetailsScreen(
                 colors = CardDefaults.cardColors().copy(containerColor = Color.White),
             ) {
                 Column(
-                    modifier = Modifier.clickable(
-                        onClick = {
-                            onCardClickedAction.invoke()
-                        }
-                    )
+                    modifier = Modifier
                         .fillMaxSize()
-                        .scale(1.2f)
-                        .rotate(270f),
+                        .scale(1.3f)
+                        .rotate(270f)
+                        .clickable(
+                            onClick = {
+                            onCardClickedAction.invoke()
+                            }
+                        ),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Image(
-                        alignment = Alignment.TopStart,
+                        alignment = Alignment.Center,
                         painter = barcodePainter,
                         contentDescription = "",
-                        modifier = Modifier.fillMaxWidth().padding(24.dp)
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)
                     )
                     Text(
                         fontSize = 24.sp,

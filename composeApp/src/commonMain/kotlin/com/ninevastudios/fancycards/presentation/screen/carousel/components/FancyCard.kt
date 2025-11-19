@@ -65,7 +65,6 @@ internal fun FancyCard(
     isVisible: Boolean,
     viewModel: MainViewModel,
     selectedCardIndex: Int,
-    onBrightnessChangeRequired: (Boolean) -> Unit
 ) {
     val uiState = viewModel.uiState.collectAsState().value
     val selectedCard = uiState.favoriteCards[selectedCardIndex]
@@ -205,11 +204,7 @@ internal fun FancyCard(
                         if (isVisible) {
                             isFlipped = !isFlipped
                         }
-                        if (isFlipped) {
-                            onBrightnessChangeRequired.invoke(true)
-                        } else {
-                            onBrightnessChangeRequired.invoke(false)
-                        }
+                        viewModel.toggleFullBrightness(isFlipped)
                     }
                 )
             }

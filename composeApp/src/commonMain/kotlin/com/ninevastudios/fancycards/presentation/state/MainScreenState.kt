@@ -11,5 +11,7 @@ data class MainScreenState(
     var currentDestination: Destination = Destination.CarouselScreen,
     var currentSelectedCard: CardWithBrand? = null,
     var isNavBarRequired: Boolean = true,
-    var isShowCardDetails: Boolean = false,
+    var isFullBrightnessRequired: Boolean = false,
+    var userMessage: String? = null,
+    var lastNavIndex: Int = 0
 )

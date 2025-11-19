@@ -24,7 +24,6 @@ import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 fun CarouselScreen(
     paddingValues: PaddingValues,
     viewModel: MainViewModel,
-    onBrightnessChangeRequired: (Boolean) -> Unit,
 ) {
     var backgroundColor by remember { mutableStateOf(Color.White.copy(alpha = 0.4f)) }
     val animatedColor by animateColorAsState(
@@ -46,7 +45,6 @@ fun CarouselScreen(
                 backgroundColor = Color(selectedCard.brand.accentColor).copy(alpha = 0.4f)
                 viewModel.setToolbarTitle(selectedCard.brand.name)
             },
-            onBrightnessChangeRequired = onBrightnessChangeRequired
         )
     }
 }

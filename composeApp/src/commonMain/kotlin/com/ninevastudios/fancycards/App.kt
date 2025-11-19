@@ -3,11 +3,16 @@ package com.ninevastudios.fancycards
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.domain.ScreenUtils
 import com.ninevastudios.fancycards.presentation.components.FancyBottomBar
 import com.ninevastudios.fancycards.presentation.components.FancyNavigation
 import com.ninevastudios.fancycards.presentation.components.FancyTopBar
+import com.ninevastudios.fancycards.presentation.components.UiMessageBar
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
@@ -18,8 +23,14 @@ import org.koin.compose.viewmodel.koinViewModel
 fun App(
     screenUtils: ScreenUtils
 ) {
+    val viewModel = koinViewModel<MainViewModel>()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    if (uiState.isFullBrightnessRequired) {
+        screenUtils.setMaxScreenBrightness()
+    } else {
+        screenUtils.setNormalBrightness()
+    }
     MaterialTheme {
-        val viewModel = koinViewModel<MainViewModel>()
         Scaffold(
             topBar = {
                 FancyTopBar(viewModel)
@@ -28,7 +39,9 @@ fun App(
                 FancyBottomBar(viewModel)
             }
         ) { innerPadding ->
-            FancyNavigation(viewModel, screenUtils, innerPadding)
+            val snackBarHostState = remember { SnackbarHostState() }
+            FancyNavigation(viewModel, innerPadding)
+            UiMessageBar(snackBarHostState, viewModel, innerPadding)
         }
     }
 }

@@ -30,7 +30,6 @@ import org.koin.compose.koinInject
 @Composable
 fun FancyNavigation(
     viewModel: MainViewModel,
-    screenUtils: ScreenUtils,
     innerPadding: PaddingValues
 ) {
     val navigator = koinInject<Navigator>()
@@ -58,19 +57,12 @@ fun FancyNavigation(
                 CarouselScreen(
                     paddingValues = innerPadding,
                     viewModel = viewModel,
-                    onBrightnessChangeRequired = { isMaxBrightness ->
-                        if (isMaxBrightness) {
-                            screenUtils.setMaxScreenBrightness()
-                        } else {
-                            screenUtils.setNormalBrightness()
-                        }
-                    }
                 )
             }
             composable<Destination.TilesScreen> {
                 TilesScreen(
                     paddingValues = innerPadding,
-                    viewModel = viewModel
+                    viewModel = viewModel,
                 )
             }
             composable<Destination.SettingsScreen> {

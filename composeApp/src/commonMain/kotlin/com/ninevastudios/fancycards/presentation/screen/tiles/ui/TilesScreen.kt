@@ -69,8 +69,7 @@ internal fun TilesScreen(
     if (uiState.allUserCards.isNotEmpty()) {
         Box(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
+                .fillMaxSize(),
             contentAlignment = Alignment.TopCenter
         ) {
             AnimatedContent(
@@ -89,12 +88,18 @@ internal fun TilesScreen(
                     }
                 }
             ) {
+                viewModel.toggleFullBrightness(it)
                 if (it) {
-                    CardDetailsScreen(viewModel) {}
+                    CardDetailsScreen(
+                        paddingValues = paddingValues,
+                        viewModel = viewModel
+                    ) {}
                 } else {
-                    CardsList(viewModel) { card ->
+                    CardsList(
+                        paddingValues = paddingValues,
+                        viewModel = viewModel
+                    ) { card ->
                         viewModel.selectCard(card)
-                        isFlipped = true
                     }
                 }
             }
@@ -106,6 +111,7 @@ internal fun TilesScreen(
 
 @Composable
 private fun CardsList(
+    paddingValues: PaddingValues,
     viewModel: MainViewModel,
     onCardClickedAction: (CardWithBrand) -> Unit
 ) {
@@ -113,16 +119,21 @@ private fun CardsList(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LazyVerticalGrid(
-        modifier = Modifier.animateContentSize(
-            animationSpec = tween(500)
-        ),
+        modifier = Modifier
+            .padding(paddingValues)
+            .animateContentSize(
+                animationSpec = tween(500)
+            ),
         columns = GridCells.Adaptive(minSize = 120.dp),
         contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(uiState.allUserCards, key = { it.card.cardId }) { currentCard ->
-            ListItem(currentCard, viewModel) { card, flipped ->
+            ListItem(
+                selectedCard = currentCard,
+                viewModel = viewModel
+            ) { card ->
                 onCardClickedAction.invoke(currentCard)
             }
         }
@@ -133,7 +144,7 @@ private fun CardsList(
 private fun ListItem(
     selectedCard: CardWithBrand,
     viewModel: MainViewModel,
-    onCardSelectedAction: (CardWithBrand, Boolean) -> Unit,
+    onCardSelectedAction: (CardWithBrand) -> Unit,
 ) {
     val cardShape = RoundedCornerShape(12.dp)
 
@@ -149,12 +160,12 @@ private fun ListItem(
                     .aspectRatio(1f),
                 shape = cardShape,
                 onClick = {
-                    println("MY_LOG --- ListItem -- selectedCard: $selectedCard")
-                    onCardSelectedAction(selectedCard, true)
+                    onCardSelectedAction(selectedCard)
                 }
             ) {
                 AsyncImage(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize(),
                     model = ImageRequest.Builder(LocalPlatformContext.current)
                         .data(selectedCard.brand.smallLogoUrl)
                         .crossfade(true)
@@ -167,8 +178,10 @@ private fun ListItem(
             var isFavorite by remember { mutableStateOf(selectedCard.card.isFavorite) }
             FavoriteButton(isFavorite) { isFavorite ->
                 viewModel.updateCard(
-                    selectedCard.copy(
-                        card = selectedCard.card.copy(isFavorite = isFavorite)
+                    currentCard = selectedCard.copy(
+                        card = selectedCard.card.copy(
+                            isFavorite = isFavorite
+                        )
                     )
                 )
             }
@@ -207,7 +220,8 @@ private fun FavoriteButton(
         horizontalArrangement = Arrangement.End
     ) {
         IconButton(
-            modifier = Modifier.size(40.dp),
+            modifier = Modifier
+                .size(40.dp),
             onClick = {
                 isFavoriteState = !isFavoriteState
                 onFavoriteClickedAction?.invoke(isFavoriteState)
@@ -225,7 +239,9 @@ private fun FavoriteButton(
 }
 
 @Composable
-private fun NoCardsView(paddingValues: PaddingValues) {
+private fun NoCardsView(
+    paddingValues: PaddingValues
+) {
     Box(
         modifier = Modifier.fillMaxSize().padding(paddingValues),
         contentAlignment = Alignment.Center

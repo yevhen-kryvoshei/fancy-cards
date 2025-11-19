@@ -34,7 +34,7 @@ fun FancyBottomBar(
             containerColor = Color.White
         ) {
             var selectedItemIndex by remember {
-                mutableStateOf(0)
+                mutableStateOf(uiState.lastNavIndex)
             }
             getNavigationItemsList(viewModel).forEachIndexed { index, item ->
                 NavigationBarItem(
