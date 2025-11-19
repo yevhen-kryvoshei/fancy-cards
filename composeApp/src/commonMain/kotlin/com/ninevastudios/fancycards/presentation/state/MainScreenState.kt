@@ -9,5 +9,7 @@ data class MainScreenState(
     var currentFavoriteItem: Int = 0,
     var currentScreenTitle: String? = null,
     var currentDestination: Destination = Destination.CarouselScreen,
-    var currentSelectedCard: CardWithBrand? = null
+    var currentSelectedCard: CardWithBrand? = null,
+    var isNavBarRequired: Boolean = true,
+    var isShowCardDetails: Boolean = false,
 )

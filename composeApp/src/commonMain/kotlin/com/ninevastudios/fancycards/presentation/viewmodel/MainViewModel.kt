@@ -36,8 +36,6 @@ class MainViewModel(
     fun updateCard(currentCard: CardWithBrand) {
         viewModelScope.launch {
             val result = repository.updateCard(currentCard.card)
-            println("MY_LOG --- updateCard state: $result")
-
             if (result == 1) {
                 _uiState.update { state ->
                     state.copy(
@@ -51,7 +49,6 @@ class MainViewModel(
     fun deleteCard(card: CardWithBrand) {
         viewModelScope.launch {
             val result = repository.deleteCard(card.card)
-            println("MY_LOG --- deleteCard state: $result")
             if (result == 1) {
                 _uiState.update { state ->
                     state.copy(
@@ -62,6 +59,18 @@ class MainViewModel(
         }
     }
 
+    fun setUiStateToCardsList() {
+        setToolbarTitle("Available Cards")
+        setTobBarActionsForDestination(Destination.TilesScreen)
+        toggleBottomNavBarVisibility(true)
+    }
+
+    fun setUiStateToCardDetails(topBarTitle: String) {
+        setToolbarTitle(topBarTitle)
+        setTobBarActionsForDestination(Destination.DetailsScreen)
+        toggleBottomNavBarVisibility(false)
+    }
+
     fun setToolbarTitle(title: String) {
         _uiState.update { state ->
             state.copy(
@@ -70,7 +79,7 @@ class MainViewModel(
         }
     }
 
-    fun selectCard(cardWithBrand: CardWithBrand) {
+    fun selectCard(cardWithBrand: CardWithBrand?) {
         viewModelScope.launch {
             _uiState.update { state ->
                 state.copy(currentSelectedCard = cardWithBrand)
@@ -78,17 +87,21 @@ class MainViewModel(
         }
     }
 
-    fun setTobBarActionsForDestination(
-        destination: Destination,
-        currentCard: CardWithBrand? = null
-    ) {
-        println("MY_LOG --- setTobBarActionsForDestination")
-        println("MY_LOG --- currentCard: $currentCard")
+    fun setTobBarActionsForDestination(destination: Destination) {
         viewModelScope.launch {
             _uiState.update { state ->
                 state.copy(
-                    currentDestination = destination,
-                    currentSelectedCard = currentCard
+                    currentDestination = destination
+                )
+            }
+        }
+    }
+
+    fun toggleBottomNavBarVisibility(isShown: Boolean) {
+        viewModelScope.launch {
+            _uiState.update { state ->
+                state.copy(
+                    isNavBarRequired = isShown
                 )
             }
         }
@@ -118,6 +131,16 @@ class MainViewModel(
     fun goToTilesScreen() {
         viewModelScope.launch {
             navigator.navigate(Destination.TilesScreen)
+        }
+    }
+
+    fun closeDetailsScreen() {
+        viewModelScope.launch {
+            _uiState.update { state ->
+                state.copy(
+                    currentSelectedCard = null,
+                )
+            }
         }
     }
 

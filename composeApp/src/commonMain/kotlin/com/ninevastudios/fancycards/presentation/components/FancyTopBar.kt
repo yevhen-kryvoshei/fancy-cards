@@ -3,7 +3,10 @@
 package com.ninevastudios.fancycards.presentation.components
 
 import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -28,7 +31,7 @@ fun FancyTopBar(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val title = uiState.currentScreenTitle.orEmpty()
     val targetDestination = uiState.currentDestination
-    var currentSelectedCard = uiState.currentSelectedCard
+    val currentSelectedCard = uiState.currentSelectedCard
 
     TopAppBar(
         modifier = Modifier.height(120.dp),
@@ -47,6 +50,13 @@ fun FancyTopBar(
             containerColor = Color.White,
             titleContentColor = Color.DarkGray.copy(alpha = 0.9f)
         ),
+        navigationIcon = {
+            if (targetDestination == Destination.DetailsScreen) {
+                CloseDetailsAction {
+                    viewModel.closeDetailsScreen()
+                }
+            }
+        },
         actions = {
             when (targetDestination) {
                 Destination.TilesScreen -> {

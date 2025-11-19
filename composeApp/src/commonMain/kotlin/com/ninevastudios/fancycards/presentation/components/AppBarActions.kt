@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.AddCard
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Edit
@@ -113,6 +114,23 @@ fun SearchCardAction(
                     }
                 )
             },
+        )
+    }
+}
+
+@Composable
+fun CloseDetailsAction(
+    onCloseClickedAction: () -> Unit
+) {
+    IconButton(
+        modifier = Modifier.padding(horizontal = 2.dp),
+        onClick = {
+            onCloseClickedAction.invoke()
+        }
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Close,
+            contentDescription = "Close card details screen"
         )
     }
 }

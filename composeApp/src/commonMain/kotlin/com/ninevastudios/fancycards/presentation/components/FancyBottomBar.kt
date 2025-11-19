@@ -19,46 +19,52 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 
 @Composable
 fun FancyBottomBar(
     viewModel: MainViewModel,
 ) {
-    NavigationBar(
-        containerColor = Color.White
-    ) {
-        var selectedItemIndex by remember {
-            mutableStateOf(0)
-        }
-        getNavigationItemsList(viewModel).forEachIndexed { index, item ->
-            NavigationBarItem(
-                colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = Color.White
-                ),
-                selected = selectedItemIndex == index,
-                onClick = {
-                    selectedItemIndex = index
-                    item.onClickedAction.invoke()
-                },
-                icon = {
-                    Icon(
-                        imageVector =
-                            if (selectedItemIndex == index) {
-                                item.selectedIcon
-                            } else {
-                                item.unselectedIcon
-                            },
-                        contentDescription = ""
-                    )
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isNavBarRequired = uiState.isNavBarRequired
 
-                },
-                label = {
-                    Text(
-                        text = item.label
-                    )
-                }
-            )
+    if (isNavBarRequired) {
+        NavigationBar(
+            containerColor = Color.White
+        ) {
+            var selectedItemIndex by remember {
+                mutableStateOf(0)
+            }
+            getNavigationItemsList(viewModel).forEachIndexed { index, item ->
+                NavigationBarItem(
+                    colors = NavigationBarItemDefaults.colors(
+                        indicatorColor = Color.White
+                    ),
+                    selected = selectedItemIndex == index,
+                    onClick = {
+                        selectedItemIndex = index
+                        item.onClickedAction.invoke()
+                    },
+                    icon = {
+                        Icon(
+                            imageVector =
+                                if (selectedItemIndex == index) {
+                                    item.selectedIcon
+                                } else {
+                                    item.unselectedIcon
+                                },
+                            contentDescription = ""
+                        )
+
+                    },
+                    label = {
+                        Text(
+                            text = item.label
+                        )
+                    }
+                )
+            }
         }
     }
 }
