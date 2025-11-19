@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.data.DataInitializer
-import com.ninevastudios.fancycards.domain.FancyCardsRepository
+import com.ninevastudios.fancycards.data.FancyCardsRepository
 import com.ninevastudios.fancycards.domain.RotationSensorManager
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.navigation.Navigator

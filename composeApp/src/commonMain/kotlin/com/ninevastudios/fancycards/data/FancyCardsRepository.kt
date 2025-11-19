@@ -1,10 +1,5 @@
-package com.ninevastudios.fancycards.domain
+package com.ninevastudios.fancycards.data
 
-import com.ninevastudios.fancycards.data.Brand
-import com.ninevastudios.fancycards.data.Card
-import com.ninevastudios.fancycards.data.CardBrandCrossRef
-import com.ninevastudios.fancycards.data.User
-import com.ninevastudios.fancycards.data.UserWithBrandedCard
 import kotlinx.coroutines.flow.Flow
 
 interface FancyCardsRepository {

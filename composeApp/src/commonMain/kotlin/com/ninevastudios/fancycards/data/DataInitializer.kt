@@ -1,7 +1,7 @@
 package com.ninevastudios.fancycards.data
 
 import androidx.compose.ui.graphics.Color
-import com.ninevastudios.fancycards.domain.FancyCardsRepository
+import com.ninevastudios.fancycards.data.FancyCardsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
