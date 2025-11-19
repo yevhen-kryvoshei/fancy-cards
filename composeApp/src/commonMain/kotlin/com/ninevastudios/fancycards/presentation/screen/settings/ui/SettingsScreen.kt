@@ -1,0 +1,38 @@
+package com.ninevastudios.fancycards.presentation.screen.settings.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
+
+@Composable
+fun SettingsScreen(
+    paddingValues: PaddingValues,
+    viewModel: MainViewModel
+) {
+    viewModel.setToolbarTitle("Settings")
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(paddingValues),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            modifier = Modifier.wrapContentSize(),
+            text = "Not implemented yet",
+            style = MaterialTheme.typography.headlineLarge.copy(Color.DarkGray.copy(alpha = 0.3f)),
+            textAlign = TextAlign.Center
+        )
+    }
+}

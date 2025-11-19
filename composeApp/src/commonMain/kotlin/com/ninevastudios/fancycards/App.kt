@@ -1,80 +1,47 @@
 package com.ninevastudios.fancycards
 
-import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Modifier
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.navigation.NavController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.navigation
-import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
-import com.ninevastudios.fancycards.navigation.Destination
-import com.ninevastudios.fancycards.navigation.NavigationAction
-import com.ninevastudios.fancycards.navigation.Navigator
-import com.ninevastudios.fancycards.screen.DetailScreen
-import com.ninevastudios.fancycards.screen.MainScreen
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ninevastudios.fancycards.domain.ScreenUtils
+import com.ninevastudios.fancycards.presentation.components.FancyBottomBar
+import com.ninevastudios.fancycards.presentation.components.FancyNavigation
+import com.ninevastudios.fancycards.presentation.components.FancyTopBar
+import com.ninevastudios.fancycards.presentation.components.UiMessageBar
+import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @Preview
-fun App() {
-    MaterialTheme {
-        Scaffold { innerPadding ->
-            val navController = rememberNavController()
-            val navigator = koinInject<Navigator>()
-            ObserverNavigation(navController, navigator)
-
-            NavHost(
-                navController = navController,
-                startDestination = navigator.startDestination,
-                modifier = Modifier.padding(innerPadding)
-            ) {
-                navigation<Destination.MainGraph>(
-                    startDestination = Destination.MainScreen
-                ) {
-                    composable<Destination.MainScreen> {
-                        MainScreen()
-                    }
-                    composable<Destination.DetailScreen> {
-                        val args = it.toRoute<Destination.DetailScreen>()
-                        DetailScreen(args.selectedCardId)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun ObserverNavigation(
-    navController: NavController,
-    navigator: Navigator
+fun App(
+    screenUtils: ScreenUtils
 ) {
-    val owner = LocalLifecycleOwner.current
-    LaunchedEffect(key1 = owner.lifecycle) {
-        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            withContext(Dispatchers.Main.immediate) {
-                navigator.navigationActions.collect { action ->
-                    when (action) {
-                        is NavigationAction.Navigate -> navController.navigate(
-                            action.destination
-                        ) {
-                            action.navOptions(this)
-                        }
-                        NavigationAction.NavigateUp -> navController.navigateUp()
-                    }
-                }
+    val viewModel = koinViewModel<MainViewModel>()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    if (uiState.isFullBrightnessRequired) {
+        screenUtils.setMaxScreenBrightness()
+    } else {
+        screenUtils.setNormalBrightness()
+    }
+    MaterialTheme {
+        Scaffold(
+            topBar = {
+                FancyTopBar(viewModel)
+            },
+            bottomBar = {
+                FancyBottomBar(viewModel)
             }
+        ) { innerPadding ->
+            val snackBarHostState = remember { SnackbarHostState() }
+            FancyNavigation(viewModel, innerPadding)
+            UiMessageBar(snackBarHostState, viewModel, innerPadding)
         }
     }
 }
