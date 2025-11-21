@@ -1,16 +1,11 @@
 package com.ninevastudios.fancycards.domain
 
-import androidx.compose.runtime.MutableState
 import com.ninevastudios.fancycards.data.sensor.RotationData
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.cancelChildren
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import platform.CoreMotion.CMMotionManager
 import platform.Foundation.NSOperationQueue

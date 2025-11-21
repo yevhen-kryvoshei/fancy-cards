@@ -2,7 +2,6 @@ package com.ninevastudios.fancycards.presentation.screen.tiles.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -54,6 +53,7 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.ninevastudios.fancycards.data.CardWithBrand
+import com.ninevastudios.fancycards.presentation.screen.carousel.components.LoadingView
 import com.ninevastudios.fancycards.presentation.screen.details.CardDetailsScreen
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 
@@ -64,48 +64,53 @@ internal fun TilesScreen(
     viewModel: MainViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var isFlipped by remember { mutableStateOf(false) }
-    isFlipped = uiState.currentSelectedCard != null
-    if (uiState.allUserCards.isNotEmpty()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize(),
-            contentAlignment = Alignment.TopCenter
-        ) {
-            AnimatedContent(
-                targetState = isFlipped,
-                transitionSpec = {
-                    if (isFlipped) {
-                        scaleIn(animationSpec = tween(300))
-                            .togetherWith(
-                                fadeOut(animationSpec = tween(100))
-                            )
-                    } else {
-                        fadeIn(animationSpec = tween(300))
-                            .togetherWith(
-                                scaleOut(animationSpec = tween(100))
-                            )
-                    }
-                }
+
+    when {
+        uiState.isLoadingData -> LoadingView()
+        uiState.allUserCards.isNotEmpty() -> {
+            var isFlipped by remember { mutableStateOf(false) }
+            isFlipped = uiState.currentSelectedCard != null
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize(),
+                contentAlignment = Alignment.TopCenter
             ) {
-                viewModel.toggleFullBrightness(it)
-                if (it) {
-                    CardDetailsScreen(
-                        paddingValues = paddingValues,
-                        viewModel = viewModel
-                    ) {}
-                } else {
-                    CardsList(
-                        paddingValues = paddingValues,
-                        viewModel = viewModel
-                    ) { card ->
-                        viewModel.selectCard(card)
+                AnimatedContent(
+                    targetState = isFlipped,
+                    transitionSpec = {
+                        if (isFlipped) {
+                            scaleIn(animationSpec = tween(300))
+                                .togetherWith(
+                                    fadeOut(animationSpec = tween(100))
+                                )
+                        } else {
+                            fadeIn(animationSpec = tween(300))
+                                .togetherWith(
+                                    scaleOut(animationSpec = tween(100))
+                                )
+                        }
+                    }
+                ) {
+                    viewModel.toggleFullBrightness(it)
+                    if (it) {
+                        CardDetailsScreen(
+                            paddingValues = paddingValues,
+                            viewModel = viewModel
+                        ) {}
+                    } else {
+                        CardsList(
+                            paddingValues = paddingValues,
+                            viewModel = viewModel
+                        ) { card ->
+                            viewModel.selectCard(card)
+                        }
                     }
                 }
             }
         }
-    } else {
-        NoCardsView(paddingValues)
+
+        else -> NoCardsView(paddingValues)
     }
 }
 
@@ -118,18 +123,16 @@ private fun CardsList(
     viewModel.setUiStateToCardsList()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    val targetItemsList = with(uiState) { allCardsFiltered.ifEmpty { allUserCards } }
     LazyVerticalGrid(
         modifier = Modifier
-            .padding(paddingValues)
-            .animateContentSize(
-                animationSpec = tween(500)
-            ),
+            .padding(paddingValues),
         columns = GridCells.Adaptive(minSize = 120.dp),
         contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(uiState.allUserCards, key = { it.card.cardId }) { currentCard ->
+        items(targetItemsList, key = { it.card.cardId }) { currentCard ->
             ListItem(
                 selectedCard = currentCard,
                 viewModel = viewModel
@@ -182,7 +185,8 @@ private fun ListItem(
                         card = selectedCard.card.copy(
                             isFavorite = isFavorite
                         )
-                    )
+                    ),
+                    showUpdateMessage = true
                 )
             }
         }

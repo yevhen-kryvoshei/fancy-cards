@@ -13,7 +13,7 @@ sealed interface Destination {
     data object TilesScreen : Destination
 
     @Serializable
-    data object DetailsScreen: Destination
+    data object DetailsScreen : Destination
 
     @Serializable
     data object SettingsScreen : Destination

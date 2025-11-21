@@ -42,37 +42,41 @@ internal fun FancyCardsList(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (uiState.favoriteCards.isNotEmpty()) {
-            viewModel.setTobBarActionsForDestination(Destination.AddCardScreen)
+        when {
+            uiState.isLoadingData -> LoadingView()
+            uiState.favoriteCards.isNotEmpty() -> {
+                viewModel.setTobBarActionsForDestination(Destination.AddCardScreen)
 
-            val pageCount = uiState.favoriteCards.size
-            val pagerState =
-                rememberPagerState(initialPage = 0) { pageCount }
-            val isCountValid = pagerState.currentPage <= 0 || pagerState.currentPage >= pageCount
-            val beyondViewportPageCount = if (isCountValid) pageCount else 0
+                val pageCount = uiState.favoriteCards.size
+                val pagerState =
+                    rememberPagerState(initialPage = 0) { pageCount }
+                val isCountValid =
+                    pagerState.currentPage <= 0 || pagerState.currentPage >= pageCount
+                val beyondViewportPageCount = if (isCountValid) pageCount else 0
 
-            LaunchedEffect(pagerState, pageCount) {
-                snapshotFlow { pagerState.currentPage }.collect { index ->
-                    onCardSelectedAction(uiState.favoriteCards[pagerState.currentPage])
+                LaunchedEffect(pagerState, pageCount) {
+                    snapshotFlow { pagerState.currentPage }.collect { index ->
+                        onCardSelectedAction(uiState.favoriteCards[pagerState.currentPage])
+                    }
+                }
+
+                HorizontalPager(
+                    state = pagerState,
+                    beyondViewportPageCount = beyondViewportPageCount,
+                    modifier = Modifier.fillMaxSize().wrapContentSize(Alignment.Center),
+                    pageSize = PageSize.Fixed(340.dp),
+                    snapPosition = SnapPosition.Center,
+                ) { page ->
+                    FancyCard(
+                        //TODO currently isVisible not working
+                        isVisible = page == pagerState.currentPage,
+                        viewModel = viewModel,
+                        selectedCardIndex = page,
+                    )
                 }
             }
 
-            HorizontalPager(
-                state = pagerState,
-                beyondViewportPageCount = beyondViewportPageCount,
-                modifier = Modifier.fillMaxSize().wrapContentSize(Alignment.Center),
-                pageSize = PageSize.Fixed(340.dp),
-                snapPosition = SnapPosition.Center,
-            ) { page ->
-                FancyCard(
-                    //TODO currently isVisible not working
-                    isVisible = page == pagerState.currentPage,
-                    viewModel = viewModel,
-                    selectedCardIndex = page,
-                )
-            }
-        } else {
-            EmptyListView()
+            else -> EmptyListView()
         }
     }
 }

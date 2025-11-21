@@ -3,8 +3,8 @@ package com.ninevastudios.fancycards.di
 import com.ninevastudios.fancycards.data.DataInitializer
 import com.ninevastudios.fancycards.data.FancyCardsDB
 import com.ninevastudios.fancycards.data.FancyCardsDao
-import com.ninevastudios.fancycards.data.FancyCardsRepositoryImpl
 import com.ninevastudios.fancycards.data.FancyCardsRepository
+import com.ninevastudios.fancycards.data.FancyCardsRepositoryImpl
 import com.ninevastudios.fancycards.presentation.navigation.DefaultNavigator
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.navigation.Navigator

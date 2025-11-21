@@ -33,7 +33,7 @@ class MainViewModel(
         getCardsData()
     }
 
-    fun updateCard(currentCard: CardWithBrand) {
+    fun updateCard(currentCard: CardWithBrand, showUpdateMessage: Boolean = true) {
         viewModelScope.launch {
             val result = repository.updateCard(currentCard.card)
             if (result == 1) {
@@ -44,9 +44,13 @@ class MainViewModel(
                         )
                     }
                 }
-                showUserMessage("Card updated!")
+                if (showUpdateMessage) {
+                    showUserMessage("Card updated!")
+                }
             } else {
-                showUserMessage("Failed to update card!")
+                if (showUpdateMessage) {
+                    showUserMessage("Failed to update card!")
+                }
             }
         }
     }
@@ -148,21 +152,26 @@ class MainViewModel(
     }
 
     fun onCardSearch(query: String) {
+        println("MY_LOG --- onCardSearch: $query")
         viewModelScope.launch {
             if (query.isNotEmpty()) {
                 val sortedList = _uiState.value.allUserCards.filter { (card, brand) ->
                     card.number.contains(
                         query,
-                        true)
-                            || brand.name.contains(
+                        true
+                    )
+                        || brand.name.contains(
                         query,
-                        true)
+                        true
+                    )
                 }
                 _uiState.update { state ->
-                    state.copy(allUserCards = sortedList)
+                    state.copy(allCardsFiltered = sortedList)
                 }
             } else {
-                getCardsData()
+                _uiState.update { state ->
+                    state.copy(allCardsFiltered = emptyList())
+                }
             }
         }
     }
@@ -231,17 +240,44 @@ class MainViewModel(
 
     private fun getCardsData() {
         viewModelScope.launch {
-            repository.getCardsWithBrandsForActiveUser().collect { user ->
-                user?.cards?.let { cards ->
-                    _uiState.update { state ->
-                        state.copy(
-                            allUserCards = cards,
-                            favoriteCards = cards.filter { it.card.isFavorite }
-                                .sortedByDescending({ it.card.isFavorite })
-                        )
+            try {
+                _uiState.update { state ->
+                    state.copy(isLoadingData = true)
+                }
+                repository.getCardsWithBrandsForActiveUser().collect { user ->
+                    user?.cards?.let { cards ->
+                        _uiState.update { state ->
+                            state.copy(
+                                isLoadingData = false,
+                                allUserCards = cards,
+                                favoriteCards = cards.filter { it.card.isFavorite }
+                                    .sortedByDescending({ it.card.isFavorite })
+                            )
+                        }
+                    } ?: run {
+                        retryLoadingCardData()
                     }
-                } ?: run {
-                    dataInitializer.initMockdata()
+                }
+            } catch (e: IllegalStateException) {
+                retryLoadingCardData(e)
+            }
+        }
+    }
+
+    private fun retryLoadingCardData(e: IllegalStateException? = null) {
+        var tries = 3
+        viewModelScope.launch {
+            if (tries > 0) {
+                dataInitializer.initMockData()
+                getCardsData()
+                tries--
+            } else {
+                _uiState.update { state ->
+                    state.copy(isLoadingData = false)
+                }
+                e?.let {
+                    println("IllegalStateException: Error initializing mock data: ${it.message}")
+                    e.printStackTrace()
                 }
             }
         }

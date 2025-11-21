@@ -74,7 +74,7 @@ fun CardDetailsScreen(
                         .rotate(270f)
                         .clickable(
                             onClick = {
-                            onCardClickedAction.invoke()
+                                onCardClickedAction.invoke()
                             }
                         ),
                     verticalArrangement = Arrangement.Center,

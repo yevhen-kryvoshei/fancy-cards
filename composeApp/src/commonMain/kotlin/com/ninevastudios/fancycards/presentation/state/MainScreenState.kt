@@ -5,11 +5,13 @@ import com.ninevastudios.fancycards.presentation.navigation.Destination
 
 data class MainScreenState(
     val allUserCards: List<CardWithBrand> = emptyList(),
+    val allCardsFiltered: List<CardWithBrand> = emptyList(),
     val favoriteCards: List<CardWithBrand> = emptyList(),
     var currentFavoriteItem: Int = 0,
     var currentScreenTitle: String? = null,
     var currentDestination: Destination = Destination.CarouselScreen,
     var currentSelectedCard: CardWithBrand? = null,
+    var isLoadingData: Boolean = false,
     var isNavBarRequired: Boolean = true,
     var isFullBrightnessRequired: Boolean = false,
     var userMessage: String? = null,

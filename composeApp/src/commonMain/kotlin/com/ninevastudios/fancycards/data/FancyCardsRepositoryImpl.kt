@@ -4,7 +4,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
-import com.ninevastudios.fancycards.data.FancyCardsRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapMerge
@@ -15,7 +14,7 @@ private const val ACTIVE_USER_ID_KEY = "current_active_user_id"
 class FancyCardsRepositoryImpl(
     private val fancyCardsDao: FancyCardsDao,
     private val dataStore: DataStore<Preferences>
-): FancyCardsRepository {
+) : FancyCardsRepository {
 
     override suspend fun addUser(vararg user: User) {
         fancyCardsDao.insertUser(*user)

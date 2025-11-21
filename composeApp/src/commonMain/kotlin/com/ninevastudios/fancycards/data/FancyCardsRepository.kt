@@ -8,7 +8,7 @@ interface FancyCardsRepository {
 
     suspend fun addCard(vararg card: Card)
 
-    suspend fun addBrand(vararg brand: Brand )
+    suspend fun addBrand(vararg brand: Brand)
 
     suspend fun addCardBrandReference(vararg ref: CardBrandCrossRef)
 
