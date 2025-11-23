@@ -30,8 +30,11 @@ firebase-destribution = "5.1.1"
 google-service-plugin = "4.4.4"
 material-icons = "1.7.3"
 crashkytics-plugin = "3.0.6"
+androidxCamera = "1.5.1"
+barcodeScanning = "17.3.0"
+barcodeServices = "18.3.1"
 
-[libraries]
+ [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlin-testJunit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
 junit = { module = "junit:junit", version.ref = "junit" }
@@ -64,6 +67,10 @@ coil-svg-adapter = { group = "io.coil-kt.coil3", name = "coil-svg", version.ref 
 chaintech-barcode = { group = "network.chaintech", name = "qr-kit", version.ref = "cnainTechBarcode" }
 android-firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebase-bom" }
 material-icons-extended = { group = "org.jetbrains.compose.material", name = "material-icons-extended", version.ref = "material-icons" }
+androidx-camera-camera = { group = "androidx.camera", name="camera-camera2", version.ref = "androidxCamera" }
+androidx-camera-view = { group = "androidx.camera", name = "camera-view",version.ref = "androidxCamera" }
+barcode-scanning = { group = "com.google.mlkit", name = "barcode-scanning", version.ref = "barcodeScanning" }
+barcode-services = { group = "com.google.android.gms", name = "play-services-mlkit-barcode-scanning", version.ref = "barcodeServices" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

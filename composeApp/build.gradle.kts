@@ -37,6 +37,10 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             implementation(libs.koin.android)
             implementation(libs.koin.androidx.compose)
+            implementation(libs.androidx.camera.camera)
+            implementation(libs.androidx.camera.view)
+            implementation(libs.barcode.scanning)
+            implementation(libs.barcode.services)
         }
         commonMain.dependencies {
             api(libs.android.firebase.bom)
