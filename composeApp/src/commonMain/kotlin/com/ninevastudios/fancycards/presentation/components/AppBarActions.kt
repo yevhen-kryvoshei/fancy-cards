@@ -3,6 +3,7 @@ package com.ninevastudios.fancycards.presentation.components
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.AddCard
@@ -128,19 +129,37 @@ fun SearchCardAction(
 }
 
 @Composable
-fun CloseDetailsAction(
+fun BackAction(
+    onBackClickedAction: () -> Unit
+) {
+    IconButton(
+        modifier = Modifier
+            .padding(horizontal = 2.dp),
+        onClick = {
+            onBackClickedAction.invoke()
+        }
+    ) {
+        Icon(
+            imageVector = Icons.Filled.ArrowBackIosNew,
+            contentDescription = "Close screen"
+        )
+    }
+}
+
+@Composable
+fun CloseAction(
     onCloseClickedAction: () -> Unit
 ) {
     IconButton(
         modifier = Modifier
             .padding(horizontal = 2.dp),
         onClick = {
-            onCloseClickedAction.invoke()
+            onCloseClickedAction()
         }
     ) {
         Icon(
             imageVector = Icons.Filled.Close,
-            contentDescription = "Close card details screen"
+            contentDescription = "Close screen"
         )
     }
 }

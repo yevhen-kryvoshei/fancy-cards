@@ -39,6 +39,7 @@ kotlin {
             implementation(libs.koin.androidx.compose)
             implementation(libs.androidx.camera.camera)
             implementation(libs.androidx.camera.view)
+            implementation(libs.androidx.camera.lifecycle)
             implementation(libs.barcode.scanning)
             implementation(libs.barcode.services)
         }

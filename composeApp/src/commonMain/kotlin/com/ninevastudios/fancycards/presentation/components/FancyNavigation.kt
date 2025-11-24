@@ -18,6 +18,7 @@ import androidx.navigation.toRoute
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.navigation.NavigationAction
 import com.ninevastudios.fancycards.presentation.navigation.Navigator
+import com.ninevastudios.fancycards.presentation.screen.addcard.AddCardScreen
 import com.ninevastudios.fancycards.presentation.screen.carousel.ui.CarouselScreen
 import com.ninevastudios.fancycards.presentation.screen.settings.ui.SettingsScreen
 import com.ninevastudios.fancycards.presentation.screen.tiles.ui.TilesScreen
@@ -68,6 +69,11 @@ fun FancyNavigation(
                 val args = it.toRoute<Destination.SettingsScreen>()
                 SettingsScreen(
                     paddingValues = innerPadding,
+                    viewModel = viewModel
+                )
+            }
+            composable<Destination.AddCardScreen> {
+                AddCardScreen(
                     viewModel = viewModel
                 )
             }

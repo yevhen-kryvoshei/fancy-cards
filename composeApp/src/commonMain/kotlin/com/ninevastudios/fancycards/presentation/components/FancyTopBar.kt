@@ -29,7 +29,8 @@ fun FancyTopBar(
     val title = uiState.currentScreenTitle.orEmpty()
     val targetDestination = uiState.currentDestination
     val currentSelectedCard = uiState.currentSelectedCard
-
+    println("MY_LOG --- FancyTopBar")
+    println("MY_LOG --- targetDestination: $targetDestination")
     TopAppBar(
         modifier = Modifier.height(120.dp),
         title = {
@@ -48,8 +49,16 @@ fun FancyTopBar(
             titleContentColor = Color.DarkGray.copy(alpha = 0.9f)
         ),
         navigationIcon = {
-            if (targetDestination == Destination.DetailsScreen) {
-                CloseDetailsAction { viewModel.closeDetailsScreen() }
+            when (targetDestination) {
+                Destination.DetailsScreen -> {
+                    CloseAction { viewModel.closeDetailsScreen() }
+                }
+
+                Destination.AddCardScreen -> {
+                    BackAction { viewModel.goBack() }
+                }
+
+                else -> {}
             }
         },
         actions = {

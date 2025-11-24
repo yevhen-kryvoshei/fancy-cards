@@ -2,11 +2,13 @@ package com.ninevastudios.fancycards.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.NavOptionsBuilder
 import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.data.DataInitializer
 import com.ninevastudios.fancycards.data.FancyCardsRepository
 import com.ninevastudios.fancycards.domain.RotationSensorManager
 import com.ninevastudios.fancycards.presentation.navigation.Destination
+import com.ninevastudios.fancycards.presentation.navigation.NavigationAction
 import com.ninevastudios.fancycards.presentation.navigation.Navigator
 import com.ninevastudios.fancycards.presentation.state.MainScreenState
 import com.ninevastudios.fancycards.presentation.state.SensorDataState
@@ -71,6 +73,13 @@ class MainViewModel(
         }
     }
 
+    fun setUiStateToAddCard() {
+        println("MY_LOG --- setUiStateToAddCard AddCardScreen")
+        setToolbarTitle("Add custom card")
+        setTobBarActionsForDestination(Destination.AddCardScreen)
+        toggleBottomNavBarVisibility(false)
+    }
+
     fun setUiStateToCardsList() {
         setToolbarTitle("Available Cards")
         setTobBarActionsForDestination(Destination.TilesScreen)
@@ -132,6 +141,9 @@ class MainViewModel(
     }
 
     fun setTobBarActionsForDestination(destination: Destination) {
+        println("MY_LOG --- setTobBarActionsForDestination")
+        println("MY_LOG --- destination: $destination")
+
         viewModelScope.launch {
             _uiState.update { state ->
                 state.copy(
@@ -206,8 +218,11 @@ class MainViewModel(
     }
 
     fun goToAddCardScreen() {
+        val navigationAction = NavigationAction.Navigate(
+            destination = Destination.AddCardScreen,
+        )
         viewModelScope.launch {
-            navigator.navigate(Destination.SettingsScreen)
+            navigator.navigate(Destination.AddCardScreen)
         }
     }
 

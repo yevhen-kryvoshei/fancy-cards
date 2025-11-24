@@ -1,3 +1,0 @@
-package com.ninevastudios.fancycards.presentation.components
-
-expect class PlatformCameraView
