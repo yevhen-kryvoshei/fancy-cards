@@ -96,8 +96,14 @@ private fun ObserverNavigation(
                             route = action.destination,
                         ) {
                             action.navOptions(this)
-                            popUpTo(Destination.MainGraph) {
-                                inclusive = true
+                            if (action.destination == Destination.AddCardScreen) {
+                                popUpTo(Destination.TilesScreen) {
+                                    inclusive = false
+                                }
+                            } else {
+                                popUpTo(Destination.MainGraph) {
+                                    inclusive = true
+                                }
                             }
                         }
 

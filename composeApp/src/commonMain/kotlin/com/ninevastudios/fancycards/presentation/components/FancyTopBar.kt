@@ -55,7 +55,7 @@ fun FancyTopBar(
                 }
 
                 Destination.AddCardScreen -> {
-                    BackAction { viewModel.goBack() }
+                    BackAction { viewModel.goToTilesScreen() }
                 }
 
                 else -> {}
