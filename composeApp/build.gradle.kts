@@ -84,8 +84,8 @@ android {
         applicationId = "com.ninevastudios.fancycards"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 12
-        versionName = "0.0.12"
+        versionCode = 13
+        versionName = "0.1.0"
     }
     packaging {
         resources {
