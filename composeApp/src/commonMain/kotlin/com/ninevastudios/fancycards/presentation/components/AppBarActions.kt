@@ -6,7 +6,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.AddCard
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Search
@@ -39,17 +38,16 @@ import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import kotlinx.coroutines.launch
 
 @Composable
-fun AddCardAction(
-    viewModel: MainViewModel
+fun SaveCardAction(
+    onAddCardClickedAction: () -> Unit
 ) {
-    IconButton(
+    TextButton(
         onClick = {
-            viewModel.goToSettingsScreen()
+            onAddCardClickedAction.invoke()
         }
     ) {
-        Icon(
-            imageVector = Icons.Outlined.AddCard,
-            contentDescription = "Edit card number"
+        Text(
+            text = "Save"
         )
     }
 }

@@ -1,11 +1,13 @@
 package com.ninevastudios.fancycards.presentation.components
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
+import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
 
 @Composable
 expect fun ScannerView(
-    modifier: Modifier,
+    paddingValues: PaddingValues,
+    addCardViewModel: AddCardViewModel,
     onScanSuccess: (String) -> Unit,
     onScannedFailed: (String) -> Unit
 )

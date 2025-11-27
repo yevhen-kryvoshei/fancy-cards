@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -140,6 +142,9 @@ private fun CardsList(
                 onCardClickedAction.invoke(currentCard)
             }
         }
+        item {
+            Spacer(modifier = Modifier.fillMaxWidth().height(64.dp))
+        }
     }
 }
 
@@ -164,19 +169,28 @@ private fun ListItem(
                 shape = cardShape,
                 onClick = {
                     onCardSelectedAction(selectedCard)
-                }
-            ) {
-                AsyncImage(
-                    modifier = Modifier
-                        .fillMaxSize(),
-                    model = ImageRequest.Builder(LocalPlatformContext.current)
-                        .data(selectedCard.brand.smallLogoUrl)
-                        .crossfade(true)
-                        .build(),
-                    contentDescription = "",
-                    placeholder = rememberVectorPainter(Icons.Filled.Image),
-                    error = rememberVectorPainter(Icons.Filled.Image),
+                },
+                colors = CardDefaults.cardColors().copy(
+                    containerColor = if (selectedCard.brand.smallLogoUrl.isEmpty()) {
+                        Color(selectedCard.brand.accentColor)
+                    } else {
+                        Color.Transparent
+                    }
                 )
+            ) {
+                if (selectedCard.brand.smallLogoUrl.isNotEmpty()) {
+                    AsyncImage(
+                        modifier = Modifier
+                            .fillMaxSize(),
+                        model = ImageRequest.Builder(LocalPlatformContext.current)
+                            .data(selectedCard.brand.smallLogoUrl)
+                            .crossfade(true)
+                            .build(),
+                        contentDescription = "",
+                        placeholder = rememberVectorPainter(Icons.Filled.Image),
+                        error = rememberVectorPainter(Icons.Filled.Image),
+                    )
+                }
             }
             var isFavorite by remember { mutableStateOf(selectedCard.card.isFavorite) }
             FavoriteButton(isFavorite) { isFavorite ->

@@ -1,45 +1,101 @@
 package com.ninevastudios.fancycards.presentation.screen.addcard
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import com.ninevastudios.fancycards.data.Brand
 import com.ninevastudios.fancycards.domain.CameraPermissionStatus
 import com.ninevastudios.fancycards.domain.checkCameraPermission
 import com.ninevastudios.fancycards.domain.requestCameraPermission
 import com.ninevastudios.fancycards.presentation.components.ScannerView
 import com.ninevastudios.fancycards.presentation.navigation.rememberSettingsController
+import com.ninevastudios.fancycards.presentation.state.MainScreenState
 import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
-import org.koin.compose.viewmodel.koinViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun AddCardScreen(
-    viewModel: MainViewModel
+    paddingValues: PaddingValues,
+    viewModel: MainViewModel,
+    addCardViewModel: AddCardViewModel
 ) {
-    println("MY_LOG --- AddCardScreen ---")
     viewModel.setUiStateToAddCard()
-    val addCardViewModel = koinViewModel<AddCardViewModel>()
     val uiState by addCardViewModel.uiState.collectAsStateWithLifecycle()
     val lastCameraPermissionStatus = checkCameraPermission()
     var currentCameraPermissionStatus by remember { mutableStateOf(lastCameraPermissionStatus) }
     var needToCheckPermission by remember { mutableStateOf(true) }
+    val onScanSuccess: (String) -> Unit = { barcode ->
+        addCardViewModel.setNeedToScanCard(false)
+        addCardViewModel.setCurrentCardNumber(barcode)
+    }
     when (currentCameraPermissionStatus) {
         CameraPermissionStatus.GRANTED -> {
+            viewModel.updateSaveButtonState(!uiState.isNeedToScanCard)
             if (uiState.isNeedToScanCard) {
-                ScannerView(Modifier, {}, {})
+                ScannerView(
+                    paddingValues,
+                    addCardViewModel,
+                    onScanSuccess,
+                    {}
+                )
             } else {
-                CardDataInputView()
+                AddCustomCardView(
+                    mainViewModel = viewModel,
+                    addCardViewModel = addCardViewModel,
+                    paddingValues = paddingValues
+                )
             }
         }
 
@@ -56,13 +112,377 @@ fun AddCardScreen(
 }
 
 @Composable
-private fun CardDataInputView() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
+private fun AddCustomCardView(
+    mainViewModel: MainViewModel,
+    addCardViewModel: AddCardViewModel,
+    paddingValues: PaddingValues
+) {
+    val pagerState = rememberPagerState(initialPage = 0) { 2 }
 
+    val onBrandSelectedAction: (Brand?) -> Unit = {
+        if (pagerState.currentPage == 0) {
+            addCardViewModel.setCurrentCardBrand(it)
+        }
     }
+    val onStyleSelectedAction: (Long?) -> Unit = {
+        if (pagerState.currentPage == 1) {
+            addCardViewModel.setCurrentCardColor(it)
+        }
+    }
+    val onScanButtonClickedAction: () -> Unit = {
+        addCardViewModel.setNeedToScanCard(true)
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(paddingValues),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Top
+    ) {
+        HintView()
+        CardNameInput(addCardViewModel)
+        CardNumberInput(addCardViewModel)
+        TabsWithTitles(pagerState)
+        BrandsAndStyles(
+            mainViewModel,
+            pagerState,
+            onBrandSelectedAction,
+            onStyleSelectedAction
+        )
+        ScanCardButton {
+            onScanButtonClickedAction.invoke()
+        }
+    }
+}
+
+@Composable
+private fun TabsWithTitles(
+    pagerState: PagerState
+) {
+    val tabTitles = listOf("Existing Brands", "Custom Style")
+    val coroutineScope = rememberCoroutineScope()
+    SecondaryTabRow(
+        modifier = Modifier.fillMaxWidth().height((60.dp)),
+        selectedTabIndex = pagerState.currentPage,
+    ) {
+        tabTitles.forEachIndexed { index, title ->
+            Tab(
+                selected = pagerState.currentPage == index,
+                onClick = {
+                    coroutineScope.launch {
+                        pagerState.animateScrollToPage(index)
+                    }
+                },
+                text = {
+                    Text(
+                        text = title
+                    )
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun BrandsAndStyles(
+    mainViewModel: MainViewModel,
+    pagerState: PagerState,
+    onBrandSelectedAction: (Brand?) -> Unit,
+    onStyleSelectedAction: (Long?) -> Unit
+) {
+    val mainState by mainViewModel.uiState.collectAsStateWithLifecycle()
+    HorizontalPager(
+        modifier = Modifier.fillMaxHeight(0.82f)
+            .padding(bottom = 8.dp),
+        state = pagerState
+    ) { pageIndex ->
+        when (pageIndex) {
+            0 -> {
+                ExistingBrandsList(mainState) {
+                    onBrandSelectedAction(it)
+                }
+            }
+
+            1 -> {
+                CustomStyleList {
+                    onStyleSelectedAction(it)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScanCardButton(
+    onScanButtonClickedAction: () -> Unit
+) {
+    TextButton(
+        modifier = Modifier.fillMaxWidth()
+            .height(60.dp)
+            .padding(8.dp)
+            .background(color = Color.White, RoundedCornerShape(12.dp)),
+        onClick = { onScanButtonClickedAction.invoke() },
+        shape = RoundedCornerShape(8.dp)
+    ) {
+        Text(
+            text = "Scan card number",
+            style = MaterialTheme.typography.bodyMedium.copy(color = Color.DarkGray)
+        )
+    }
+}
+
+@Composable
+private fun ExistingBrandsList(
+    mainState: MainScreenState,
+    onBrandSelectedAction: (Brand) -> Unit
+) {
+    val brandsList = mainState.allBrands
+    var selectedBrand by remember { mutableStateOf<Brand?>(null) }
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 80.dp),
+        contentPadding = PaddingValues(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        items(items = brandsList, key = { it.brandId }) { currentBrand ->
+            val cardShape = RoundedCornerShape(12.dp)
+            val isSelected = currentBrand == selectedBrand
+            Column(
+                modifier = Modifier.clip(cardShape)
+                    .background(
+                        shape = cardShape,
+                        color = if (isSelected) Color.LightGray else Color.Transparent
+                    )
+                    .border(
+                        width = 2.dp, shape = cardShape, color =
+                            if (isSelected) Color.LightGray else Color.Transparent
+                    ).clickable {
+                        onBrandSelectedAction(currentBrand)
+                        selectedBrand = if (isSelected) null else currentBrand
+                    },
+            ) {
+                Box(
+                    modifier = Modifier
+                        .padding(2.dp)
+                        .wrapContentSize(align = Alignment.Center),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .aspectRatio(1f),
+                        shape = cardShape,
+                    ) {
+                        AsyncImage(
+                            modifier = Modifier
+                                .fillMaxSize(),
+                            model = ImageRequest.Builder(LocalPlatformContext.current)
+                                .data(currentBrand.smallLogoUrl)
+                                .crossfade(true)
+                                .build(),
+                            contentDescription = "",
+                            placeholder = rememberVectorPainter(Icons.Filled.Image),
+                            error = rememberVectorPainter(Icons.Filled.Image),
+                        )
+                    }
+                    if (isSelected) {
+                        Icon(
+                            modifier = Modifier.size(60.dp),
+                            imageVector = Icons.Default.CheckCircle,
+                            tint = Color.DarkGray,
+                            contentDescription = "Brand selected indicator"
+                        )
+                    }
+                }
+                Text(
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                    text = currentBrand.name,
+                    textAlign = TextAlign.Start,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        Color.DarkGray.copy(
+                            alpha = 0.8f
+                        )
+                    ),
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.MiddleEllipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CustomStyleList(
+    onStyleSelectedAction: (Long?) -> Unit
+) {
+    val colorList = listOf(
+        0xFFff71ce,
+        0xFF01cdfe,
+        0xFF05ffa1,
+        0xFFb967ff,
+        0xFFfffb96,
+        0xFF00aba9,
+        0xFFff0097,
+        0xFFa200ff,
+        0xFF1ba1e2,
+        0xFFf09609,
+    )
+    var selectedColor by remember { mutableStateOf<Long?>(null) }
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 80.dp),
+        contentPadding = PaddingValues(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        items(items = colorList, key = { it }) { currentColor ->
+            val cardShape = RoundedCornerShape(12.dp)
+            val isSelected = currentColor == selectedColor
+            Box(
+                modifier = Modifier
+                    .padding(2.dp)
+                    .wrapContentSize(align = Alignment.Center)
+                    .clip(cardShape)
+                    .background(
+                        shape = cardShape,
+                        color = if (isSelected) Color.LightGray else Color.Transparent
+                    )
+                    .border(
+                        width = 2.dp, shape = cardShape, color =
+                            if (isSelected) Color.LightGray else Color.Transparent
+                    ).clickable {
+                        onStyleSelectedAction(currentColor)
+                        selectedColor = if (isSelected) null else currentColor
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .aspectRatio(1f),
+                    shape = cardShape,
+                    colors = CardDefaults.cardColors().copy(
+                        containerColor = Color(currentColor)
+                    )
+                ) {}
+                if (isSelected) {
+                    Icon(
+                        modifier = Modifier.size(60.dp),
+                        imageVector = Icons.Default.CheckCircle,
+                        tint = Color.DarkGray,
+                        contentDescription = "Brand selected indicator"
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HintView() {
+    Text(
+        modifier = Modifier.padding(4.dp),
+        text = "Enter card name\n" +
+            "Scan or manually enter card number\n" +
+            "Select existing brand or use custom card style\n",
+        style = MaterialTheme.typography.bodyMedium.copy(Color.DarkGray),
+        textAlign = TextAlign.Start
+    )
+}
+
+@Composable
+private fun CardNameInput(
+    addCardViewModel: AddCardViewModel,
+) {
+    val addCardState by addCardViewModel.uiState.collectAsStateWithLifecycle()
+    var cardNameInput by remember { mutableStateOf(addCardState.currentCardNumber.orEmpty()) }
+    var isCardNameTooLong by remember { mutableStateOf(false) }
+    var isCardNameEmpty by remember { mutableStateOf(false) }
+    var isAllowErrors by remember { mutableStateOf(false) }
+    TextField(
+        modifier = Modifier.padding(8.dp),
+        value = cardNameInput,
+        onValueChange = {
+            isAllowErrors = true
+            if (it.length <= 24) {
+                cardNameInput = it
+            }
+            isCardNameTooLong = cardNameInput.length == 24
+            isCardNameEmpty = cardNameInput.isEmpty()
+            if (!isCardNameEmpty && !isCardNameTooLong) {
+                addCardViewModel.setCurrentCardName(cardNameInput)
+            }
+        },
+        singleLine = true,
+        placeholder = {
+            Text(text = "Enter card name")
+        },
+        supportingText = {
+            if (isAllowErrors) {
+                if (isCardNameTooLong) {
+                    Text(
+                        text = "Card name shouldn't be longer then 24 character",
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            Color.Red.copy(
+                                alpha = 0.7f
+                            )
+                        )
+                    )
+                } else if (isCardNameEmpty) {
+                    Text(
+                        text = "Card name can't be empty",
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            Color.Red.copy(
+                                alpha = 0.7f
+                            )
+                        )
+                    )
+                }
+            }
+        }
+    )
+}
+
+@Composable
+private fun CardNumberInput(
+    addCardViewModel: AddCardViewModel,
+) {
+    val addCardState by addCardViewModel.uiState.collectAsStateWithLifecycle()
+    var newCardNumber by remember { mutableStateOf(addCardState.currentCardNumber.orEmpty()) }
+    var isNewNumberValid by remember { mutableStateOf(false) }
+    var isAllowErrors by remember { mutableStateOf(false) }
+    TextField(
+        modifier = Modifier.padding(8.dp),
+        value = newCardNumber,
+        onValueChange = {
+            isAllowErrors = true
+            if (it.length <= 12) {
+                newCardNumber = it
+            }
+            isNewNumberValid = newCardNumber.length == 12
+            if (isNewNumberValid) {
+                addCardViewModel.setCurrentCardNumber(newCardNumber)
+            }
+        },
+        placeholder = {
+            Text(text = "Enter card number")
+        },
+        supportingText = {
+            if (isAllowErrors) {
+                if (!isNewNumberValid) {
+                    Text(
+                        text = "Card number must be exactly 12 characters long",
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            Color.Red.copy(
+                                alpha = 0.7f
+                            )
+                        )
+                    )
+                }
+            }
+        }
+    )
 }
 
 @Composable

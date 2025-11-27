@@ -4,13 +4,13 @@ import kotlinx.coroutines.flow.Flow
 
 interface FancyCardsRepository {
 
-    suspend fun addUser(vararg user: User)
+    suspend fun addUser(vararg user: User): List<Long>
 
-    suspend fun addCard(vararg card: Card)
+    suspend fun addCard(vararg card: Card): List<Long>
 
-    suspend fun addBrand(vararg brand: Brand)
+    suspend fun addBrand(vararg brand: Brand): List<Long>
 
-    suspend fun addCardBrandReference(vararg ref: CardBrandCrossRef)
+    suspend fun addCardBrandReference(vararg ref: CardBrandCrossRef): List<Long>
 
     suspend fun getUserById(userId: Long): Flow<User?>
 
@@ -18,7 +18,11 @@ interface FancyCardsRepository {
 
     suspend fun getCardsWithBrandsForActiveUser(): Flow<UserWithBrandedCard?>
 
+    suspend fun getCurrentUser(): Flow<User?>
+
     suspend fun getAllUsers(): Flow<List<User>>
+
+    suspend fun getAllBrands(): Flow<List<Brand>>
 
     suspend fun deleteUserById(userId: Long)
 

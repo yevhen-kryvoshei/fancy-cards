@@ -2,7 +2,9 @@ package com.ninevastudios.fancycards.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.NavOptionsBuilder
+import com.ninevastudios.fancycards.data.Brand
+import com.ninevastudios.fancycards.data.Card
+import com.ninevastudios.fancycards.data.CardBrandCrossRef
 import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.data.DataInitializer
 import com.ninevastudios.fancycards.data.FancyCardsRepository
@@ -12,11 +14,15 @@ import com.ninevastudios.fancycards.presentation.navigation.NavigationAction
 import com.ninevastudios.fancycards.presentation.navigation.Navigator
 import com.ninevastudios.fancycards.presentation.state.MainScreenState
 import com.ninevastudios.fancycards.presentation.state.SensorDataState
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class MainViewModel(
     private val navigator: Navigator,
@@ -31,8 +37,139 @@ class MainViewModel(
     private val _rotationDataState = MutableStateFlow(SensorDataState())
     val rotationDataState = _rotationDataState.asStateFlow()
 
+    private val saveMutex = Mutex()
+    private var isSaving = false
+
     init {
         getCardsData()
+        getAllBrands()
+    }
+
+    fun addCardWithExistingBrand(
+        cardName: String,
+        cardNumber: String,
+        brand: Brand
+    ) {
+        viewModelScope.launch {
+            val user = repository.getCurrentUser().first() ?: run {
+                showUserMessage("No user available")
+                return@launch
+            }
+            val state = _uiState.value
+            val cardId = state.allUserCards.size.plus(1).toLong()
+            val newCard = Card(cardId, user.userId, cardNumber, cardName)
+            addNewCard(newCard, brand) // suspend call
+        }
+//        viewModelScope.launch {
+//            repository.getCurrentUser().first()?.let {
+//                it?.let { user ->
+//                    _uiState.collect { state ->
+//                        val cardId = state.allUserCards.size.plus(1).toLong()
+//                        val newCard = Card(
+//                            cardId = cardId,
+//                            ownerId = user.userId,
+//                            number = cardNumber,
+//                            name = cardName
+//                        )
+//                        addNewCard(newCard, brand)
+//                    }
+//                }
+//            }
+//        }
+    }
+
+    fun addCardWithoutBrand(
+        cardName: String,
+        cardNumber: String,
+        cardColor: Long
+    ) {
+        viewModelScope.launch {
+            val user = repository.getCurrentUser().first() ?: run {
+                showUserMessage("No user available")
+                return@launch
+            }
+            val state = _uiState.value
+            val cardId = state.allUserCards.size.plus(1).toLong()
+            val brandId = "10$cardId".toLong()
+            val newBrand = Brand(brandId, cardName, "", "", cardColor, isCustom = true)
+            val newCard = Card(cardId, user.userId, cardNumber, cardName)
+            addNewCard(newCard, newBrand)
+        }
+//        viewModelScope.launch {
+//            repository.getCurrentUser().collect {
+//                it?.let { user ->
+//                    _uiState.collect { state ->
+//                        val cardId = state.allUserCards.size.plus(1).toLong()
+//                        val brandId = "10$cardId".toLong()
+//                        val newBrand = Brand(
+//                            brandId = brandId,
+//                            name = cardName,
+//                            smallLogoUrl = "",
+//                            largeLogoUrl = "",
+//                            accentColor = cardColor,
+//                            isCustom = true
+//                        )
+//                        val newCard = Card(
+//                            cardId = cardId,
+//                            ownerId = user.userId,
+//                            number = cardNumber,
+//                            name = cardName
+//                        )
+//                        addNewCard(newCard, newBrand)
+//                    }
+//                }
+//            }
+//        }
+    }
+
+    private suspend fun addNewCard(
+        card: Card,
+        brand: Brand,
+    ) {
+        if (isSaving) return
+        saveMutex.withLock {
+            if (isSaving) return
+            isSaving = true
+            try {
+                val cardResult = repository.addCard(card)
+                val brandResult = repository.addBrand(brand)
+                val refResult = repository.addCardBrandReference(
+                    CardBrandCrossRef(card.cardId, brand.brandId)
+                )
+                val ok = cardResult.firstOrNull()?.let { it > 0 } == true &&
+                    brandResult.firstOrNull()?.let { it > 0 } == true &&
+                    refResult.firstOrNull()?.let { it > 0 } == true
+                if (ok) {
+                    showUserMessage("Card saved!")
+                    goToTilesScreen()
+                } else {
+                    showUserMessage("Failed to save card!")
+                }
+            } finally {
+                isSaving = false
+            }
+        }
+//        viewModelScope.launch {
+//            val cardWithBrand = CardWithBrand(card, brand)
+//            val cardResult = repository.addCard(cardWithBrand.card)
+//            val brandResult = repository.addBrand(cardWithBrand.brand)
+//            val cardWithBrandResult = repository.addCardBrandReference(
+//                CardBrandCrossRef(
+//                    cardWithBrand.card.cardId,
+//                    cardWithBrand.brand.brandId
+//                )
+//            )
+//            val isCardResultValid = cardResult.isNotEmpty() && cardResult.first() > 0
+//            val isBrandResultValid = brandResult.isNotEmpty() && brandResult.first() > 0
+//            val isReferenceResultValid = cardWithBrandResult.isNotEmpty() && cardWithBrandResult.first() > 0
+//            val allResultsValid = isCardResultValid && isBrandResultValid && isReferenceResultValid
+//            if (allResultsValid) {
+//                showUserMessage("Card saved!")
+//                goToTilesScreen()
+//            } else {
+//                showUserMessage("Failed to save card!")
+//            }
+//        }
     }
 
     fun updateCard(currentCard: CardWithBrand, showUpdateMessage: Boolean = true) {
@@ -74,7 +211,6 @@ class MainViewModel(
     }
 
     fun setUiStateToAddCard() {
-        println("MY_LOG --- setUiStateToAddCard AddCardScreen")
         setToolbarTitle("Add custom card")
         setTobBarActionsForDestination(Destination.AddCardScreen)
         toggleBottomNavBarVisibility(false)
@@ -141,9 +277,6 @@ class MainViewModel(
     }
 
     fun setTobBarActionsForDestination(destination: Destination) {
-        println("MY_LOG --- setTobBarActionsForDestination")
-        println("MY_LOG --- destination: $destination")
-
         viewModelScope.launch {
             _uiState.update { state ->
                 state.copy(
@@ -164,7 +297,6 @@ class MainViewModel(
     }
 
     fun onCardSearch(query: String) {
-        println("MY_LOG --- onCardSearch: $query")
         viewModelScope.launch {
             if (query.isNotEmpty()) {
                 val sortedList = _uiState.value.allUserCards.filter { (card, brand) ->
@@ -218,9 +350,6 @@ class MainViewModel(
     }
 
     fun goToAddCardScreen() {
-        val navigationAction = NavigationAction.Navigate(
-            destination = Destination.AddCardScreen,
-        )
         viewModelScope.launch {
             navigator.navigate(Destination.AddCardScreen)
         }
@@ -275,6 +404,30 @@ class MainViewModel(
                 }
             } catch (e: IllegalStateException) {
                 retryLoadingCardData(e)
+            }
+        }
+    }
+
+    fun getAllBrands() {
+        viewModelScope.launch {
+            repository.getAllBrands().collect { brands ->
+                _uiState.update { state ->
+                    state.copy(
+                        allBrands = brands
+                    )
+                }
+            }
+        }
+    }
+
+    fun updateSaveButtonState(showSaveButton: Boolean) {
+        viewModelScope.launch {
+            repository.getAllBrands().collect { brands ->
+                _uiState.update { state ->
+                    state.copy(
+                        isSaveCardActionRequired = showSaveButton
+                    )
+                }
             }
         }
     }

@@ -4,8 +4,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -22,6 +24,7 @@ import com.ninevastudios.fancycards.presentation.screen.addcard.AddCardScreen
 import com.ninevastudios.fancycards.presentation.screen.carousel.ui.CarouselScreen
 import com.ninevastudios.fancycards.presentation.screen.settings.ui.SettingsScreen
 import com.ninevastudios.fancycards.presentation.screen.tiles.ui.TilesScreen
+import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -30,6 +33,7 @@ import org.koin.compose.koinInject
 @Composable
 fun FancyNavigation(
     viewModel: MainViewModel,
+    addCardViewModel: AddCardViewModel,
     innerPadding: PaddingValues
 ) {
     val navigator = koinInject<Navigator>()
@@ -37,6 +41,7 @@ fun FancyNavigation(
 
     ObserverNavigation(navController, navigator)
     NavHost(
+        modifier = Modifier.fillMaxSize(),
         navController = navController,
         startDestination = navigator.startDestination,
     ) {
@@ -74,7 +79,9 @@ fun FancyNavigation(
             }
             composable<Destination.AddCardScreen> {
                 AddCardScreen(
-                    viewModel = viewModel
+                    paddingValues = innerPadding,
+                    viewModel = viewModel,
+                    addCardViewModel = addCardViewModel
                 )
             }
         }
