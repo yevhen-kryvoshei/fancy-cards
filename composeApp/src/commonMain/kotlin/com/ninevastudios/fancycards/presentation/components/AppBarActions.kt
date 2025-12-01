@@ -69,6 +69,7 @@ fun SearchCardAction(
     IconButton(
         onClick = {
             isSearchBarShown = !isSearchBarShown
+            viewModel.toggleSearchIsActive(isSearchBarShown)
         }
     ) {
         Icon(
@@ -119,6 +120,7 @@ fun SearchCardAction(
                                 viewModel.onCardSearch(searchQuery)
                                 isSearchBarShown = false
                                 isExpanded = false
+                                viewModel.toggleSearchIsActive(false)
                             }
                         ) {
                             Icon(

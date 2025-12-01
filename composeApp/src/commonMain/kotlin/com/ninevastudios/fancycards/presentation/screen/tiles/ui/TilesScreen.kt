@@ -125,7 +125,9 @@ private fun CardsList(
     viewModel.setUiStateToCardsList()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    val targetItemsList = with(uiState) { allCardsFiltered.ifEmpty { allUserCards } }
+    val targetItemsList = with(uiState) {
+        if (isSearchActive) allCardsFiltered else allUserCards
+    }
     LazyVerticalGrid(
         modifier = Modifier
             .padding(paddingValues),

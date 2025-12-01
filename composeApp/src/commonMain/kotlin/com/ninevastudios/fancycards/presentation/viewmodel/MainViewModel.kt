@@ -294,6 +294,16 @@ class MainViewModel(
         }
     }
 
+    fun toggleSearchIsActive(isActive: Boolean) {
+        viewModelScope.launch {
+            _uiState.update { state ->
+                state.copy(
+                    isSearchActive = isActive
+                )
+            }
+        }
+    }
+
     fun onCardSearch(query: String) {
         viewModelScope.launch {
             if (query.isNotEmpty()) {
@@ -307,6 +317,7 @@ class MainViewModel(
                         true
                     )
                 }
+                println("MY_LOG --- sortedList size: ${sortedList.size}")
                 _uiState.update { state ->
                     state.copy(allCardsFiltered = sortedList)
                 }

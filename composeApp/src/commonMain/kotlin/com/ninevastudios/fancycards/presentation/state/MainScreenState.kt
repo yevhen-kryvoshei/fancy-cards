@@ -18,5 +18,6 @@ data class MainScreenState(
     var isFullBrightnessRequired: Boolean = false,
     var userMessage: String? = null,
     var lastNavIndex: Int = 0,
-    var isSaveCardActionRequired: Boolean = false
+    var isSaveCardActionRequired: Boolean = false,
+    var isSearchActive: Boolean = false
 )
