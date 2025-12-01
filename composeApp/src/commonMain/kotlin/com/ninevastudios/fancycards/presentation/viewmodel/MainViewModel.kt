@@ -307,6 +307,10 @@ class MainViewModel(
     fun onCardSearch(query: String) {
         viewModelScope.launch {
             if (query.isNotEmpty()) {
+                _uiState.update { state ->
+                    println("MY_LOG --- onCardSearch -- lastSearchedQuery: $query")
+                    state.copy(lastSearchedQuery = query)
+                }
                 val sortedList = _uiState.value.allUserCards.filter { (card, brand) ->
                     card.number.contains(
                         query,
@@ -323,7 +327,10 @@ class MainViewModel(
                 }
             } else {
                 _uiState.update { state ->
-                    state.copy(allCardsFiltered = state.allUserCards)
+                    state.copy(
+                        allCardsFiltered = state.allUserCards,
+                        lastSearchedQuery = null
+                    )
                 }
             }
         }

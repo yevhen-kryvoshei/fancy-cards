@@ -19,5 +19,6 @@ data class MainScreenState(
     var userMessage: String? = null,
     var lastNavIndex: Int = 0,
     var isSaveCardActionRequired: Boolean = false,
-    var isSearchActive: Boolean = false
+    var isSearchActive: Boolean = false,
+    var lastSearchedQuery: String? = null
 )

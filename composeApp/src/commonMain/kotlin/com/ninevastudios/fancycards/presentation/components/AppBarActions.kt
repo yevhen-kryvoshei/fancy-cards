@@ -67,7 +67,7 @@ fun SearchCardAction(
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     val state = rememberSearchBarState()
     val textFieldState = rememberTextFieldState()
-    var searchQuery by remember { mutableStateOf("") }
+    var searchQuery by remember { mutableStateOf(uiState.lastSearchedQuery.orEmpty()) }
     val focusRequester = remember { FocusRequester() }
 
     if (!uiState.isSearchActive) {
@@ -85,6 +85,7 @@ fun SearchCardAction(
     }
 
     if (isSearchBarShown) {
+        viewModel.onCardSearch(searchQuery)
         val scope = rememberCoroutineScope()
         LaunchedEffect(Unit) {
             focusRequester.requestFocus()

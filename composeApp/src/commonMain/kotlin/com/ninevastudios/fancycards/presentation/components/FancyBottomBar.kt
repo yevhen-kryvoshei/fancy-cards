@@ -43,6 +43,7 @@ fun FancyBottomBar(
                     onClick = {
                         selectedItemIndex = index
                         item.onClickedAction.invoke()
+                        viewModel.toggleSearchIsActive(false)
                     },
                     icon = {
                         Icon(
