@@ -21,6 +21,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +29,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
@@ -62,7 +65,7 @@ fun SearchCardAction(
     val state = rememberSearchBarState()
     val textFieldState = rememberTextFieldState()
     var searchQuery by remember { mutableStateOf("") }
-
+    val focusRequester = remember { FocusRequester() }
     IconButton(
         onClick = {
             isSearchBarShown = !isSearchBarShown
@@ -76,13 +79,18 @@ fun SearchCardAction(
 
     if (isSearchBarShown) {
         val scope = rememberCoroutineScope()
+        LaunchedEffect(Unit) {
+            focusRequester.requestFocus()
+        }
         SearchBar(
-            modifier = Modifier.semantics {
-                isTraversalGroup = true
-            },
+            modifier = Modifier
+                .semantics {
+                    isTraversalGroup = true
+                },
             state = state,
             inputField = {
                 SearchBarDefaults.InputField(
+                    modifier = Modifier.focusRequester(focusRequester),
                     query = searchQuery,
                     onQueryChange = {
                         searchQuery = textFieldState.apply {
@@ -99,7 +107,7 @@ fun SearchCardAction(
                     },
                     expanded = isExpanded,
                     onExpandedChange = {
-                        isExpanded = it
+                        isExpanded = false
                     },
                     placeholder = {
                         Text(text = "Search card")
@@ -110,6 +118,7 @@ fun SearchCardAction(
                                 searchQuery = ""
                                 viewModel.onCardSearch(searchQuery)
                                 isSearchBarShown = false
+                                isExpanded = false
                             }
                         ) {
                             Icon(

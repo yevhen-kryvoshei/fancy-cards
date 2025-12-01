@@ -2,10 +2,8 @@ package com.ninevastudios.fancycards.presentation.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ViewCozy
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.ViewCozy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -15,7 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -33,7 +31,7 @@ fun FancyBottomBar(
         NavigationBar(
             containerColor = Color.White
         ) {
-            var selectedItemIndex by remember {
+            var selectedItemIndex by rememberSaveable() {
                 mutableStateOf(uiState.lastNavIndex)
             }
             getNavigationItemsList(viewModel).forEachIndexed { index, item ->
@@ -90,14 +88,14 @@ private fun getNavigationItemsList(
                 onClickedAction = { viewModel.goToTilesScreen() }
             )
         )
-        add(
-            NavigationItem(
-                label = "Settings",
-                unselectedIcon = Icons.Outlined.Settings,
-                selectedIcon = Icons.Filled.Settings,
-                onClickedAction = { viewModel.goToSettingsScreen() }
-            )
-        )
+//        add(
+//            NavigationItem(
+//                label = "Settings",
+//                unselectedIcon = Icons.Outlined.Settings,
+//                selectedIcon = Icons.Filled.Settings,
+//                onClickedAction = { viewModel.goToSettingsScreen() }
+//            )
+//        )
     }
     return itemsList
 }

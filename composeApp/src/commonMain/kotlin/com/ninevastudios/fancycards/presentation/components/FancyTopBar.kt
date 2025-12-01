@@ -2,6 +2,7 @@
 
 package com.ninevastudios.fancycards.presentation.components
 
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -9,11 +10,13 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
@@ -29,6 +32,7 @@ fun FancyTopBar(
     val targetDestination = uiState.currentDestination
     val currentSelectedCard = uiState.currentSelectedCard
     TopAppBar(
+        modifier = Modifier.height(120.dp),
         title = {
             Text(
                 text = title,
@@ -51,7 +55,7 @@ fun FancyTopBar(
                 }
 
                 Destination.AddCardScreen -> {
-                    BackAction { viewModel.goToTilesScreen() }
+                    BackAction { viewModel.goBack() }
                 }
 
                 else -> {}
@@ -80,9 +84,11 @@ fun FancyTopBar(
                                     currentCardName.isNullOrEmpty() -> {
                                         viewModel.showUserMessage("Can't save card without name")
                                     }
+
                                     currentCardNumber.isNullOrEmpty() -> {
                                         viewModel.showUserMessage("Can't save card without number")
                                     }
+
                                     else -> {
                                         if (currentCardBrand != null) {
                                             viewModel.addCardWithExistingBrand(

@@ -10,11 +10,9 @@ import com.ninevastudios.fancycards.data.DataInitializer
 import com.ninevastudios.fancycards.data.FancyCardsRepository
 import com.ninevastudios.fancycards.domain.RotationSensorManager
 import com.ninevastudios.fancycards.presentation.navigation.Destination
-import com.ninevastudios.fancycards.presentation.navigation.NavigationAction
 import com.ninevastudios.fancycards.presentation.navigation.Navigator
 import com.ninevastudios.fancycards.presentation.state.MainScreenState
 import com.ninevastudios.fancycards.presentation.state.SensorDataState
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -352,6 +350,11 @@ class MainViewModel(
     fun goToAddCardScreen() {
         viewModelScope.launch {
             navigator.navigate(Destination.AddCardScreen)
+            _uiState.update { state ->
+                state.copy(
+                    lastNavIndex = 1
+                )
+            }
         }
     }
 
