@@ -77,10 +77,15 @@ fun CardDetailsScreen(
                         alignment = Alignment.Center,
                         painter = barcodePainter,
                         contentDescription = "",
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                top = 16.dp,
+                                bottom = 4.dp
+                            )
                     )
                     Text(
-                        fontSize = 24.sp,
+                        fontSize = 12.sp,
                         text = "CN: $barcodeText",
                     )
                 }
