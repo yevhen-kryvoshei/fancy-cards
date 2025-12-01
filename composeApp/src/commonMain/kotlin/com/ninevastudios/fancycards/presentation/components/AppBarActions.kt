@@ -1,5 +1,6 @@
 package com.ninevastudios.fancycards.presentation.components
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
@@ -36,6 +37,7 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import kotlinx.coroutines.launch
@@ -60,22 +62,26 @@ fun SaveCardAction(
 fun SearchCardAction(
     viewModel: MainViewModel
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var isSearchBarShown by rememberSaveable { mutableStateOf(false) }
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     val state = rememberSearchBarState()
     val textFieldState = rememberTextFieldState()
     var searchQuery by remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
-    IconButton(
-        onClick = {
-            isSearchBarShown = !isSearchBarShown
-            viewModel.toggleSearchIsActive(isSearchBarShown)
+
+    if (!uiState.isSearchActive) {
+        IconButton(
+            onClick = {
+                isSearchBarShown = !isSearchBarShown
+                viewModel.toggleSearchIsActive(isSearchBarShown)
+            }
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Search,
+                contentDescription = "Card search"
+            )
         }
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.Search,
-            contentDescription = "Card search"
-        )
     }
 
     if (isSearchBarShown) {
@@ -85,6 +91,8 @@ fun SearchCardAction(
         }
         SearchBar(
             modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 4.dp)
                 .semantics {
                     isTraversalGroup = true
                 },

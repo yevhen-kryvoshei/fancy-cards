@@ -323,7 +323,7 @@ class MainViewModel(
                 }
             } else {
                 _uiState.update { state ->
-                    state.copy(allCardsFiltered = emptyList())
+                    state.copy(allCardsFiltered = state.allUserCards)
                 }
             }
         }
