@@ -99,7 +99,7 @@ internal fun TilesScreen(
                         CardDetailsScreen(
                             paddingValues = paddingValues,
                             viewModel = viewModel
-                        ) {}
+                        )
                     } else {
                         CardsList(
                             paddingValues = paddingValues,

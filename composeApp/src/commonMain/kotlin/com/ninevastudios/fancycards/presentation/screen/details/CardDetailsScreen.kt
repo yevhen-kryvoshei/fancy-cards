@@ -2,7 +2,6 @@ package com.ninevastudios.fancycards.presentation.screen.details
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,7 +34,6 @@ import qrgenerator.barcodepainter.rememberBarcodePainter
 fun CardDetailsScreen(
     paddingValues: PaddingValues,
     viewModel: MainViewModel,
-    onCardClickedAction: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val currentSelectedCard = uiState.currentSelectedCard
@@ -71,12 +69,7 @@ fun CardDetailsScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .scale(1.3f)
-                        .rotate(270f)
-                        .clickable(
-                            onClick = {
-                                onCardClickedAction.invoke()
-                            }
-                        ),
+                        .rotate(270f),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
