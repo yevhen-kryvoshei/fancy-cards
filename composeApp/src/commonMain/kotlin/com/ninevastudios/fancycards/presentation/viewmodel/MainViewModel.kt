@@ -56,24 +56,8 @@ class MainViewModel(
             val state = _uiState.value
             val cardId = state.allUserCards.size.plus(1).toLong()
             val newCard = Card(cardId, user.userId, cardNumber, cardName)
-            addNewCard(newCard, brand) // suspend call
+            addNewCard(newCard, brand)
         }
-//        viewModelScope.launch {
-//            repository.getCurrentUser().first()?.let {
-//                it?.let { user ->
-//                    _uiState.collect { state ->
-//                        val cardId = state.allUserCards.size.plus(1).toLong()
-//                        val newCard = Card(
-//                            cardId = cardId,
-//                            ownerId = user.userId,
-//                            number = cardNumber,
-//                            name = cardName
-//                        )
-//                        addNewCard(newCard, brand)
-//                    }
-//                }
-//            }
-//        }
     }
 
     fun addCardWithoutBrand(
@@ -93,31 +77,6 @@ class MainViewModel(
             val newCard = Card(cardId, user.userId, cardNumber, cardName)
             addNewCard(newCard, newBrand)
         }
-//        viewModelScope.launch {
-//            repository.getCurrentUser().collect {
-//                it?.let { user ->
-//                    _uiState.collect { state ->
-//                        val cardId = state.allUserCards.size.plus(1).toLong()
-//                        val brandId = "10$cardId".toLong()
-//                        val newBrand = Brand(
-//                            brandId = brandId,
-//                            name = cardName,
-//                            smallLogoUrl = "",
-//                            largeLogoUrl = "",
-//                            accentColor = cardColor,
-//                            isCustom = true
-//                        )
-//                        val newCard = Card(
-//                            cardId = cardId,
-//                            ownerId = user.userId,
-//                            number = cardNumber,
-//                            name = cardName
-//                        )
-//                        addNewCard(newCard, newBrand)
-//                    }
-//                }
-//            }
-//        }
     }
 
     private suspend fun addNewCard(
@@ -147,27 +106,6 @@ class MainViewModel(
                 isSaving = false
             }
         }
-//        viewModelScope.launch {
-//            val cardWithBrand = CardWithBrand(card, brand)
-//            val cardResult = repository.addCard(cardWithBrand.card)
-//            val brandResult = repository.addBrand(cardWithBrand.brand)
-//            val cardWithBrandResult = repository.addCardBrandReference(
-//                CardBrandCrossRef(
-//                    cardWithBrand.card.cardId,
-//                    cardWithBrand.brand.brandId
-//                )
-//            )
-//            val isCardResultValid = cardResult.isNotEmpty() && cardResult.first() > 0
-//            val isBrandResultValid = brandResult.isNotEmpty() && brandResult.first() > 0
-//            val isReferenceResultValid = cardWithBrandResult.isNotEmpty() && cardWithBrandResult.first() > 0
-//            val allResultsValid = isCardResultValid && isBrandResultValid && isReferenceResultValid
-//            if (allResultsValid) {
-//                showUserMessage("Card saved!")
-//                goToTilesScreen()
-//            } else {
-//                showUserMessage("Failed to save card!")
-//            }
-//        }
     }
 
     fun updateCard(currentCard: CardWithBrand, showUpdateMessage: Boolean = true) {
@@ -308,7 +246,6 @@ class MainViewModel(
         viewModelScope.launch {
             if (query.isNotEmpty()) {
                 _uiState.update { state ->
-                    println("MY_LOG --- onCardSearch -- lastSearchedQuery: $query")
                     state.copy(lastSearchedQuery = query)
                 }
                 val sortedList = _uiState.value.allUserCards.filter { (card, brand) ->
@@ -321,7 +258,6 @@ class MainViewModel(
                         true
                     )
                 }
-                println("MY_LOG --- sortedList size: ${sortedList.size}")
                 _uiState.update { state ->
                     state.copy(allCardsFiltered = sortedList)
                 }

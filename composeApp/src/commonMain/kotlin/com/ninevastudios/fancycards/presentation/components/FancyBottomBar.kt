@@ -31,7 +31,7 @@ fun FancyBottomBar(
         NavigationBar(
             containerColor = Color.White
         ) {
-            var selectedItemIndex by rememberSaveable() {
+            var selectedItemIndex by rememberSaveable {
                 mutableStateOf(uiState.lastNavIndex)
             }
             getNavigationItemsList(viewModel).forEachIndexed { index, item ->
@@ -89,14 +89,6 @@ private fun getNavigationItemsList(
                 onClickedAction = { viewModel.goToTilesScreen() }
             )
         )
-//        add(
-//            NavigationItem(
-//                label = "Settings",
-//                unselectedIcon = Icons.Outlined.Settings,
-//                selectedIcon = Icons.Filled.Settings,
-//                onClickedAction = { viewModel.goToSettingsScreen() }
-//            )
-//        )
     }
     return itemsList
 }
