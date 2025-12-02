@@ -27,6 +27,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.domain.FancyBarcodePainterFactory
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
+import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.card_number_formatted
+import org.jetbrains.compose.resources.stringResource
 import qrgenerator.barcodepainter.BarcodeFormat
 import qrgenerator.barcodepainter.rememberBarcodePainter
 
@@ -86,7 +89,10 @@ fun CardDetailsScreen(
                     )
                     Text(
                         fontSize = 12.sp,
-                        text = "CN: $barcodeText",
+                        text = stringResource(
+                            Res.string.card_number_formatted,
+                            barcodeText
+                        )
                     )
                 }
             }

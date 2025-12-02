@@ -46,6 +46,10 @@ import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
+import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.btn_enter_number_manually
+import fancycards.composeapp.generated.resources.btn_import_from_image
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 actual fun ScannerView(
@@ -180,7 +184,7 @@ private fun OverlayView(
                 },
             ) {
                 Text(
-                    text = "Import from image",
+                    text = stringResource(Res.string.btn_import_from_image),
                     style = MaterialTheme.typography.bodyMedium.copy(color = Color.DarkGray)
                 )
             }
@@ -196,7 +200,7 @@ private fun OverlayView(
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Text(
-                    text = "Enter number manually",
+                    text = stringResource(Res.string.btn_enter_number_manually),
                     style = MaterialTheme.typography.bodyMedium.copy(color = Color.DarkGray)
                 )
             }

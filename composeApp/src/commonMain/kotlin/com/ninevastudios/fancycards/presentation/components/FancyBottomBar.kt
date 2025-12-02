@@ -19,6 +19,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
+import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.label_all_cards
+import fancycards.composeapp.generated.resources.label_favorites
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun FancyBottomBar(
@@ -59,7 +64,7 @@ fun FancyBottomBar(
                     },
                     label = {
                         Text(
-                            text = item.label
+                            text = stringResource(item.labelRes)
                         )
                     }
                 )
@@ -75,7 +80,7 @@ private fun getNavigationItemsList(
     itemsList.apply {
         add(
             NavigationItem(
-                label = "Favorites",
+                labelRes = Res.string.label_favorites,
                 unselectedIcon = Icons.Outlined.FavoriteBorder,
                 selectedIcon = Icons.Filled.Favorite,
                 onClickedAction = { viewModel.goToCarouselScreen() }
@@ -83,7 +88,7 @@ private fun getNavigationItemsList(
         )
         add(
             NavigationItem(
-                label = "All Cards",
+                labelRes = Res.string.label_all_cards,
                 unselectedIcon = Icons.Outlined.ViewCozy,
                 selectedIcon = Icons.Filled.ViewCozy,
                 onClickedAction = { viewModel.goToTilesScreen() }
@@ -94,7 +99,7 @@ private fun getNavigationItemsList(
 }
 
 private data class NavigationItem(
-    val label: String,
+    val labelRes: StringResource,
     val unselectedIcon: ImageVector,
     val selectedIcon: ImageVector,
     val onClickedAction: () -> Unit

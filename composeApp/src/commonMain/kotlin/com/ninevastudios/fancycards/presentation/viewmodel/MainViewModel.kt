@@ -13,6 +13,16 @@ import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.navigation.Navigator
 import com.ninevastudios.fancycards.presentation.state.MainScreenState
 import com.ninevastudios.fancycards.presentation.state.SensorDataState
+import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.err_fail_remove_card
+import fancycards.composeapp.generated.resources.err_fail_save_card
+import fancycards.composeapp.generated.resources.err_fail_update_card
+import fancycards.composeapp.generated.resources.err_no_user
+import fancycards.composeapp.generated.resources.label_add_custom_card
+import fancycards.composeapp.generated.resources.label_available_cards
+import fancycards.composeapp.generated.resources.msg_card_removed
+import fancycards.composeapp.generated.resources.msg_card_saved
+import fancycards.composeapp.generated.resources.msg_card_updated
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -21,6 +31,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 
 class MainViewModel(
     private val navigator: Navigator,
@@ -50,7 +62,7 @@ class MainViewModel(
     ) {
         viewModelScope.launch {
             val user = repository.getCurrentUser().first() ?: run {
-                showUserMessage("No user available")
+                showUserMessage(Res.string.err_no_user)
                 return@launch
             }
             val state = _uiState.value
@@ -67,7 +79,7 @@ class MainViewModel(
     ) {
         viewModelScope.launch {
             val user = repository.getCurrentUser().first() ?: run {
-                showUserMessage("No user available")
+                showUserMessage(Res.string.err_no_user)
                 return@launch
             }
             val state = _uiState.value
@@ -97,10 +109,10 @@ class MainViewModel(
                     brandResult.firstOrNull()?.let { it > 0 } == true &&
                     refResult.firstOrNull()?.let { it > 0 } == true
                 if (ok) {
-                    showUserMessage("Card saved!")
+                    showUserMessage(Res.string.msg_card_saved)
                     goToTilesScreen()
                 } else {
-                    showUserMessage("Failed to save card!")
+                    showUserMessage(Res.string.err_fail_save_card)
                 }
             } finally {
                 isSaving = false
@@ -120,11 +132,11 @@ class MainViewModel(
                     }
                 }
                 if (showUpdateMessage) {
-                    showUserMessage("Card updated!")
+                    showUserMessage(Res.string.msg_card_updated)
                 }
             } else {
                 if (showUpdateMessage) {
-                    showUserMessage("Failed to update card!")
+                    showUserMessage(Res.string.err_fail_update_card)
                 }
             }
         }
@@ -139,21 +151,21 @@ class MainViewModel(
                         currentSelectedCard = null
                     )
                 }
-                showUserMessage("Card removed!")
+                showUserMessage(Res.string.msg_card_removed)
             } else {
-                showUserMessage("Failed to remove card!")
+                showUserMessage(Res.string.err_fail_remove_card)
             }
         }
     }
 
     fun setUiStateToAddCard() {
-        setToolbarTitle("Add custom card")
+        setToolbarTitle(Res.string.label_add_custom_card)
         setTobBarActionsForDestination(Destination.AddCardScreen)
         toggleBottomNavBarVisibility(false)
     }
 
     fun setUiStateToCardsList() {
-        setToolbarTitle("Available Cards")
+        setToolbarTitle(Res.string.label_available_cards)
         setTobBarActionsForDestination(Destination.TilesScreen)
         toggleBottomNavBarVisibility(true)
     }
@@ -174,6 +186,12 @@ class MainViewModel(
         }
     }
 
+    fun showUserMessage(messageRes: StringResource) {
+        viewModelScope.launch {
+            showUserMessage(getString(messageRes))
+        }
+    }
+
     fun showUserMessage(message: String) {
         viewModelScope.launch {
             _uiState.update { state ->
@@ -191,6 +209,12 @@ class MainViewModel(
                     userMessage = null
                 )
             }
+        }
+    }
+
+    fun setToolbarTitle(titleRes: StringResource) {
+        viewModelScope.launch {
+            getString(titleRes)
         }
     }
 

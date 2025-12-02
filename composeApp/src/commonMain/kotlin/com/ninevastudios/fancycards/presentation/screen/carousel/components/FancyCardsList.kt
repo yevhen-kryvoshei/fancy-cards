@@ -28,6 +28,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
+import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.label_no_favorite_cards
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,7 +39,6 @@ internal fun FancyCardsList(
     onCardSelectedAction: (CardWithBrand) -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
     Column(
         modifier = Modifier.height(650.dp).fillMaxWidth(),
         verticalArrangement = Arrangement.Center,
@@ -86,7 +88,7 @@ private fun EmptyListView() {
     Text(
         modifier = Modifier.fillMaxSize()
             .wrapContentHeight(align = Alignment.CenterVertically),
-        text = "No favorite cards",
+        text = stringResource(Res.string.label_no_favorite_cards),
         style = MaterialTheme.typography.headlineLarge.copy(
             color = Color.DarkGray.copy(
                 alpha = 0.3f

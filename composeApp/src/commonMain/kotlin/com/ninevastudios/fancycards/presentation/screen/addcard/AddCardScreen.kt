@@ -63,7 +63,20 @@ import com.ninevastudios.fancycards.presentation.navigation.rememberSettingsCont
 import com.ninevastudios.fancycards.presentation.state.MainScreenState
 import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
+import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.btn_scan_card_number
+import fancycards.composeapp.generated.resources.err_card_name_empty
+import fancycards.composeapp.generated.resources.err_card_name_long
+import fancycards.composeapp.generated.resources.err_card_number_length
+import fancycards.composeapp.generated.resources.label_add_card_hint
+import fancycards.composeapp.generated.resources.label_custom_style
+import fancycards.composeapp.generated.resources.label_enter_card_name
+import fancycards.composeapp.generated.resources.label_enter_card_number
+import fancycards.composeapp.generated.resources.label_existing_brands
+import fancycards.composeapp.generated.resources.label_grand_camera_permission
+import fancycards.composeapp.generated.resources.label_request_camera_permission
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AddCardScreen(
@@ -160,7 +173,10 @@ private fun AddCustomCardView(
 private fun TabsWithTitles(
     pagerState: PagerState
 ) {
-    val tabTitles = listOf("Existing Brands", "Custom Style")
+    val tabTitles = listOf(
+        stringResource(Res.string.label_existing_brands),
+        stringResource(Res.string.label_custom_style)
+    )
     val coroutineScope = rememberCoroutineScope()
     SecondaryTabRow(
         modifier = Modifier.fillMaxWidth().height((60.dp)),
@@ -226,7 +242,7 @@ private fun ScanCardButton(
         shape = RoundedCornerShape(8.dp)
     ) {
         Text(
-            text = "Scan card number",
+            text = stringResource(Res.string.btn_scan_card_number),
             style = MaterialTheme.typography.bodyMedium.copy(color = Color.DarkGray)
         )
     }
@@ -383,9 +399,7 @@ private fun CustomStyleList(
 private fun HintView() {
     Text(
         modifier = Modifier.padding(4.dp),
-        text = "Enter card name\n" +
-            "Scan or manually enter card number\n" +
-            "Select existing brand or use custom card style\n",
+        text = stringResource(Res.string.label_add_card_hint),
         style = MaterialTheme.typography.bodyMedium.copy(Color.DarkGray),
         textAlign = TextAlign.Start
     )
@@ -416,13 +430,13 @@ private fun CardNameInput(
         },
         singleLine = true,
         placeholder = {
-            Text(text = "Enter card name")
+            Text(text = stringResource(Res.string.label_enter_card_name))
         },
         supportingText = {
             if (isAllowErrors) {
                 if (isCardNameTooLong) {
                     Text(
-                        text = "Card name shouldn't be longer then 24 character",
+                        text = stringResource(Res.string.err_card_name_long),
                         style = MaterialTheme.typography.bodySmall.copy(
                             Color.Red.copy(
                                 alpha = 0.7f
@@ -431,7 +445,7 @@ private fun CardNameInput(
                     )
                 } else if (isCardNameEmpty) {
                     Text(
-                        text = "Card name can't be empty",
+                        text = stringResource(Res.string.err_card_name_empty),
                         style = MaterialTheme.typography.bodySmall.copy(
                             Color.Red.copy(
                                 alpha = 0.7f
@@ -466,13 +480,13 @@ private fun CardNumberInput(
             }
         },
         placeholder = {
-            Text(text = "Enter card number")
+            Text(text = stringResource(Res.string.label_enter_card_number))
         },
         supportingText = {
             if (isAllowErrors) {
                 if (!isNewNumberValid) {
                     Text(
-                        text = "Card number must be exactly 12 characters long",
+                        text = stringResource(Res.string.err_card_number_length),
                         style = MaterialTheme.typography.bodySmall.copy(
                             Color.Red.copy(
                                 alpha = 0.7f
@@ -491,7 +505,7 @@ private fun NoCameraPermissionView() {
 
     Column(Modifier.fillMaxWidth(0.9f)) {
         Text(
-            text = "Grant camera permission to scan barcode"
+            text = stringResource(Res.string.label_grand_camera_permission)
         )
         TextButton(
             onClick = {
@@ -499,7 +513,7 @@ private fun NoCameraPermissionView() {
             }
         ) {
             Text(
-                text = "Request camera permission"
+                text = stringResource(Res.string.label_request_camera_permission)
             )
         }
     }
