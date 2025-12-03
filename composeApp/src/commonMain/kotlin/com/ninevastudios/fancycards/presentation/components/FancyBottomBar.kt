@@ -2,10 +2,8 @@ package com.ninevastudios.fancycards.presentation.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ViewCozy
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.ViewCozy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -15,12 +13,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
+import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.label_all_cards
+import fancycards.composeapp.generated.resources.label_favorites
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun FancyBottomBar(
@@ -33,7 +36,7 @@ fun FancyBottomBar(
         NavigationBar(
             containerColor = Color.White
         ) {
-            var selectedItemIndex by remember {
+            var selectedItemIndex by rememberSaveable {
                 mutableStateOf(uiState.lastNavIndex)
             }
             getNavigationItemsList(viewModel).forEachIndexed { index, item ->
@@ -45,6 +48,7 @@ fun FancyBottomBar(
                     onClick = {
                         selectedItemIndex = index
                         item.onClickedAction.invoke()
+                        viewModel.toggleSearchIsActive(false)
                     },
                     icon = {
                         Icon(
@@ -60,7 +64,7 @@ fun FancyBottomBar(
                     },
                     label = {
                         Text(
-                            text = item.label
+                            text = stringResource(item.labelRes)
                         )
                     }
                 )
@@ -76,7 +80,7 @@ private fun getNavigationItemsList(
     itemsList.apply {
         add(
             NavigationItem(
-                label = "Favorites",
+                labelRes = Res.string.label_favorites,
                 unselectedIcon = Icons.Outlined.FavoriteBorder,
                 selectedIcon = Icons.Filled.Favorite,
                 onClickedAction = { viewModel.goToCarouselScreen() }
@@ -84,18 +88,10 @@ private fun getNavigationItemsList(
         )
         add(
             NavigationItem(
-                label = "All Cards",
+                labelRes = Res.string.label_all_cards,
                 unselectedIcon = Icons.Outlined.ViewCozy,
                 selectedIcon = Icons.Filled.ViewCozy,
                 onClickedAction = { viewModel.goToTilesScreen() }
-            )
-        )
-        add(
-            NavigationItem(
-                label = "Settings",
-                unselectedIcon = Icons.Outlined.Settings,
-                selectedIcon = Icons.Filled.Settings,
-                onClickedAction = { viewModel.goToSettingsScreen() }
             )
         )
     }
@@ -103,7 +99,7 @@ private fun getNavigationItemsList(
 }
 
 private data class NavigationItem(
-    val label: String,
+    val labelRes: StringResource,
     val unselectedIcon: ImageVector,
     val selectedIcon: ImageVector,
     val onClickedAction: () -> Unit

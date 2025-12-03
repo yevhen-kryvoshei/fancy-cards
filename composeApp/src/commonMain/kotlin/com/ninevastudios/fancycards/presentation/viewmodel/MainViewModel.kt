@@ -2,19 +2,37 @@ package com.ninevastudios.fancycards.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ninevastudios.fancycards.data.Brand
+import com.ninevastudios.fancycards.data.Card
+import com.ninevastudios.fancycards.data.CardBrandCrossRef
 import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.data.DataInitializer
-import com.ninevastudios.fancycards.domain.FancyCardsRepository
+import com.ninevastudios.fancycards.data.FancyCardsRepository
 import com.ninevastudios.fancycards.domain.RotationSensorManager
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.navigation.Navigator
 import com.ninevastudios.fancycards.presentation.state.MainScreenState
 import com.ninevastudios.fancycards.presentation.state.SensorDataState
+import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.err_fail_remove_card
+import fancycards.composeapp.generated.resources.err_fail_save_card
+import fancycards.composeapp.generated.resources.err_fail_update_card
+import fancycards.composeapp.generated.resources.err_no_user
+import fancycards.composeapp.generated.resources.label_add_custom_card
+import fancycards.composeapp.generated.resources.label_available_cards
+import fancycards.composeapp.generated.resources.msg_card_removed
+import fancycards.composeapp.generated.resources.msg_card_saved
+import fancycards.composeapp.generated.resources.msg_card_updated
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 
 class MainViewModel(
     private val navigator: Navigator,
@@ -29,11 +47,80 @@ class MainViewModel(
     private val _rotationDataState = MutableStateFlow(SensorDataState())
     val rotationDataState = _rotationDataState.asStateFlow()
 
+    private val saveMutex = Mutex()
+    private var isSaving = false
+
     init {
         getCardsData()
+        getAllBrands()
     }
 
-    fun updateCard(currentCard: CardWithBrand) {
+    fun addCardWithExistingBrand(
+        cardName: String,
+        cardNumber: String,
+        brand: Brand
+    ) {
+        viewModelScope.launch {
+            val user = repository.getCurrentUser().first() ?: run {
+                showUserMessage(Res.string.err_no_user)
+                return@launch
+            }
+            val state = _uiState.value
+            val cardId = state.allUserCards.size.plus(1).toLong()
+            val newCard = Card(cardId, user.userId, cardNumber, cardName)
+            addNewCard(newCard, brand)
+        }
+    }
+
+    fun addCardWithoutBrand(
+        cardName: String,
+        cardNumber: String,
+        cardColor: Long
+    ) {
+        viewModelScope.launch {
+            val user = repository.getCurrentUser().first() ?: run {
+                showUserMessage(Res.string.err_no_user)
+                return@launch
+            }
+            val state = _uiState.value
+            val cardId = state.allUserCards.size.plus(1).toLong()
+            val brandId = "10$cardId".toLong()
+            val newBrand = Brand(brandId, cardName, "", "", cardColor, isCustom = true)
+            val newCard = Card(cardId, user.userId, cardNumber, cardName)
+            addNewCard(newCard, newBrand)
+        }
+    }
+
+    private suspend fun addNewCard(
+        card: Card,
+        brand: Brand,
+    ) {
+        if (isSaving) return
+        saveMutex.withLock {
+            if (isSaving) return
+            isSaving = true
+            try {
+                val cardResult = repository.addCard(card)
+                val brandResult = repository.addBrand(brand)
+                val refResult = repository.addCardBrandReference(
+                    CardBrandCrossRef(card.cardId, brand.brandId)
+                )
+                val ok = cardResult.firstOrNull()?.let { it > 0 } == true &&
+                    brandResult.firstOrNull()?.let { it > 0 } == true &&
+                    refResult.firstOrNull()?.let { it > 0 } == true
+                if (ok) {
+                    showUserMessage(Res.string.msg_card_saved)
+                    goToTilesScreen()
+                } else {
+                    showUserMessage(Res.string.err_fail_save_card)
+                }
+            } finally {
+                isSaving = false
+            }
+        }
+    }
+
+    fun updateCard(currentCard: CardWithBrand, showUpdateMessage: Boolean = true) {
         viewModelScope.launch {
             val result = repository.updateCard(currentCard.card)
             if (result == 1) {
@@ -44,9 +131,13 @@ class MainViewModel(
                         )
                     }
                 }
-                showUserMessage("Card updated!")
+                if (showUpdateMessage) {
+                    showUserMessage(Res.string.msg_card_updated)
+                }
             } else {
-                showUserMessage("Failed to update card!")
+                if (showUpdateMessage) {
+                    showUserMessage(Res.string.err_fail_update_card)
+                }
             }
         }
     }
@@ -60,15 +151,21 @@ class MainViewModel(
                         currentSelectedCard = null
                     )
                 }
-                showUserMessage("Card removed!")
+                showUserMessage(Res.string.msg_card_removed)
             } else {
-                showUserMessage("Failed to remove card!")
+                showUserMessage(Res.string.err_fail_remove_card)
             }
         }
     }
 
+    fun setUiStateToAddCard() {
+        setToolbarTitle(Res.string.label_add_custom_card)
+        setTobBarActionsForDestination(Destination.AddCardScreen)
+        toggleBottomNavBarVisibility(false)
+    }
+
     fun setUiStateToCardsList() {
-        setToolbarTitle("Available Cards")
+        setToolbarTitle(Res.string.label_available_cards)
         setTobBarActionsForDestination(Destination.TilesScreen)
         toggleBottomNavBarVisibility(true)
     }
@@ -89,6 +186,12 @@ class MainViewModel(
         }
     }
 
+    fun showUserMessage(messageRes: StringResource) {
+        viewModelScope.launch {
+            showUserMessage(getString(messageRes))
+        }
+    }
+
     fun showUserMessage(message: String) {
         viewModelScope.launch {
             _uiState.update { state ->
@@ -106,6 +209,12 @@ class MainViewModel(
                     userMessage = null
                 )
             }
+        }
+    }
+
+    fun setToolbarTitle(titleRes: StringResource) {
+        viewModelScope.launch {
+            getString(titleRes)
         }
     }
 
@@ -147,22 +256,42 @@ class MainViewModel(
         }
     }
 
+    fun toggleSearchIsActive(isActive: Boolean) {
+        viewModelScope.launch {
+            _uiState.update { state ->
+                state.copy(
+                    isSearchActive = isActive
+                )
+            }
+        }
+    }
+
     fun onCardSearch(query: String) {
         viewModelScope.launch {
             if (query.isNotEmpty()) {
+                _uiState.update { state ->
+                    state.copy(lastSearchedQuery = query)
+                }
                 val sortedList = _uiState.value.allUserCards.filter { (card, brand) ->
                     card.number.contains(
                         query,
-                        true)
-                            || brand.name.contains(
+                        true
+                    )
+                        || brand.name.contains(
                         query,
-                        true)
+                        true
+                    )
                 }
                 _uiState.update { state ->
-                    state.copy(allUserCards = sortedList)
+                    state.copy(allCardsFiltered = sortedList)
                 }
             } else {
-                getCardsData()
+                _uiState.update { state ->
+                    state.copy(
+                        allCardsFiltered = state.allUserCards,
+                        lastSearchedQuery = null
+                    )
+                }
             }
         }
     }
@@ -198,7 +327,12 @@ class MainViewModel(
 
     fun goToAddCardScreen() {
         viewModelScope.launch {
-            navigator.navigate(Destination.SettingsScreen)
+            navigator.navigate(Destination.AddCardScreen)
+            _uiState.update { state ->
+                state.copy(
+                    lastNavIndex = 1
+                )
+            }
         }
     }
 
@@ -231,17 +365,68 @@ class MainViewModel(
 
     private fun getCardsData() {
         viewModelScope.launch {
-            repository.getCardsWithBrandsForActiveUser().collect { user ->
-                user?.cards?.let { cards ->
-                    _uiState.update { state ->
-                        state.copy(
-                            allUserCards = cards,
-                            favoriteCards = cards.filter { it.card.isFavorite }
-                                .sortedByDescending({ it.card.isFavorite })
-                        )
+            try {
+                _uiState.update { state ->
+                    state.copy(isLoadingData = true)
+                }
+                repository.getCardsWithBrandsForActiveUser().collect { user ->
+                    user?.cards?.let { cards ->
+                        _uiState.update { state ->
+                            state.copy(
+                                isLoadingData = false,
+                                allUserCards = cards,
+                                favoriteCards = cards.filter { it.card.isFavorite }
+                                    .sortedByDescending({ it.card.isFavorite })
+                            )
+                        }
+                    } ?: run {
+                        retryLoadingCardData()
                     }
-                } ?: run {
-                    dataInitializer.initMockdata()
+                }
+            } catch (e: IllegalStateException) {
+                retryLoadingCardData(e)
+            }
+        }
+    }
+
+    fun getAllBrands() {
+        viewModelScope.launch {
+            repository.getAllBrands().collect { brands ->
+                _uiState.update { state ->
+                    state.copy(
+                        allBrands = brands
+                    )
+                }
+            }
+        }
+    }
+
+    fun updateSaveButtonState(showSaveButton: Boolean) {
+        viewModelScope.launch {
+            repository.getAllBrands().collect { brands ->
+                _uiState.update { state ->
+                    state.copy(
+                        isSaveCardActionRequired = showSaveButton
+                    )
+                }
+            }
+        }
+    }
+
+    private fun retryLoadingCardData(e: IllegalStateException? = null) {
+        var tries = 3
+        viewModelScope.launch {
+            if (tries > 0) {
+                dataInitializer.initMockData()
+                getCardsData()
+                tries--
+            } else {
+                _uiState.update { state ->
+                    state.copy(isLoadingData = false)
+                }
+                e?.let {
+                    println("IllegalStateException: Error initializing mock data: ${it.message}")
+                    e.printStackTrace()
                 }
             }
         }

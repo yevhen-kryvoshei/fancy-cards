@@ -1,13 +1,11 @@
 package com.ninevastudios.fancycards.data
 
 import androidx.compose.ui.graphics.Color
-import com.ninevastudios.fancycards.domain.FancyCardsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import kotlin.getValue
 import kotlin.random.Random
 
 private const val TARGET_LARGE_IMAGE_WIDTH = 340
@@ -348,7 +346,7 @@ class DataInitializer(
         refMutableList.toList()
     }
 
-    fun initMockdata() {
+    fun initMockData() {
         dataScope = CoroutineScope(Dispatchers.Default + job)
         dataScope?.launch {
             repository.addUser(defaultUser)

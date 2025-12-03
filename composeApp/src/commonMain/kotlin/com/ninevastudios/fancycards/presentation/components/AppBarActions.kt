@@ -1,12 +1,12 @@
 package com.ninevastudios.fancycards.presentation.components
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.AddCard
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Search
@@ -22,6 +22,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,28 +30,29 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun AddCardAction(
-    viewModel: MainViewModel
+fun SaveCardAction(
+    onAddCardClickedAction: () -> Unit
 ) {
-    IconButton(
+    TextButton(
         onClick = {
-            viewModel.goToSettingsScreen()
+            onAddCardClickedAction.invoke()
         }
     ) {
-        Icon(
-            imageVector = Icons.Outlined.AddCard,
-            contentDescription = "Edit card number"
+        Text(
+            text = "Save"
         )
     }
 }
@@ -60,32 +62,45 @@ fun AddCardAction(
 fun SearchCardAction(
     viewModel: MainViewModel
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var isSearchBarShown by rememberSaveable { mutableStateOf(false) }
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     val state = rememberSearchBarState()
     val textFieldState = rememberTextFieldState()
-    var searchQuery by remember { mutableStateOf("") }
+    var searchQuery by remember { mutableStateOf(uiState.lastSearchedQuery.orEmpty()) }
+    val focusRequester = remember { FocusRequester() }
 
-    IconButton(
-        onClick = {
-            isSearchBarShown = !isSearchBarShown
+    if (!uiState.isSearchActive) {
+        IconButton(
+            onClick = {
+                isSearchBarShown = !isSearchBarShown
+                viewModel.toggleSearchIsActive(isSearchBarShown)
+            }
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Search,
+                contentDescription = "Card search"
+            )
         }
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.Search,
-            contentDescription = "Card search"
-        )
     }
 
     if (isSearchBarShown) {
+        viewModel.onCardSearch(searchQuery)
         val scope = rememberCoroutineScope()
+        LaunchedEffect(Unit) {
+            focusRequester.requestFocus()
+        }
         SearchBar(
-            modifier = Modifier.semantics {
-                isTraversalGroup = true
-            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 4.dp)
+                .semantics {
+                    isTraversalGroup = true
+                },
             state = state,
             inputField = {
                 SearchBarDefaults.InputField(
+                    modifier = Modifier.focusRequester(focusRequester),
                     query = searchQuery,
                     onQueryChange = {
                         searchQuery = textFieldState.apply {
@@ -94,7 +109,6 @@ fun SearchCardAction(
                             }
                         }.text.toString()
                         scope.launch {
-                            delay(1000)
                             viewModel.onCardSearch(it)
                         }
                     },
@@ -103,7 +117,7 @@ fun SearchCardAction(
                     },
                     expanded = isExpanded,
                     onExpandedChange = {
-                        isExpanded = it
+                        isExpanded = false
                     },
                     placeholder = {
                         Text(text = "Search card")
@@ -112,7 +126,10 @@ fun SearchCardAction(
                         IconButton(
                             onClick = {
                                 searchQuery = ""
+                                viewModel.onCardSearch(searchQuery)
                                 isSearchBarShown = false
+                                isExpanded = false
+                                viewModel.toggleSearchIsActive(false)
                             }
                         ) {
                             Icon(
@@ -124,23 +141,43 @@ fun SearchCardAction(
                 )
             },
         )
+    } else {
+        viewModel.onCardSearch("")
     }
 }
 
 @Composable
-fun CloseDetailsAction(
+fun BackAction(
+    onBackClickedAction: () -> Unit
+) {
+    IconButton(
+        modifier = Modifier
+            .padding(horizontal = 2.dp),
+        onClick = {
+            onBackClickedAction.invoke()
+        }
+    ) {
+        Icon(
+            imageVector = Icons.Filled.ArrowBackIosNew,
+            contentDescription = "Close screen"
+        )
+    }
+}
+
+@Composable
+fun CloseAction(
     onCloseClickedAction: () -> Unit
 ) {
     IconButton(
         modifier = Modifier
             .padding(horizontal = 2.dp),
         onClick = {
-            onCloseClickedAction.invoke()
+            onCloseClickedAction()
         }
     ) {
         Icon(
             imageVector = Icons.Filled.Close,
-            contentDescription = "Close card details screen"
+            contentDescription = "Close screen"
         )
     }
 }
@@ -218,133 +255,39 @@ fun EditCardAction(
             modifier = Modifier,
             confirmButton = {
                 TextButton(
-                            enabled = isNewNumberValid && isNumberNotUsedBefore,
-                            onClick = {
-                                viewModel.updateCard(
-                                    currentCard.copy(
-                                        card = currentCard.card.copy(
-                                            number = newCardNumber
-                                        )
-                                    )
+                    enabled = isNewNumberValid && isNumberNotUsedBefore,
+                    onClick = {
+                        viewModel.updateCard(
+                            currentCard.copy(
+                                card = currentCard.card.copy(
+                                    number = newCardNumber
                                 )
-                                isDialogShown = false
-                            }
-                        ) {
-                            Text(
-                                text = "Confirm",
-                                textAlign = TextAlign.Center,
-                                style = MaterialTheme.typography.bodyMedium
                             )
-                        }
+                        )
+                        isDialogShown = false
+                    }
+                ) {
+                    Text(
+                        text = "Confirm",
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
             },
             dismissButton = {
                 TextButton(
-                            onClick = {
-                                isDialogShown = false
-                            }
-                        ) {
-                            Text(
-                                text = "Cancel",
-                                textAlign = TextAlign.Center,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
+                    onClick = {
+                        isDialogShown = false
+                    }
+                ) {
+                    Text(
+                        text = "Cancel",
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
             }
         )
-//        Dialog(
-//            onDismissRequest = {}
-//        ) {
-//            Card(
-//                modifier = Modifier
-//                    .fillMaxWidth()
-//                    .wrapContentHeight()
-//            ) {
-//                Column(
-//                    modifier = Modifier
-//                        .fillMaxWidth(),
-//                    horizontalAlignment = Alignment.CenterHorizontally
-//                ) {
-//                    Text(
-//                        modifier = Modifier
-//                            .padding(12.dp),
-//                        text = "Edit card number",
-//                        textAlign = TextAlign.Center,
-//                        style = MaterialTheme.typography.titleLarge,
-//                    )
-//                    TextField(
-//                        modifier = Modifier
-//                            .padding(12.dp),
-//                        value = newCardNumber,
-//                        onValueChange = {
-//                            isAllowErrors = true
-//                            newCardNumber = it
-//                            isNewNumberValid = newCardNumber.length == 12
-//                            isNumberNotUsedBefore = newCardNumber != previousCardNumber
-//                        },
-//                        supportingText = {
-//                            if (isAllowErrors) {
-//                                if (!isNumberNotUsedBefore) {
-//                                    Text(
-//                                        text = "Card number is the same as before",
-//                                        style = MaterialTheme.typography.bodySmall.copy(
-//                                            Color.Red.copy(
-//                                                alpha = 0.7f
-//                                            )
-//                                        )
-//                                    )
-//                                } else if (!isNewNumberValid) {
-//                                    Text(
-//                                        text = "Card number must be exactly 12 characters long",
-//                                        style = MaterialTheme.typography.bodySmall.copy(
-//                                            Color.Red.copy(
-//                                                alpha = 0.7f
-//                                            )
-//                                        )
-//                                    )
-//                                }
-//                            }
-//                        }
-//                    )
-//                    Row(
-//                        modifier = Modifier
-//                            .fillMaxWidth()
-//                            .padding(4.dp),
-//                        horizontalArrangement = Arrangement.SpaceEvenly
-//                    ) {
-//                        TextButton(
-//                            enabled = isNewNumberValid && isNumberNotUsedBefore,
-//                            onClick = {
-//                                viewModel.updateCard(
-//                                    currentCard.copy(
-//                                        card = currentCard.card.copy(
-//                                            number = newCardNumber
-//                                        )
-//                                    )
-//                                )
-//                                isDialogShown = false
-//                            }
-//                        ) {
-//                            Text(
-//                                text = "Confirm",
-//                                textAlign = TextAlign.Center,
-//                                style = MaterialTheme.typography.bodyMedium
-//                            )
-//                        }
-//                        TextButton(
-//                            onClick = {
-//                                isDialogShown = false
-//                            }
-//                        ) {
-//                            Text(
-//                                text = "Cancel",
-//                                textAlign = TextAlign.Center,
-//                                style = MaterialTheme.typography.bodyMedium
-//                            )
-//                        }
-//                    }
-//                }
-//            }
-//        }
     }
 }
 

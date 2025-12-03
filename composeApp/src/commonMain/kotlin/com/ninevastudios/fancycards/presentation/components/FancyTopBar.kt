@@ -19,17 +19,22 @@ import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.presentation.navigation.Destination
+import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
+import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.err_save_no_card_name
+import fancycards.composeapp.generated.resources.err_save_no_card_number
+import fancycards.composeapp.generated.resources.err_save_no_card_styler
 
 @Composable
 fun FancyTopBar(
     viewModel: MainViewModel,
+    addCardViewModel: AddCardViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val title = uiState.currentScreenTitle.orEmpty()
     val targetDestination = uiState.currentDestination
     val currentSelectedCard = uiState.currentSelectedCard
-
     TopAppBar(
         modifier = Modifier.height(120.dp),
         title = {
@@ -48,8 +53,16 @@ fun FancyTopBar(
             titleContentColor = Color.DarkGray.copy(alpha = 0.9f)
         ),
         navigationIcon = {
-            if (targetDestination == Destination.DetailsScreen) {
-                CloseDetailsAction { viewModel.closeDetailsScreen() }
+            when (targetDestination) {
+                Destination.DetailsScreen -> {
+                    CloseAction { viewModel.closeDetailsScreen() }
+                }
+
+                Destination.AddCardScreen -> {
+                    BackAction { viewModel.goBack() }
+                }
+
+                else -> {}
             }
         },
         actions = {
@@ -62,6 +75,45 @@ fun FancyTopBar(
                     if (currentSelectedCard != null) {
                         EditCardAction(currentSelectedCard, viewModel)
                         DeleteCardAction(currentSelectedCard, viewModel)
+                    }
+                }
+
+                Destination.AddCardScreen -> {
+                    if (uiState.isSaveCardActionRequired) {
+                        val cardState by addCardViewModel.uiState.collectAsStateWithLifecycle()
+                        SaveCardAction {
+                            with(cardState) {
+                                when {
+                                    currentCardName.isNullOrEmpty() -> {
+                                        viewModel.showUserMessage(Res.string.err_save_no_card_name)
+                                    }
+
+                                    currentCardNumber.isNullOrEmpty() -> {
+                                        viewModel.showUserMessage(Res.string.err_save_no_card_number)
+                                    }
+
+                                    else -> {
+                                        if (currentCardBrand != null) {
+                                            viewModel.addCardWithExistingBrand(
+                                                currentCardName,
+                                                currentCardNumber,
+                                                currentCardBrand
+                                            )
+                                            addCardViewModel.resetCurrentData()
+                                        } else if (currentCardColor != null) {
+                                            viewModel.addCardWithoutBrand(
+                                                currentCardName,
+                                                currentCardNumber,
+                                                currentCardColor
+                                            )
+                                            addCardViewModel.resetCurrentData()
+                                        } else {
+                                            viewModel.showUserMessage(Res.string.err_save_no_card_styler)
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 

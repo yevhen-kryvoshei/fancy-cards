@@ -28,6 +28,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
+import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.label_no_favorite_cards
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,43 +39,46 @@ internal fun FancyCardsList(
     onCardSelectedAction: (CardWithBrand) -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
     Column(
         modifier = Modifier.height(650.dp).fillMaxWidth(),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (uiState.favoriteCards.isNotEmpty()) {
-            viewModel.setTobBarActionsForDestination(Destination.AddCardScreen)
+        when {
+            uiState.isLoadingData -> LoadingView()
+            uiState.favoriteCards.isNotEmpty() -> {
+                viewModel.setTobBarActionsForDestination(Destination.CarouselScreen)
 
-            val pageCount = uiState.favoriteCards.size
-            val pagerState =
-                rememberPagerState(initialPage = 0) { pageCount }
-            val isCountValid = pagerState.currentPage <= 0 || pagerState.currentPage >= pageCount
-            val beyondViewportPageCount = if (isCountValid) pageCount else 0
+                val pageCount = uiState.favoriteCards.size
+                val pagerState =
+                    rememberPagerState(initialPage = 0) { pageCount }
+                val isCountValid =
+                    pagerState.currentPage <= 0 || pagerState.currentPage >= pageCount
+                val beyondViewportPageCount = if (isCountValid) pageCount else 0
 
-            LaunchedEffect(pagerState, pageCount) {
-                snapshotFlow { pagerState.currentPage }.collect { index ->
-                    onCardSelectedAction(uiState.favoriteCards[pagerState.currentPage])
+                LaunchedEffect(pagerState, pageCount) {
+                    snapshotFlow { pagerState.currentPage }.collect { index ->
+                        onCardSelectedAction(uiState.favoriteCards[pagerState.currentPage])
+                    }
+                }
+
+                HorizontalPager(
+                    state = pagerState,
+                    beyondViewportPageCount = beyondViewportPageCount,
+                    modifier = Modifier.fillMaxSize().wrapContentSize(Alignment.Center),
+                    pageSize = PageSize.Fixed(340.dp),
+                    snapPosition = SnapPosition.Center,
+                ) { page ->
+                    FancyCard(
+                        //TODO currently isVisible not working
+                        isVisible = page == pagerState.currentPage,
+                        viewModel = viewModel,
+                        selectedCardIndex = page,
+                    )
                 }
             }
 
-            HorizontalPager(
-                state = pagerState,
-                beyondViewportPageCount = beyondViewportPageCount,
-                modifier = Modifier.fillMaxSize().wrapContentSize(Alignment.Center),
-                pageSize = PageSize.Fixed(340.dp),
-                snapPosition = SnapPosition.Center,
-            ) { page ->
-                FancyCard(
-                    //TODO currently isVisible not working
-                    isVisible = page == pagerState.currentPage,
-                    viewModel = viewModel,
-                    selectedCardIndex = page,
-                )
-            }
-        } else {
-            EmptyListView()
+            else -> EmptyListView()
         }
     }
 }
@@ -82,7 +88,7 @@ private fun EmptyListView() {
     Text(
         modifier = Modifier.fillMaxSize()
             .wrapContentHeight(align = Alignment.CenterVertically),
-        text = "No favorite cards",
+        text = stringResource(Res.string.label_no_favorite_cards),
         style = MaterialTheme.typography.headlineLarge.copy(
             color = Color.DarkGray.copy(
                 alpha = 0.3f

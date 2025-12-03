@@ -7,6 +7,7 @@ import androidx.room.Database
 import androidx.room.Delete
 import androidx.room.Embedded
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.Insert
 import androidx.room.Junction
 import androidx.room.OnConflictStrategy
@@ -22,7 +23,7 @@ import androidx.sqlite.execSQL
 import kotlinx.coroutines.flow.Flow
 
 @Database(
-    version = 6,
+    version = 9,
     entities = [
         User::class,
         Card::class,
@@ -30,10 +31,8 @@ import kotlinx.coroutines.flow.Flow
         CardBrandCrossRef::class
     ],
     autoMigrations = [
-        AutoMigration(from = 1, to = 2),
-        AutoMigration(from = 2, to = 3),
-        AutoMigration(from = 3, to = 4),
-        AutoMigration(from = 4, to = 5),
+        AutoMigration(from = 1, to = 5),
+        AutoMigration(from = 6, to = 9),
     ]
 )
 abstract class FancyCardsDB : RoomDatabase() {
@@ -44,22 +43,25 @@ abstract class FancyCardsDB : RoomDatabase() {
 interface FancyCardsDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertUser(vararg user: User)
+    suspend fun insertUser(vararg user: User): List<Long>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertCard(vararg card: Card)
+    suspend fun insertCard(vararg card: Card): List<Long>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertBrand(vararg brand: Brand)
+    suspend fun insertBrand(vararg brand: Brand): List<Long>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertCardBrandRef(vararg ref: CardBrandCrossRef)
+    suspend fun insertCardBrandRef(vararg ref: CardBrandCrossRef): List<Long>
 
     @Query("SELECT * FROM User WHERE userId = :userId")
     fun getUserById(userId: Long): Flow<User?>
 
     @Query("SELECT * FROM User")
     fun getAllUsers(): Flow<List<User>>
+
+    @Query("SELECT * FROM Brand")
+    fun getAllBrands(): Flow<List<Brand>>
 
     @Transaction
     @Query("SELECT * FROM User WHERE userId = :userId")
@@ -90,6 +92,7 @@ data class Card(
     @PrimaryKey val cardId: Long,
     val ownerId: Long,
     val number: String,
+    val name: String? = "my_card_name",
     @ColumnInfo(defaultValue = "0") val hasGradient: Boolean = false,
     @ColumnInfo(defaultValue = "0") val hasRotationBySensor: Boolean = false,
     @ColumnInfo(defaultValue = "0") val isFavorite: Boolean = false
@@ -102,10 +105,12 @@ data class Brand(
     val smallLogoUrl: String,
     val largeLogoUrl: String,
     @ColumnInfo(defaultValue = "0xFF9fa8da") val accentColor: Long,
+    @ColumnInfo(defaultValue = "0") val isCustom: Boolean = false,
 )
 
 @Entity(
-    primaryKeys = ["cardId", "brandId"]
+    primaryKeys = ["cardId", "brandId"],
+    indices = [Index("cardId"), Index("brandId")]
 )
 data class CardBrandCrossRef(
     val cardId: Long,

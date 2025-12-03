@@ -4,8 +4,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -15,13 +17,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.ninevastudios.fancycards.domain.ScreenUtils
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.navigation.NavigationAction
 import com.ninevastudios.fancycards.presentation.navigation.Navigator
+import com.ninevastudios.fancycards.presentation.screen.addcard.AddCardScreen
 import com.ninevastudios.fancycards.presentation.screen.carousel.ui.CarouselScreen
 import com.ninevastudios.fancycards.presentation.screen.settings.ui.SettingsScreen
 import com.ninevastudios.fancycards.presentation.screen.tiles.ui.TilesScreen
+import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -30,6 +33,7 @@ import org.koin.compose.koinInject
 @Composable
 fun FancyNavigation(
     viewModel: MainViewModel,
+    addCardViewModel: AddCardViewModel,
     innerPadding: PaddingValues
 ) {
     val navigator = koinInject<Navigator>()
@@ -37,6 +41,7 @@ fun FancyNavigation(
 
     ObserverNavigation(navController, navigator)
     NavHost(
+        modifier = Modifier.fillMaxSize(),
         navController = navController,
         startDestination = navigator.startDestination,
     ) {
@@ -72,6 +77,13 @@ fun FancyNavigation(
                     viewModel = viewModel
                 )
             }
+            composable<Destination.AddCardScreen> {
+                AddCardScreen(
+                    paddingValues = innerPadding,
+                    viewModel = viewModel,
+                    addCardViewModel = addCardViewModel
+                )
+            }
         }
     }
 }
@@ -91,8 +103,14 @@ private fun ObserverNavigation(
                             route = action.destination,
                         ) {
                             action.navOptions(this)
-                            popUpTo(Destination.MainGraph) {
-                                inclusive = true
+                            if (action.destination == Destination.AddCardScreen) {
+                                popUpTo(Destination.TilesScreen) {
+                                    inclusive = false
+                                }
+                            } else {
+                                popUpTo(Destination.MainGraph) {
+                                    inclusive = true
+                                }
                             }
                         }
 

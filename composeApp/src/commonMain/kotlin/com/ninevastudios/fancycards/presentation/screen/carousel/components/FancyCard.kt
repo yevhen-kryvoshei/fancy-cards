@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
@@ -66,7 +67,7 @@ internal fun FancyCard(
     viewModel: MainViewModel,
     selectedCardIndex: Int,
 ) {
-    val uiState = viewModel.uiState.collectAsState().value
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val selectedCard = uiState.favoriteCards[selectedCardIndex]
     val isRequireSensorRotation = selectedCard.card.hasRotationBySensor
     val rotationData = if (isRequireSensorRotation) {

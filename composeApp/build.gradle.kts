@@ -11,6 +11,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.googleServices)
     alias(libs.plugins.firebase.distribution)
+    alias(libs.plugins.crashlytics)
 }
 
 kotlin {
@@ -36,6 +37,11 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             implementation(libs.koin.android)
             implementation(libs.koin.androidx.compose)
+            implementation(libs.androidx.camera.camera)
+            implementation(libs.androidx.camera.view)
+            implementation(libs.androidx.camera.lifecycle)
+            implementation(libs.barcode.scanning)
+            implementation(libs.barcode.services)
         }
         commonMain.dependencies {
             api(libs.android.firebase.bom)
@@ -78,8 +84,8 @@ android {
         applicationId = "com.ninevastudios.fancycards"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 12
-        versionName = "0.0.12"
+        versionCode = 14
+        versionName = "0.1.1"
     }
     packaging {
         resources {

@@ -2,7 +2,6 @@ package com.ninevastudios.fancycards.presentation.screen.tiles.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -14,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -54,8 +55,12 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.ninevastudios.fancycards.data.CardWithBrand
+import com.ninevastudios.fancycards.presentation.screen.carousel.components.LoadingView
 import com.ninevastudios.fancycards.presentation.screen.details.CardDetailsScreen
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
+import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.label_no_cards
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -64,48 +69,53 @@ internal fun TilesScreen(
     viewModel: MainViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var isFlipped by remember { mutableStateOf(false) }
-    isFlipped = uiState.currentSelectedCard != null
-    if (uiState.allUserCards.isNotEmpty()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize(),
-            contentAlignment = Alignment.TopCenter
-        ) {
-            AnimatedContent(
-                targetState = isFlipped,
-                transitionSpec = {
-                    if (isFlipped) {
-                        scaleIn(animationSpec = tween(300))
-                            .togetherWith(
-                                fadeOut(animationSpec = tween(100))
-                            )
-                    } else {
-                        fadeIn(animationSpec = tween(300))
-                            .togetherWith(
-                                scaleOut(animationSpec = tween(100))
-                            )
-                    }
-                }
+
+    when {
+        uiState.isLoadingData -> LoadingView()
+        uiState.allUserCards.isNotEmpty() -> {
+            var isFlipped by remember { mutableStateOf(false) }
+            isFlipped = uiState.currentSelectedCard != null
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize(),
+                contentAlignment = Alignment.TopCenter
             ) {
-                viewModel.toggleFullBrightness(it)
-                if (it) {
-                    CardDetailsScreen(
-                        paddingValues = paddingValues,
-                        viewModel = viewModel
-                    ) {}
-                } else {
-                    CardsList(
-                        paddingValues = paddingValues,
-                        viewModel = viewModel
-                    ) { card ->
-                        viewModel.selectCard(card)
+                AnimatedContent(
+                    targetState = isFlipped,
+                    transitionSpec = {
+                        if (isFlipped) {
+                            scaleIn(animationSpec = tween(300))
+                                .togetherWith(
+                                    fadeOut(animationSpec = tween(100))
+                                )
+                        } else {
+                            fadeIn(animationSpec = tween(300))
+                                .togetherWith(
+                                    scaleOut(animationSpec = tween(100))
+                                )
+                        }
+                    }
+                ) {
+                    viewModel.toggleFullBrightness(it)
+                    if (it) {
+                        CardDetailsScreen(
+                            paddingValues = paddingValues,
+                            viewModel = viewModel
+                        )
+                    } else {
+                        CardsList(
+                            paddingValues = paddingValues,
+                            viewModel = viewModel
+                        ) { card ->
+                            viewModel.selectCard(card)
+                        }
                     }
                 }
             }
         }
-    } else {
-        NoCardsView(paddingValues)
+
+        else -> NoCardsView(paddingValues)
     }
 }
 
@@ -118,24 +128,27 @@ private fun CardsList(
     viewModel.setUiStateToCardsList()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    val targetItemsList = with(uiState) {
+        if (isSearchActive) allCardsFiltered else allUserCards
+    }
     LazyVerticalGrid(
         modifier = Modifier
-            .padding(paddingValues)
-            .animateContentSize(
-                animationSpec = tween(500)
-            ),
+            .padding(paddingValues),
         columns = GridCells.Adaptive(minSize = 120.dp),
         contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(uiState.allUserCards, key = { it.card.cardId }) { currentCard ->
+        items(targetItemsList, key = { it.card.cardId }) { currentCard ->
             ListItem(
                 selectedCard = currentCard,
                 viewModel = viewModel
             ) { card ->
                 onCardClickedAction.invoke(currentCard)
             }
+        }
+        item {
+            Spacer(modifier = Modifier.fillMaxWidth().height(64.dp))
         }
     }
 }
@@ -161,19 +174,28 @@ private fun ListItem(
                 shape = cardShape,
                 onClick = {
                     onCardSelectedAction(selectedCard)
-                }
-            ) {
-                AsyncImage(
-                    modifier = Modifier
-                        .fillMaxSize(),
-                    model = ImageRequest.Builder(LocalPlatformContext.current)
-                        .data(selectedCard.brand.smallLogoUrl)
-                        .crossfade(true)
-                        .build(),
-                    contentDescription = "",
-                    placeholder = rememberVectorPainter(Icons.Filled.Image),
-                    error = rememberVectorPainter(Icons.Filled.Image),
+                },
+                colors = CardDefaults.cardColors().copy(
+                    containerColor = if (selectedCard.brand.smallLogoUrl.isEmpty()) {
+                        Color(selectedCard.brand.accentColor)
+                    } else {
+                        Color.Transparent
+                    }
                 )
+            ) {
+                if (selectedCard.brand.smallLogoUrl.isNotEmpty()) {
+                    AsyncImage(
+                        modifier = Modifier
+                            .fillMaxSize(),
+                        model = ImageRequest.Builder(LocalPlatformContext.current)
+                            .data(selectedCard.brand.smallLogoUrl)
+                            .crossfade(true)
+                            .build(),
+                        contentDescription = "",
+                        placeholder = rememberVectorPainter(Icons.Filled.Image),
+                        error = rememberVectorPainter(Icons.Filled.Image),
+                    )
+                }
             }
             var isFavorite by remember { mutableStateOf(selectedCard.card.isFavorite) }
             FavoriteButton(isFavorite) { isFavorite ->
@@ -182,7 +204,8 @@ private fun ListItem(
                         card = selectedCard.card.copy(
                             isFavorite = isFavorite
                         )
-                    )
+                    ),
+                    showUpdateMessage = true
                 )
             }
         }
@@ -247,7 +270,7 @@ private fun NoCardsView(
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = "No cards available",
+            text = stringResource(Res.string.label_no_cards),
             textAlign = TextAlign.Center
         )
     }

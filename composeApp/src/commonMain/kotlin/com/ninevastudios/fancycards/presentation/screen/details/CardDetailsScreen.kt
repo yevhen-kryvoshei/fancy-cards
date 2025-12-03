@@ -2,7 +2,6 @@ package com.ninevastudios.fancycards.presentation.screen.details
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +27,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.domain.FancyBarcodePainterFactory
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
+import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.card_number_formatted
+import org.jetbrains.compose.resources.stringResource
 import qrgenerator.barcodepainter.BarcodeFormat
 import qrgenerator.barcodepainter.rememberBarcodePainter
 
@@ -35,7 +37,6 @@ import qrgenerator.barcodepainter.rememberBarcodePainter
 fun CardDetailsScreen(
     paddingValues: PaddingValues,
     viewModel: MainViewModel,
-    onCardClickedAction: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val currentSelectedCard = uiState.currentSelectedCard
@@ -71,12 +72,7 @@ fun CardDetailsScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .scale(1.3f)
-                        .rotate(270f)
-                        .clickable(
-                            onClick = {
-                            onCardClickedAction.invoke()
-                            }
-                        ),
+                        .rotate(270f),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -84,11 +80,19 @@ fun CardDetailsScreen(
                         alignment = Alignment.Center,
                         painter = barcodePainter,
                         contentDescription = "",
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                top = 16.dp,
+                                bottom = 4.dp
+                            )
                     )
                     Text(
-                        fontSize = 24.sp,
-                        text = "CN: $barcodeText",
+                        fontSize = 12.sp,
+                        text = stringResource(
+                            Res.string.card_number_formatted,
+                            barcodeText
+                        )
                     )
                 }
             }
