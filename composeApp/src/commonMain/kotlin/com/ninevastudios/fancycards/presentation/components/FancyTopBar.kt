@@ -21,6 +21,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
+import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.err_save_no_card_name
+import fancycards.composeapp.generated.resources.err_save_no_card_number
+import fancycards.composeapp.generated.resources.err_save_no_card_styler
 
 @Composable
 fun FancyTopBar(
@@ -75,18 +79,17 @@ fun FancyTopBar(
                 }
 
                 Destination.AddCardScreen -> {
-                    println("MY_LOG --- FancyNavigation -- Destination.AddCardScreen")
                     if (uiState.isSaveCardActionRequired) {
                         val cardState by addCardViewModel.uiState.collectAsStateWithLifecycle()
                         SaveCardAction {
                             with(cardState) {
                                 when {
                                     currentCardName.isNullOrEmpty() -> {
-                                        viewModel.showUserMessage("Can't save card without name")
+                                        viewModel.showUserMessage(Res.string.err_save_no_card_name)
                                     }
 
                                     currentCardNumber.isNullOrEmpty() -> {
-                                        viewModel.showUserMessage("Can't save card without number")
+                                        viewModel.showUserMessage(Res.string.err_save_no_card_number)
                                     }
 
                                     else -> {
@@ -105,7 +108,7 @@ fun FancyTopBar(
                                             )
                                             addCardViewModel.resetCurrentData()
                                         } else {
-                                            viewModel.showUserMessage("Can't save card without brand or style")
+                                            viewModel.showUserMessage(Res.string.err_save_no_card_styler)
                                         }
                                     }
                                 }

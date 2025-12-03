@@ -58,6 +58,9 @@ import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.presentation.screen.carousel.components.LoadingView
 import com.ninevastudios.fancycards.presentation.screen.details.CardDetailsScreen
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
+import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.label_no_cards
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -267,7 +270,7 @@ private fun NoCardsView(
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = "No cards available",
+            text = stringResource(Res.string.label_no_cards),
             textAlign = TextAlign.Center
         )
     }

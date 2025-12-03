@@ -46,6 +46,10 @@ import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
+import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.btn_enter_number_manually
+import fancycards.composeapp.generated.resources.btn_import_from_image
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 actual fun ScannerView(
@@ -54,7 +58,6 @@ actual fun ScannerView(
     onScanSuccess: (String) -> Unit,
     onScannedFailed: (String) -> Unit
 ) {
-    //TODO add viewmodel data storage as state
     val localContext = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val cameraProviderFuture = remember {
@@ -73,29 +76,12 @@ actual fun ScannerView(
         AndroidView(
             modifier = Modifier,
             factory = { context ->
-                val resolutionSelector = ResolutionSelector.Builder()
-                    .setResolutionStrategy(ResolutionStrategy.HIGHEST_AVAILABLE_STRATEGY)
-                    .setAllowedResolutionMode(ResolutionSelector.PREFER_HIGHER_RESOLUTION_OVER_CAPTURE_RATE)
-                    .build()
-                val imageAnalysis = ImageAnalysis.Builder()
-                    .setResolutionSelector(resolutionSelector)
-                    .build()
-
-                imageAnalysis.setAnalyzer(
-                    ContextCompat.getMainExecutor(context),
-                    BarcodeAnalyzer(
-                        context = context,
-                        onScanSuccess = {
-                            onScanSuccess.invoke(it)
-                        },
-                        onScannedFailed = {
-                            onScannedFailed.invoke(it)
-                        }
-                    )
+                val imageAnalysis = prepareImageAnalysisCase(
+                    context,
+                    onScanSuccess,
+                    onScannedFailed
                 )
-                val cameraSelector = CameraSelector.Builder()
-                    .requireLensFacing(CameraSelector.LENS_FACING_BACK)
-                    .build()
+                val cameraSelector = prepareCameraSelector()
                 val previewView = PreviewView(context)
                 val preview = Preview.Builder().build()
                 preview.surfaceProvider = previewView.surfaceProvider
@@ -118,6 +104,41 @@ actual fun ScannerView(
         )
         OverlayView(addCardViewModel)
     }
+}
+
+private fun prepareImageAnalysisCase(
+    context: Context,
+    onScanSuccess: (String) -> Unit,
+    onScannedFailed: (String) -> Unit
+): ImageAnalysis {
+    val resolutionSelector = ResolutionSelector.Builder()
+        .setResolutionStrategy(ResolutionStrategy.HIGHEST_AVAILABLE_STRATEGY)
+        .setAllowedResolutionMode(ResolutionSelector.PREFER_HIGHER_RESOLUTION_OVER_CAPTURE_RATE)
+        .build()
+    val imageAnalysis = ImageAnalysis.Builder()
+        .setResolutionSelector(resolutionSelector)
+        .build()
+
+    imageAnalysis.setAnalyzer(
+        ContextCompat.getMainExecutor(context),
+        BarcodeAnalyzer(
+            onScanSuccess = {
+                onScanSuccess.invoke(it)
+            },
+            onScannedFailed = {
+                onScannedFailed.invoke(it)
+            }
+        )
+    )
+
+    return imageAnalysis
+}
+
+private fun prepareCameraSelector(): CameraSelector {
+    val cameraSelector = CameraSelector.Builder()
+        .requireLensFacing(CameraSelector.LENS_FACING_BACK)
+        .build()
+    return cameraSelector
 }
 
 @Composable
@@ -163,7 +184,7 @@ private fun OverlayView(
                 },
             ) {
                 Text(
-                    text = "Import from image",
+                    text = stringResource(Res.string.btn_import_from_image),
                     style = MaterialTheme.typography.bodyMedium.copy(color = Color.DarkGray)
                 )
             }
@@ -179,7 +200,7 @@ private fun OverlayView(
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Text(
-                    text = "Enter number manually",
+                    text = stringResource(Res.string.btn_enter_number_manually),
                     style = MaterialTheme.typography.bodyMedium.copy(color = Color.DarkGray)
                 )
             }
@@ -188,17 +209,14 @@ private fun OverlayView(
 }
 
 private class BarcodeAnalyzer(
-    private val context: Context,
     private val onScanSuccess: (String) -> Unit,
     private val onScannedFailed: (String) -> Unit
 ) : ImageAnalysis.Analyzer {
 
     @OptIn(ExperimentalGetImage::class)
     override fun analyze(imageProxy: ImageProxy) {
-        val mainExecutor = ContextCompat.getMainExecutor(context)
         val options = BarcodeScannerOptions.Builder()
             .setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS)
-            .setExecutor(mainExecutor)
             .build()
         val scanner = BarcodeScanning.getClient(options)
 
