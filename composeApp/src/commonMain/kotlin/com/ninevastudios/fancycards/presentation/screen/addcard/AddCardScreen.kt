@@ -61,6 +61,7 @@ import com.ninevastudios.fancycards.domain.requestCameraPermission
 import com.ninevastudios.fancycards.presentation.components.ScannerView
 import com.ninevastudios.fancycards.presentation.navigation.rememberSettingsController
 import com.ninevastudios.fancycards.presentation.state.MainScreenState
+import com.ninevastudios.fancycards.presentation.theme.colorList
 import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
@@ -333,18 +334,6 @@ private fun ExistingBrandsList(
 private fun CustomStyleList(
     onStyleSelectedAction: (Long?) -> Unit
 ) {
-    val colorList = listOf(
-        0xFFff71ce,
-        0xFF01cdfe,
-        0xFF05ffa1,
-        0xFFb967ff,
-        0xFFfffb96,
-        0xFF00aba9,
-        0xFFff0097,
-        0xFFa200ff,
-        0xFF1ba1e2,
-        0xFFf09609,
-    )
     var selectedColor by remember { mutableStateOf<Long?>(null) }
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 80.dp),
