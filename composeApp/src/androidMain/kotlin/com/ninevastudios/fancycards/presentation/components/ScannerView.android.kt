@@ -216,7 +216,7 @@ private class BarcodeAnalyzer(
     @OptIn(ExperimentalGetImage::class)
     override fun analyze(imageProxy: ImageProxy) {
         val options = BarcodeScannerOptions.Builder()
-            .setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS)
+            .setBarcodeFormats(Barcode.FORMAT_CODABAR)
             .build()
         val scanner = BarcodeScanning.getClient(options)
 
