@@ -22,6 +22,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,6 +45,7 @@ import platform.AVFoundation.AVCaptureAutoFocusRangeRestrictionNear
 import platform.AVFoundation.AVCaptureConnection
 import platform.AVFoundation.AVCaptureDevice
 import platform.AVFoundation.AVCaptureDeviceInput
+import platform.AVFoundation.AVCaptureDevicePositionBack
 import platform.AVFoundation.AVCaptureDevicePositionFront
 import platform.AVFoundation.AVCaptureDeviceTypeBuiltInWideAngleCamera
 import platform.AVFoundation.AVCaptureMetadataOutput
@@ -67,6 +70,8 @@ import platform.QuartzCore.CALayer
 import platform.UIKit.UIView
 import platform.darwin.NSObject
 import platform.darwin.dispatch_get_current_queue
+import platform.darwin.dispatch_get_main_queue
+import qrscanner.ScannerCameraCoordinator
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 
@@ -89,12 +94,14 @@ actual fun ScannerView(
         contentAlignment = Alignment.Center,
     ) {
         UIKitView(
+            modifier = Modifier.fillMaxSize(0.95f),
             factory = { uiView }
         )
         OverlayView(addCardViewModel)
     }
 }
-internal val captureSession: AVCaptureSession = AVCaptureSession()
+
+internal val captureSession = AVCaptureSession()
 
 private val uiView = object : UIView(frame = CGRectZero.readValue()) {
     override fun layoutSubviews() {
@@ -109,6 +116,8 @@ private val uiView = object : UIView(frame = CGRectZero.readValue()) {
 
 private val previewLayer = AVCaptureVideoPreviewLayer().apply {
     uiView.layer.addSublayer(this)
+    frame = uiView.layer.bounds
+    videoGravity = AVLayerVideoGravityResizeAspectFill
 }
 
 private fun init(
@@ -145,9 +154,13 @@ private fun init(
     })
     captureMetadataOutput.setMetadataObjectsDelegate(
         objectsDelegate = analyzer,
-        queue = dispatch_get_current_queue(),
+        queue = dispatch_get_main_queue(),
     )
-    captureMetadataOutput.metadataObjectTypes = listOf(AVMetadataObjectTypeCodabarCode)
+    captureMetadataOutput.metadataObjectTypes = captureMetadataOutput.availableMetadataObjectTypes
+    val types = captureMetadataOutput.availableMetadataObjectTypes
+    println("MY_LOG --- types: $types")
+    val delegates = captureMetadataOutput.metadataObjectsDelegate
+    println("MY_LOG --- delegates: $delegates")
 
     previewLayer.apply {
         setVideoGravity(videoGravity = AVLayerVideoGravityResizeAspectFill)
@@ -168,7 +181,7 @@ private fun prepareCaptureDevice(): AVCaptureDevice? {
     return AVCaptureDevice.defaultDeviceWithDeviceType(
         deviceType = AVCaptureDeviceTypeBuiltInWideAngleCamera,
         mediaType = AVMediaTypeVideo,
-        position = AVCaptureDevicePositionFront,
+        position = AVCaptureDevicePositionBack,
     )
 }
 
@@ -200,6 +213,7 @@ private class BarcodeAnalyzer(
         didOutputMetadataObjects: List<*>,
         fromConnection: AVCaptureConnection
     ) {
+        println("MY_LOG --- BarcodeAnalyzer iOS, captureOutput")
         for (metadata in didOutputMetadataObjects) {
             if (metadata !is AVMetadataMachineReadableCodeObject) continue
             val barcode = previewLayer.transformedMetadataObjectForMetadataObject(
