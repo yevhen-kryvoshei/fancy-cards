@@ -13,10 +13,10 @@ import platform.Foundation.NSURL
 import platform.Foundation.NSUserDomainMask
 
 fun getDatabase(): FancyCardsDB {
-    val dbFilePath = documentDirectory() + DB_FILE_NAME
+    val dbFilePath = documentDirectory() + "/" + DB_FILE_NAME
     return Room
         .databaseBuilder<FancyCardsDB>(
-            name = dbFilePath
+            name = dbFilePath,
         )
         .addMigrations(migration_5_6)
         .setDriver(BundledSQLiteDriver())

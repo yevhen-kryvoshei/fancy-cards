@@ -205,7 +205,7 @@ private fun ListItem(
                             isFavorite = isFavorite
                         )
                     ),
-                    showUpdateMessage = true
+                    showUpdateMessage = false
                 )
             }
         }

@@ -4,7 +4,5 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
-	<key>NSCameraUsageDescription</key>
-    <string>App requires access to your camera to scan barcode. Also, barcode can be input manually</string>
 </dict>
 </plist>

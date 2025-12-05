@@ -2,6 +2,7 @@ package com.ninevastudios.fancycards.data
 
 import androidx.room.AutoMigration
 import androidx.room.ColumnInfo
+import androidx.room.ConstructedBy
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Delete
@@ -15,6 +16,7 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Relation
 import androidx.room.RoomDatabase
+import androidx.room.RoomDatabaseConstructor
 import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.migration.Migration
@@ -35,8 +37,14 @@ import kotlinx.coroutines.flow.Flow
         AutoMigration(from = 6, to = 9),
     ]
 )
+@ConstructedBy(FancyCardsDBConstructor::class)
 abstract class FancyCardsDB : RoomDatabase() {
     abstract fun getDao(): FancyCardsDao
+}
+
+@Suppress("KotlinNoActualForExpect", "EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING")
+expect object FancyCardsDBConstructor: RoomDatabaseConstructor<FancyCardsDB> {
+    override fun initialize(): FancyCardsDB
 }
 
 @Dao
