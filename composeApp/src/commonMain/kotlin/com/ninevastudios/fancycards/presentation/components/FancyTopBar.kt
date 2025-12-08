@@ -10,6 +10,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -17,6 +18,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
@@ -33,13 +37,14 @@ fun FancyTopBar(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val title = uiState.currentScreenTitle.orEmpty()
+    var currentTitle by remember { mutableStateOf(title) }
     val targetDestination = uiState.currentDestination
     val currentSelectedCard = uiState.currentSelectedCard
+    currentTitle = if (uiState.isSearchActive) "" else title
     TopAppBar(
-        modifier = Modifier.height(120.dp),
         title = {
             Text(
-                text = title,
+                text = currentTitle,
                 style = MaterialTheme.typography.headlineMedium.copy(
                     color = Color.DarkGray,
                     fontWeight = FontWeight.Bold

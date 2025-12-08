@@ -2,6 +2,7 @@ package com.ninevastudios.fancycards.presentation.navigation
 
 import androidx.navigation.NavOptionsBuilder
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.consume
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
 
@@ -30,18 +31,19 @@ class DefaultNavigator(
         destination: Destination,
         navOptions: NavOptionsBuilder.() -> Unit
     ) {
+        _navigationActions.send(
+            NavigationAction.Navigate(
+                destination = destination,
+                navOptions = navOptions,
+            )
+        )
         if (_currentDestination != destination) {
             _currentDestination = destination
-            _navigationActions.send(
-                NavigationAction.Navigate(
-                    destination = destination,
-                    navOptions = navOptions,
-                )
-            )
         }
     }
 
     override suspend fun navigateUp() {
+        _currentDestination = Destination.MainGraph
         _navigationActions.send(NavigationAction.NavigateUp)
     }
 
