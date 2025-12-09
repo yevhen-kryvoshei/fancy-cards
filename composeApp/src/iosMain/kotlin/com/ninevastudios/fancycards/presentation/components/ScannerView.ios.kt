@@ -107,8 +107,6 @@ private fun init(
         return
     }
 
-    prepareCaptureDevice(captureDevice = captureDevice)
-
     if (captureSession.canAddInput(deviceInput)) {
         captureSession.addInput(deviceInput)
     }
@@ -166,29 +164,13 @@ private fun prepareCaptureDevice(): AVCaptureDevice? {
             if (captureDevice.isLowLightBoostSupported()) {
                 captureDevice.automaticallyEnablesLowLightBoostWhenAvailable = true
             }
+            if (captureDevice.isTorchModeSupported(AVCaptureTorchModeAuto)) {
+                captureDevice.torchMode = AVCaptureTorchModeAuto
+            }
             captureDevice.unlockForConfiguration()
         }
     }
     return captureDevice
-}
-
-private fun prepareCaptureDevice(
-    captureDevice: AVCaptureDevice,
-) {
-    //TODO need to retest this part
-    captureDevice.lockForConfiguration(null)
-
-    if (captureDevice.isAutoFocusRangeRestrictionSupported()) {
-        captureDevice.autoFocusRangeRestriction = AVCaptureAutoFocusRangeRestrictionNear
-    }
-    if (captureDevice.isLowLightBoostSupported()) {
-        captureDevice.automaticallyEnablesLowLightBoostWhenAvailable = true
-    }
-    if (captureDevice.isTorchModeSupported(AVCaptureTorchModeAuto)) {
-        captureDevice.torchMode = AVCaptureTorchModeAuto
-    }
-
-    captureDevice.unlockForConfiguration()
 }
 
 private class BarcodeAnalyzer(
