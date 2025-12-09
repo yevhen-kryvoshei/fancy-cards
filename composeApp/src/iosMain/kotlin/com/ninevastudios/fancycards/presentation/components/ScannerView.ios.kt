@@ -10,8 +10,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitView
+import com.ninevastudios.fancycards.domain.allFormats
+import com.ninevastudios.fancycards.domain.asFormat
+import com.ninevastudios.fancycards.domain.toMetadataObjectTypes
 import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.ObjCObjectVar
+import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.readValue
 import platform.AVFoundation.AVCaptureAutoFocusRangeRestrictionNear
 import platform.AVFoundation.AVCaptureConnection
@@ -36,6 +41,7 @@ import platform.AVFoundation.isLowLightBoostSupported
 import platform.AVFoundation.isTorchModeSupported
 import platform.AVFoundation.torchMode
 import platform.CoreGraphics.CGRectZero
+import platform.Foundation.NSError
 import platform.QuartzCore.CALayer
 import platform.UIKit.UIView
 import platform.darwin.NSObject
@@ -59,10 +65,7 @@ actual fun ScannerView(
             modifier = Modifier.fillMaxSize(),
             factory = { uiView }
         )
-        OverlayView(
-            innerPaddings = paddingValues,
-            addCardViewModel = addCardViewModel
-        )
+        OverlayView(addCardViewModel)
     }
 }
 
@@ -126,7 +129,8 @@ private fun init(
         objectsDelegate = analyzer,
         queue = dispatch_get_main_queue(),
     )
-    captureMetadataOutput.metadataObjectTypes = captureMetadataOutput.availableMetadataObjectTypes
+    //TODO need to retest this line, prone to crashing
+    captureMetadataOutput.metadataObjectTypes = allFormats.toMetadataObjectTypes()
 
     previewLayer.apply {
         setVideoGravity(videoGravity = AVLayerVideoGravityResizeAspectFill)
@@ -145,16 +149,33 @@ private fun stopSession() {
 }
 
 private fun prepareCaptureDevice(): AVCaptureDevice? {
-    return AVCaptureDevice.defaultDeviceWithDeviceType(
+    val captureDevice = AVCaptureDevice.defaultDeviceWithDeviceType(
         deviceType = AVCaptureDeviceTypeBuiltInWideAngleCamera,
         mediaType = AVMediaTypeVideo,
         position = AVCaptureDevicePositionBack,
     )
+    memScoped {
+        captureDevice?.let {
+            val errorPointer = alloc<ObjCObjectVar<NSError?>>()
+            captureDevice.lockForConfiguration(errorPtr)
+            if (errorPointer.value != null) return@memScoped
+
+            if (captureDevice.isAutoFocusRangeRestrictionSupported()) {
+                captureDevice.autoFocusRangeRestriction = AVCaptureAutoFocusRangeRestrictionNear
+            }
+            if (captureDevice.isLowLightBoostSupported()) {
+                captureDevice.automaticallyEnablesLowLightBoostWhenAvailable = true
+            }
+            captureDevice.unlockForConfiguration()
+        }
+    }
+    return captureDevice
 }
 
 private fun prepareCaptureDevice(
     captureDevice: AVCaptureDevice,
 ) {
+    //TODO need to retest this part
     captureDevice.lockForConfiguration(null)
 
     if (captureDevice.isAutoFocusRangeRestrictionSupported()) {
@@ -184,11 +205,13 @@ private class BarcodeAnalyzer(
         println("MY_LOG --- output: $output")
         for (metadata in didOutputMetadataObjects) {
             if (metadata !is AVMetadataMachineReadableCodeObject) continue
-            val barcode = previewLayer.transformedMetadataObjectForMetadataObject(
-                metadataObject = metadata
-            ) as? AVMetadataMachineReadableCodeObject
-            onScanSuccess.invoke(barcode?.stringValue.orEmpty())
-            println("MY_LOG --- BarcodeAnalyzer iOS, onScanSuccess: $barcode")
+            if (metadata.type.asFormat in allFormats) {
+                val barcode = previewLayer.transformedMetadataObjectForMetadataObject(
+                    metadataObject = metadata
+                ) as? AVMetadataMachineReadableCodeObject
+                onScanSuccess.invoke(barcode?.stringValue.orEmpty())
+                println("MY_LOG --- BarcodeAnalyzer iOS, onScanSuccess: $barcode")
+            }
         }
     }
 }

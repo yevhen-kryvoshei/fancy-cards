@@ -28,6 +28,9 @@ import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
+import com.ninevastudios.fancycards.domain.allFormats
+import com.ninevastudios.fancycards.domain.asFormat
+import com.ninevastudios.fancycards.domain.toBarcodeScannerOptions
 import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
 
 @Composable
@@ -77,10 +80,7 @@ actual fun ScannerView(
                 previewView
             }
         )
-        OverlayView(
-            innerPaddings = paddingValues,
-            addCardViewModel = addCardViewModel
-        )
+        OverlayView(addCardViewModel)
     }
 }
 
@@ -127,7 +127,7 @@ private class BarcodeAnalyzer(
     @OptIn(ExperimentalGetImage::class)
     override fun analyze(imageProxy: ImageProxy) {
         val options = BarcodeScannerOptions.Builder()
-            .setBarcodeFormats(Barcode.FORMAT_CODABAR)
+            .setBarcodeFormats(allFormats.toBarcodeScannerOptions() ?: Barcode.FORMAT_ALL_FORMATS)
             .build()
         val scanner = BarcodeScanning.getClient(options)
 
@@ -137,24 +137,27 @@ private class BarcodeAnalyzer(
                     image,
                     imageProxy.imageInfo.rotationDegrees
                 )
-            )
-                .addOnSuccessListener { barcodes ->
-                    barcodes.takeIf { it.isNotEmpty() }
-                        ?.mapNotNull { it.rawValue }
-                        ?.joinToString { "," }
-                        ?.let {
-                            onScanSuccess(it)
-                            scanner.close()
-                        }
+            ).addOnSuccessListener { barcodes ->
+                for (barcode in barcodes) {
+                    val barcodeFormat = barcode.format.asFormat
+                    if (barcodeFormat in allFormats) {
+                        barcodes.takeIf { it.isNotEmpty() }
+                            ?.mapNotNull { it.rawValue }
+                            ?.joinToString { "," }
+                            ?.let {
+                                onScanSuccess(it)
+                                scanner.close()
+                            }
+                    }
                 }
-                .addOnCompleteListener {
-                    imageProxy.close()
-                }
-                .addOnFailureListener {
-                    onScannedFailed(it.message.orEmpty())
-                    scanner.close()
-                }
-                .addOnCanceledListener { }
+            }.addOnCompleteListener {
+                imageProxy.close()
+            }.addOnFailureListener {
+                onScannedFailed(it.message.orEmpty())
+                scanner.close()
+            }.addOnCanceledListener {
+                scanner.close()
+            }
         }
     }
 }
