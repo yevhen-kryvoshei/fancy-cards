@@ -9,5 +9,5 @@ expect fun ScannerView(
     paddingValues: PaddingValues,
     addCardViewModel: AddCardViewModel,
     onScanSuccess: (String) -> Unit,
-    onScannedFailed: (String) -> Unit
+    onScannedFailed: (String) -> Unit,
 )

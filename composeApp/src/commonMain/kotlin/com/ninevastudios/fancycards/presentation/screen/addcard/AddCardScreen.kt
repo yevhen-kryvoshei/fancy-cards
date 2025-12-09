@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -99,10 +100,10 @@ fun AddCardScreen(
             viewModel.updateSaveButtonState(!uiState.isNeedToScanCard)
             if (uiState.isNeedToScanCard) {
                 ScannerView(
-                    paddingValues,
-                    addCardViewModel,
-                    onScanSuccess,
-                    {}
+                    paddingValues = paddingValues,
+                    addCardViewModel = addCardViewModel,
+                    onScanSuccess = onScanSuccess,
+                    onScannedFailed = {},
                 )
             } else {
                 AddCustomCardView(
@@ -154,18 +155,26 @@ private fun AddCustomCardView(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top
     ) {
-        HintView()
-        CardNameInput(addCardViewModel)
-        CardNumberInput(addCardViewModel)
-        TabsWithTitles(pagerState)
-        BrandsAndStyles(
-            mainViewModel,
-            pagerState,
-            onBrandSelectedAction,
-            onStyleSelectedAction
-        )
-        ScanCardButton {
-            onScanButtonClickedAction.invoke()
+        Column(
+            modifier = Modifier.weight(0.5f, true)
+        ) {
+            HintView()
+            CardNameInput(addCardViewModel)
+            CardNumberInput(addCardViewModel)
+        }
+        Column(
+            modifier = Modifier.weight(0.5f, true)
+        ) {
+            TabsWithTitles(pagerState)
+            BrandsAndStyles(
+                mainViewModel,
+                pagerState,
+                onBrandSelectedAction,
+                onStyleSelectedAction
+            )
+            ScanCardButton {
+                onScanButtonClickedAction.invoke()
+            }
         }
     }
 }
@@ -180,7 +189,7 @@ private fun TabsWithTitles(
     )
     val coroutineScope = rememberCoroutineScope()
     SecondaryTabRow(
-        modifier = Modifier.fillMaxWidth().height((60.dp)),
+        modifier = Modifier.fillMaxWidth().wrapContentHeight(),
         selectedTabIndex = pagerState.currentPage,
     ) {
         tabTitles.forEachIndexed { index, title ->
@@ -210,8 +219,7 @@ private fun BrandsAndStyles(
 ) {
     val mainState by mainViewModel.uiState.collectAsStateWithLifecycle()
     HorizontalPager(
-        modifier = Modifier.fillMaxHeight(0.82f)
-            .padding(bottom = 8.dp),
+        modifier = Modifier.fillMaxHeight(0.7f),
         state = pagerState
     ) { pageIndex ->
         when (pageIndex) {
@@ -404,7 +412,7 @@ private fun CardNameInput(
     var isCardNameEmpty by remember { mutableStateOf(false) }
     var isAllowErrors by remember { mutableStateOf(false) }
     TextField(
-        modifier = Modifier.padding(8.dp),
+        modifier = Modifier.padding(4.dp),
         value = cardNameInput,
         onValueChange = {
             isAllowErrors = true
@@ -456,7 +464,7 @@ private fun CardNumberInput(
     var isNewNumberValid by remember { mutableStateOf(false) }
     var isAllowErrors by remember { mutableStateOf(false) }
     TextField(
-        modifier = Modifier.padding(8.dp),
+        modifier = Modifier.padding(4.dp),
         value = newCardNumber,
         onValueChange = {
             isAllowErrors = true

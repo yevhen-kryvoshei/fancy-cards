@@ -56,6 +56,9 @@ import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.data.sensor.RotationData
 import com.ninevastudios.fancycards.domain.FancyBarcodePainterFactory
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
+import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.card_number_formatted
+import org.jetbrains.compose.resources.stringResource
 import qrgenerator.barcodepainter.BarcodeFormat
 import qrgenerator.barcodepainter.rememberBarcodePainter
 import kotlin.math.cos
@@ -302,21 +305,30 @@ private fun CardFace(
             } else {
                 Column(
                     modifier = Modifier
-                        .fillMaxSize(fraction = 0.95f)
-                        .graphicsLayer(rotationY = 180f, scaleX = 1.2f, scaleY = 1.2f)
+                        .fillMaxSize()
+                        .aspectRatio(0.66f)
+                        .graphicsLayer(rotationY = 180f, scaleX = 1.3f, scaleY = 1.3f)
                         .rotate(270f),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Image(
-                        alignment = Alignment.TopStart,
+                        alignment = Alignment.Center,
                         painter = barcodePainter,
                         contentDescription = "",
-                        modifier = Modifier.fillMaxWidth().padding(24.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                top = 16.dp,
+                                bottom = 4.dp
+                            )
                     )
                     Text(
-                        fontSize = 24.sp,
-                        text = "CN: $barcodeText",
+                        fontSize = 12.sp,
+                        text = stringResource(
+                            Res.string.card_number_formatted,
+                            barcodeText
+                        )
                     )
                 }
             }
