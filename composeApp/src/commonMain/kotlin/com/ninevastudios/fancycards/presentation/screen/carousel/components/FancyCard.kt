@@ -8,6 +8,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,6 +44,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -62,6 +64,7 @@ import com.ninevastudios.fancycards.domain.getLogoRes
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
 import fancycards.composeapp.generated.resources.card_number_formatted
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import qrgenerator.barcodepainter.BarcodeFormat
 import qrgenerator.barcodepainter.rememberBarcodePainter
@@ -251,34 +254,59 @@ private fun CardFace(
         format = BarcodeFormat.Codabar,
         factory = painterFactory
     )
+    val shouldDisplayFrontSide = (flipValue in 270f..360f) || (flipValue in 0f..90f)
+    val logoDrawable = selectedCard.brand.getLogoRes()
+    val targetBackground = if (logoDrawable != null && shouldDisplayFrontSide) {
+        Color(selectedCard.brand.accentColor)
+    } else {
+        Color.White
+    }
     Box(
-        modifier = modifier.shadow(24.dp, cardShape)
+        modifier = modifier
+            .shadow(24.dp, cardShape)
     ) {
         Card(
             modifier = modifier
                 .clip(shape = cardShape)
                 .aspectRatio(0.66f),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = targetBackground),
         ) {
-            val shouldDisplayFrontSide = (flipValue in 270f..360f) || (flipValue in 0f..90f)
-
             if (shouldDisplayFrontSide) {
-                Box(
-                    contentAlignment = Alignment.BottomCenter
+                Column (
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    AsyncImage(
-                        model = ImageRequest.Builder(LocalPlatformContext.current)
-                            .data(selectedCard.getLogoRes())
-                            .build(),
-                        contentDescription = "",
-                        contentScale = ContentScale.FillWidth,
-                        placeholder = rememberVectorPainter(Icons.Filled.Image),
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    var targetPadding = 8.dp
+                    var targetPainter: Painter = rememberVectorPainter(Icons.Filled.Image)
+
+                    if (logoDrawable != null) {
+                        targetPainter = painterResource(logoDrawable)
+                        val intrinsicWidth = targetPainter.intrinsicSize.width
+                        val intrinsicHeight = targetPainter.intrinsicSize.height
+                        if (intrinsicWidth.div(intrinsicHeight) <= 2) {
+                            targetPadding = 20.dp
+                        }
+                    }
+                    Card(
+                        modifier = Modifier
+                            .fillMaxSize(0.65f)
+                            .aspectRatio(1f),
+                        shape = cardShape,
+                        colors = CardDefaults.cardColors().copy(containerColor = targetBackground)
+                    ) {
+                        Image(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(targetPadding),
+                            painter = targetPainter,
+                            contentDescription = "Brand logo image",
+                        )
+                    }
                     Card(
                         modifier = modifier
                             .wrapContentSize()
-                            .padding(bottom = 48.dp)
+                            .padding(bottom = 24.dp)
                             .padding(horizontal = 24.dp)
                             .clip(shape = barcodeShape)
                             .aspectRatio(1.6f),

@@ -42,7 +42,7 @@ fun CarouselScreen(
         FancyCardsList(
             viewModel = viewModel,
             onCardSelectedAction = { selectedCard ->
-                backgroundColor = Color(selectedCard.brand.accentColor).copy(alpha = 0.4f)
+                backgroundColor = Color(selectedCard.brand.accentColor).copy(alpha = 0.15f)
                 viewModel.setToolbarTitle(selectedCard.brand.name)
             },
         )
