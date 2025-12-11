@@ -8,6 +8,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -63,6 +66,7 @@ import com.ninevastudios.fancycards.presentation.screen.details.CardDetailsScree
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
 import fancycards.composeapp.generated.resources.label_no_cards
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -159,11 +163,31 @@ private fun ListItem(
     val cardShape = RoundedCornerShape(12.dp)
 
     Column {
+        val logoDrawable = selectedCard.brand.getLogoRes()
+        val targetBackground = if (logoDrawable != null) {
+            Color(selectedCard.brand.accentColor)
+        } else {
+            Color.LightGray
+        }
         Box(
             modifier = Modifier
-                .wrapContentSize(align = Alignment.BottomCenter)
-                .clip(cardShape)
+                .padding(2.dp)
+                .wrapContentSize(align = Alignment.Center)
+                .aspectRatio(1f)
+                .fillMaxSize(),
+            contentAlignment = Alignment.TopEnd,
         ) {
+            var targetPadding = 8.dp
+            var targetPainter: Painter = rememberVectorPainter(Icons.Filled.Image)
+
+            if (logoDrawable != null) {
+                targetPainter = painterResource(logoDrawable)
+                val intrinsicWidth = targetPainter.intrinsicSize.width
+                val intrinsicHeight = targetPainter.intrinsicSize.height
+                if (intrinsicWidth.div(intrinsicHeight) <= 2) {
+                    targetPadding = 20.dp
+                }
+            }
             Card(
                 modifier = Modifier
                     .fillMaxSize()
@@ -173,19 +197,15 @@ private fun ListItem(
                     onCardSelectedAction(selectedCard)
                 },
                 colors = CardDefaults.cardColors().copy(
-                    containerColor = Color(selectedCard.brand.accentColor)
+                    containerColor = targetBackground
                 )
             ) {
-                AsyncImage(
+                Image(
                     modifier = Modifier
-                        .fillMaxSize(),
-                    model = ImageRequest.Builder(LocalPlatformContext.current)
-                        .data(selectedCard.getLogoRes())
-                        .crossfade(true)
-                        .build(),
-                    contentDescription = "",
-                    placeholder = rememberVectorPainter(Icons.Filled.Image),
-                    error = rememberVectorPainter(Icons.Filled.Image),
+                        .fillMaxSize()
+                        .padding(targetPadding),
+                    painter = targetPainter,
+                    contentDescription = "Brand logo image",
                 )
             }
             var isFavorite by remember { mutableStateOf(selectedCard.card.isFavorite) }

@@ -143,6 +143,9 @@ private fun AddCustomCardView(
         if (pagerState.currentPage == 0) {
             addCardViewModel.setCurrentCardBrand(it)
             addCardViewModel.setCurrentCardColor(null)
+            it?.let {
+                addCardViewModel.setCurrentCardName(it.name)
+            }
         }
     }
     val onStyleSelectedAction: (Int?) -> Unit = {
