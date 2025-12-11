@@ -53,6 +53,7 @@ class MainViewModel(
     init {
         getCardsData()
         getAllBrands()
+        dataInitializer.initData()
     }
 
     fun addCardWithExistingBrand(
@@ -75,7 +76,7 @@ class MainViewModel(
     fun addCardWithoutBrand(
         cardName: String,
         cardNumber: String,
-        cardColor: Long
+        cardColor: Int
     ) {
         viewModelScope.launch {
             val user = repository.getCurrentUser().first() ?: run {
@@ -417,7 +418,7 @@ class MainViewModel(
         var tries = 3
         viewModelScope.launch {
             if (tries > 0) {
-                dataInitializer.initMockData()
+                dataInitializer.initData()
                 getCardsData()
                 tries--
             } else {

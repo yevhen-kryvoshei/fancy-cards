@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -55,6 +56,8 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.ninevastudios.fancycards.data.CardWithBrand
+import com.ninevastudios.fancycards.domain.getLogoRes
+import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.screen.carousel.components.LoadingView
 import com.ninevastudios.fancycards.presentation.screen.details.CardDetailsScreen
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
@@ -78,7 +81,7 @@ internal fun TilesScreen(
 
             Box(
                 modifier = Modifier
-                    .fillMaxSize(),
+                    .fillMaxSize().padding(paddingValues),
                 contentAlignment = Alignment.TopCenter
             ) {
                 AnimatedContent(
@@ -99,15 +102,9 @@ internal fun TilesScreen(
                 ) {
                     viewModel.toggleFullBrightness(it)
                     if (it) {
-                        CardDetailsScreen(
-                            paddingValues = paddingValues,
-                            viewModel = viewModel
-                        )
+                        CardDetailsScreen(viewModel)
                     } else {
-                        CardsList(
-                            paddingValues = paddingValues,
-                            viewModel = viewModel
-                        ) { card ->
+                        CardsList(viewModel) { card ->
                             viewModel.selectCard(card)
                         }
                     }
@@ -115,13 +112,15 @@ internal fun TilesScreen(
             }
         }
 
-        else -> NoCardsView(paddingValues)
+        else -> {
+            viewModel.setTobBarActionsForDestination(Destination.TilesScreen)
+            NoCardsView()
+        }
     }
 }
 
 @Composable
 private fun CardsList(
-    paddingValues: PaddingValues,
     viewModel: MainViewModel,
     onCardClickedAction: (CardWithBrand) -> Unit
 ) {
@@ -132,8 +131,6 @@ private fun CardsList(
         if (isSearchActive) allCardsFiltered else allUserCards
     }
     LazyVerticalGrid(
-        modifier = Modifier
-            .padding(paddingValues),
         columns = GridCells.Adaptive(minSize = 120.dp),
         contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -176,26 +173,20 @@ private fun ListItem(
                     onCardSelectedAction(selectedCard)
                 },
                 colors = CardDefaults.cardColors().copy(
-                    containerColor = if (selectedCard.brand.smallLogoUrl.isEmpty()) {
-                        Color(selectedCard.brand.accentColor)
-                    } else {
-                        Color.Transparent
-                    }
+                    containerColor = Color(selectedCard.brand.accentColor)
                 )
             ) {
-                if (selectedCard.brand.smallLogoUrl.isNotEmpty()) {
-                    AsyncImage(
-                        modifier = Modifier
-                            .fillMaxSize(),
-                        model = ImageRequest.Builder(LocalPlatformContext.current)
-                            .data(selectedCard.brand.smallLogoUrl)
-                            .crossfade(true)
-                            .build(),
-                        contentDescription = "",
-                        placeholder = rememberVectorPainter(Icons.Filled.Image),
-                        error = rememberVectorPainter(Icons.Filled.Image),
-                    )
-                }
+                AsyncImage(
+                    modifier = Modifier
+                        .fillMaxSize(),
+                    model = ImageRequest.Builder(LocalPlatformContext.current)
+                        .data(selectedCard.getLogoRes())
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = "",
+                    placeholder = rememberVectorPainter(Icons.Filled.Image),
+                    error = rememberVectorPainter(Icons.Filled.Image),
+                )
             }
             var isFavorite by remember { mutableStateOf(selectedCard.card.isFavorite) }
             FavoriteButton(isFavorite) { isFavorite ->
@@ -262,16 +253,18 @@ private fun FavoriteButton(
 }
 
 @Composable
-private fun NoCardsView(
-    paddingValues: PaddingValues
-) {
-    Box(
-        modifier = Modifier.fillMaxSize().padding(paddingValues),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = stringResource(Res.string.label_no_cards),
+private fun NoCardsView() {
+    Text(
+        modifier = Modifier.fillMaxSize()
+            .wrapContentHeight(align = Alignment.CenterVertically),
+        text = stringResource(Res.string.label_no_cards),
+        style = MaterialTheme.typography.headlineLarge.copy(
+            color = Color.DarkGray.copy(
+                alpha = 0.3f
+            ),
             textAlign = TextAlign.Center
-        )
-    }
+        ),
+        fontWeight = FontWeight.SemiBold,
+        textAlign = TextAlign.Center,
+    )
 }

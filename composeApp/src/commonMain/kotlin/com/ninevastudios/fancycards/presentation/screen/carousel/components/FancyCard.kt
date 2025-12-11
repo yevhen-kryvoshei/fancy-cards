@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.safeGesturesPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
@@ -41,6 +43,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -55,6 +58,7 @@ import coil3.request.ImageRequest
 import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.data.sensor.RotationData
 import com.ninevastudios.fancycards.domain.FancyBarcodePainterFactory
+import com.ninevastudios.fancycards.domain.getLogoRes
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
 import fancycards.composeapp.generated.resources.card_number_formatted
@@ -240,8 +244,6 @@ private fun CardFace(
 ) {
     val cardShape = RoundedCornerShape(20.dp)
     val barcodeShape = RoundedCornerShape(8.dp)
-
-    val cardLogo = selectedCard.brand.largeLogoUrl
     val barcodeText = selectedCard.card.number
     val painterFactory = FancyBarcodePainterFactory()
     val barcodePainter = rememberBarcodePainter(
@@ -266,10 +268,11 @@ private fun CardFace(
                 ) {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalPlatformContext.current)
-                            .data(cardLogo)
+                            .data(selectedCard.getLogoRes())
                             .build(),
                         contentDescription = "",
                         contentScale = ContentScale.FillWidth,
+                        placeholder = rememberVectorPainter(Icons.Filled.Image),
                         modifier = Modifier.fillMaxSize()
                     )
                     Card(
