@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
@@ -21,13 +23,17 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.domain.FancyBarcodePainterFactory
+import com.ninevastudios.fancycards.domain.getLogoRes
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
 import fancycards.composeapp.generated.resources.card_number_formatted
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import qrgenerator.barcodepainter.BarcodeFormat
 import qrgenerator.barcodepainter.rememberBarcodePainter
@@ -50,13 +56,14 @@ fun CardDetailsScreen(
             format = BarcodeFormat.Codabar,
             factory = painterFactory
         )
-        Box(
+        Column (
             modifier = Modifier
                 .fillMaxSize()
                 .background(
-                    Color(currentSelectedCard.brand.accentColor).copy(alpha = 0.3f)
+                    Color(currentSelectedCard.brand.accentColor).copy(alpha = 0.15f)
                 ),
-            contentAlignment = Alignment.Center
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
             Card(
                 modifier = Modifier
@@ -90,6 +97,33 @@ fun CardDetailsScreen(
                             Res.string.card_number_formatted,
                             barcodeText
                         )
+                    )
+                }
+            }
+            val logoDrawable = currentSelectedCard.brand.getLogoRes()
+            if (logoDrawable != null) {
+                val targetPainter = painterResource(logoDrawable)
+                val intrinsicWidth = targetPainter.intrinsicSize.width
+                val intrinsicHeight = targetPainter.intrinsicSize.height
+                val targetPadding = if (intrinsicWidth.div(intrinsicHeight) <= 2) {
+                    20.dp
+                } else {
+                    8.dp
+                }
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth(0.8f)
+                        .padding(bottom = 48.dp)
+                        .aspectRatio(2.5f),
+                    shape = cardShape,
+                    colors = CardDefaults.cardColors().copy(containerColor = Color(currentSelectedCard.brand.accentColor))
+                ) {
+                    Image(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(targetPadding),
+                        painter = targetPainter,
+                        contentDescription = "Brand logo image",
                     )
                 }
             }
