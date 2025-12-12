@@ -10,10 +10,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,8 +22,9 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -56,7 +56,7 @@ fun CardDetailsScreen(
             format = BarcodeFormat.Codabar,
             factory = painterFactory
         )
-        Column (
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
@@ -100,6 +100,7 @@ fun CardDetailsScreen(
                     )
                 }
             }
+            val isCustomBrand = currentSelectedCard.brand.isCustom
             val logoDrawable = currentSelectedCard.brand.getLogoRes()
             if (logoDrawable != null) {
                 val targetPainter = painterResource(logoDrawable)
@@ -116,15 +117,37 @@ fun CardDetailsScreen(
                         .padding(bottom = 48.dp)
                         .aspectRatio(2.5f),
                     shape = cardShape,
-                    colors = CardDefaults.cardColors().copy(containerColor = Color(currentSelectedCard.brand.accentColor))
-                ) {
-                    Image(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(targetPadding),
-                        painter = targetPainter,
-                        contentDescription = "Brand logo image",
+                    colors = CardDefaults.cardColors().copy(
+                        containerColor = Color(currentSelectedCard.brand.accentColor)
                     )
+                ) {
+                    if (!isCustomBrand) {
+                        Image(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(targetPadding),
+                            painter = targetPainter,
+                            contentDescription = "Brand logo image",
+                        )
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = currentSelectedCard.brand.name,
+                                style = MaterialTheme.typography.displaySmall.copy(
+                                    color = Color.DarkGray.copy(
+                                        alpha = 0.75f
+                                    ),
+                                    fontWeight = FontWeight.Bold,
+                                    fontStyle = FontStyle.Italic
+                                ),
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
                 }
             }
         }

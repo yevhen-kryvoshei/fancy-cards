@@ -85,8 +85,13 @@ class MainViewModel(
             }
             val state = _uiState.value
             val cardId = state.allUserCards.size.plus(1).toLong()
-            val brandId = "10$cardId".toLong()
-            val newBrand = Brand(brandId, cardName, "", "", cardColor, isCustom = true)
+            val brandId = "1000$cardId"
+            val newBrand = Brand(
+                brandId = brandId,
+                name = cardName,
+                accentColor = cardColor,
+                logoReference = "",
+                isCustom = true)
             val newCard = Card(cardId, user.userId, cardNumber, cardName)
             addNewCard(newCard, newBrand)
         }

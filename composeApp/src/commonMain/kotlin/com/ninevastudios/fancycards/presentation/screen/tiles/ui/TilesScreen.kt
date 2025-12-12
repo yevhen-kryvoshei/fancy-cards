@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -164,6 +165,7 @@ private fun ListItem(
 
     Column {
         val logoDrawable = selectedCard.brand.getLogoRes()
+        val isCustomCard = selectedCard.brand.isCustom
         val targetBackground = if (logoDrawable != null) {
             Color(selectedCard.brand.accentColor)
         } else {
@@ -200,13 +202,32 @@ private fun ListItem(
                     containerColor = targetBackground
                 )
             ) {
-                Image(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(targetPadding),
-                    painter = targetPainter,
-                    contentDescription = "Brand logo image",
-                )
+                if (!isCustomCard) {
+                    Image(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(targetPadding),
+                        painter = targetPainter,
+                        contentDescription = "Brand logo image",
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = selectedCard.brand.name,
+                            style = MaterialTheme.typography.headlineSmall.copy(
+                                color = Color.DarkGray.copy(
+                                    alpha = 0.75f
+                                ),
+                                fontWeight = FontWeight.SemiBold,
+                            ),
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
             }
             var isFavorite by remember { mutableStateOf(selectedCard.card.isFavorite) }
             FavoriteButton(isFavorite) { isFavorite ->

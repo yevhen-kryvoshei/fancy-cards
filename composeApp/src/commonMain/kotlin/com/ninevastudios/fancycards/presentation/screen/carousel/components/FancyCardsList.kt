@@ -70,8 +70,6 @@ internal fun FancyCardsList(
                     snapPosition = SnapPosition.Center,
                 ) { page ->
                     FancyCard(
-                        //TODO currently isVisible not working
-                        isVisible = page == pagerState.currentPage,
                         viewModel = viewModel,
                         selectedCardIndex = page,
                     )
