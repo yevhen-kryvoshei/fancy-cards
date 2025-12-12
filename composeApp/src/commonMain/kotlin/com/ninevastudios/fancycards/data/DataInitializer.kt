@@ -87,7 +87,7 @@ fun List<LocalBrand>.toBrandsList(): List<Brand> {
 fun LocalBrand.toBrand() = Brand(
     brandId = this.id,
     name = this.name,
-    logoReference = "${this.logoReference.removeSuffix(".png")}",
+    logoReference = this.logoReference.removeSuffix(".png"),
     accentColor = this.getColor()
 )
 
