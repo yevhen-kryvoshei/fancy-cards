@@ -220,7 +220,11 @@ class MainViewModel(
 
     fun setToolbarTitle(titleRes: StringResource) {
         viewModelScope.launch {
-            getString(titleRes)
+            _uiState.update { state ->
+                state.copy(
+                    currentScreenTitle = getString(titleRes)
+                )
+            }
         }
     }
 
@@ -336,6 +340,7 @@ class MainViewModel(
             navigator.navigate(Destination.AddCardScreen)
             _uiState.update { state ->
                 state.copy(
+                    isSearchActive = false,
                     lastNavIndex = 1
                 )
             }

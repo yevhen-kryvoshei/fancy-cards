@@ -66,7 +66,9 @@ import com.ninevastudios.fancycards.presentation.screen.carousel.components.Load
 import com.ninevastudios.fancycards.presentation.screen.details.CardDetailsScreen
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.label_all_cards
 import fancycards.composeapp.generated.resources.label_no_cards
+import fancycards.composeapp.generated.resources.label_no_cards_found
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -77,10 +79,15 @@ internal fun TilesScreen(
     viewModel: MainViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
+    var noCardsFoundState by remember { mutableStateOf(false) }
+    noCardsFoundState = uiState.allCardsFiltered.isEmpty() && uiState.isSearchActive
     when {
         uiState.isLoadingData -> LoadingView()
+        uiState.allCardsFiltered.isEmpty() && uiState.isSearchActive -> {
+            NoCardsFoundView()
+        }
         uiState.allUserCards.isNotEmpty() -> {
+            viewModel.setToolbarTitle(Res.string.label_all_cards)
             var isFlipped by remember { mutableStateOf(false) }
             isFlipped = uiState.currentSelectedCard != null
 
@@ -116,7 +123,6 @@ internal fun TilesScreen(
                 }
             }
         }
-
         else -> {
             viewModel.setTobBarActionsForDestination(Destination.TilesScreen)
             NoCardsView()
@@ -299,6 +305,23 @@ private fun NoCardsView() {
         modifier = Modifier.fillMaxSize()
             .wrapContentHeight(align = Alignment.CenterVertically),
         text = stringResource(Res.string.label_no_cards),
+        style = MaterialTheme.typography.headlineLarge.copy(
+            color = Color.DarkGray.copy(
+                alpha = 0.3f
+            ),
+            textAlign = TextAlign.Center
+        ),
+        fontWeight = FontWeight.SemiBold,
+        textAlign = TextAlign.Center,
+    )
+}
+
+@Composable
+private fun NoCardsFoundView() {
+    Text(
+        modifier = Modifier.fillMaxSize()
+            .wrapContentHeight(align = Alignment.CenterVertically),
+        text = stringResource(Res.string.label_no_cards_found),
         style = MaterialTheme.typography.headlineLarge.copy(
             color = Color.DarkGray.copy(
                 alpha = 0.3f

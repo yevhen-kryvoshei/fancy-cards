@@ -17,6 +17,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.SearchBarDefaults.InputField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -93,13 +94,13 @@ fun SearchCardAction(
         SearchBar(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 4.dp)
+                .padding(start = 4.dp).padding(16.dp)
                 .semantics {
                     isTraversalGroup = true
                 },
             state = state,
             inputField = {
-                SearchBarDefaults.InputField(
+                InputField(
                     modifier = Modifier.focusRequester(focusRequester),
                     query = searchQuery,
                     onQueryChange = {

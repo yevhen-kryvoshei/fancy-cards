@@ -8,6 +8,7 @@
     <string name="label_all_cards">All Cards</string>
     <string name="label_no_favorite_cards">No favorite cards</string>
     <string name="label_no_cards">No cards available</string>
+    <string name="label_no_cards_found">No cards found</string>
     <string name="label_add_card_hint">Enter card name\nScan or manually enter card number\nSelect existing brand or use custom card style\n</string>
     <string name="label_enter_card_name">Enter card name</string>
     <string name="label_enter_card_number">Enter card number</string>
