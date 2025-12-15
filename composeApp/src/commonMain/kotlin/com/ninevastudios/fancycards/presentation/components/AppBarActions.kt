@@ -243,6 +243,10 @@ fun EditCardAction(
             text = {
                 TextField(
                     value = newCardNumber,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done
+                    ),
                     onValueChange = {
                         isAllowErrors = true
                         newCardNumber = it
