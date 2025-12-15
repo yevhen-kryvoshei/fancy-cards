@@ -14,10 +14,14 @@ import com.ninevastudios.fancycards.domain.allFormats
 import com.ninevastudios.fancycards.domain.asFormat
 import com.ninevastudios.fancycards.domain.toMetadataObjectTypes
 import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
+import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCObjectVar
+import kotlinx.cinterop.alloc
 import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.ptr
 import kotlinx.cinterop.readValue
+import kotlinx.cinterop.value
 import platform.AVFoundation.AVCaptureAutoFocusRangeRestrictionNear
 import platform.AVFoundation.AVCaptureConnection
 import platform.AVFoundation.AVCaptureDevice
@@ -146,6 +150,7 @@ private fun stopSession() {
     captureSession.stopRunning()
 }
 
+@OptIn(BetaInteropApi::class)
 private fun prepareCaptureDevice(): AVCaptureDevice? {
     val captureDevice = AVCaptureDevice.defaultDeviceWithDeviceType(
         deviceType = AVCaptureDeviceTypeBuiltInWideAngleCamera,
@@ -155,7 +160,7 @@ private fun prepareCaptureDevice(): AVCaptureDevice? {
     memScoped {
         captureDevice?.let {
             val errorPointer = alloc<ObjCObjectVar<NSError?>>()
-            captureDevice.lockForConfiguration(errorPtr)
+            captureDevice.lockForConfiguration(errorPointer.ptr)
             if (errorPointer.value != null) return@memScoped
 
             if (captureDevice.isAutoFocusRangeRestrictionSupported()) {
