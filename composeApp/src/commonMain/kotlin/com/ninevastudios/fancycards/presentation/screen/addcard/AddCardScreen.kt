@@ -346,12 +346,19 @@ private fun ExistingBrandsList(
                         contentDescription = "Brand logo image"
                     )
                     if (isSelected) {
-                        Icon(
-                            modifier = Modifier.size(60.dp),
-                            imageVector = Icons.Default.CheckCircle,
-                            tint = Color.DarkGray,
-                            contentDescription = "Brand selection indicator"
-                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(4.dp),
+                            contentAlignment = Alignment.TopEnd
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(24.dp),
+                                imageVector = Icons.Default.CheckCircle,
+                                tint = Color.White,
+                                contentDescription = "Brand selected indicator"
+                            )
+                        }
                     }
                 }
                 Text(
@@ -413,14 +420,22 @@ private fun CustomStyleList(
                     colors = CardDefaults.cardColors().copy(
                         containerColor = Color(currentColor)
                     )
-                ) {}
-                if (isSelected) {
-                    Icon(
-                        modifier = Modifier.size(60.dp),
-                        imageVector = Icons.Default.CheckCircle,
-                        tint = Color.DarkGray,
-                        contentDescription = "Brand selected indicator"
-                    )
+                ) {
+                    if (isSelected) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(4.dp),
+                            contentAlignment = Alignment.TopEnd
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(24.dp),
+                                imageVector = Icons.Default.CheckCircle,
+                                tint = Color.White,
+                                contentDescription = "Brand selected indicator"
+                            )
+                        }
+                    }
                 }
             }
         }

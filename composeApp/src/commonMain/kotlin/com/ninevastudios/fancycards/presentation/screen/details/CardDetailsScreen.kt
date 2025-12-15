@@ -60,7 +60,7 @@ fun CardDetailsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
-                    Color(currentSelectedCard.brand.accentColor).copy(alpha = 0.15f)
+                    Color(currentSelectedCard.brand.accentColor)
                 ),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
