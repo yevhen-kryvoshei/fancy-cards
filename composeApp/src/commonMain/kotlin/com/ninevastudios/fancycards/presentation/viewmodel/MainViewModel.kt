@@ -329,12 +329,6 @@ class MainViewModel(
         }
     }
 
-    fun goToSettingsScreen() {
-        viewModelScope.launch {
-            navigator.navigate(Destination.SettingsScreen)
-        }
-    }
-
     fun goToAddCardScreen() {
         viewModelScope.launch {
             navigator.navigate(Destination.AddCardScreen)

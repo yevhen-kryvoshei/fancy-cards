@@ -29,6 +29,7 @@ import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.label_favorites_cards
 import fancycards.composeapp.generated.resources.label_no_favorite_cards
 import org.jetbrains.compose.resources.stringResource
 
@@ -76,13 +77,17 @@ internal fun FancyCardsList(
                 }
             }
 
-            else -> EmptyListView()
+            else -> EmptyListView(viewModel)
         }
     }
 }
 
 @Composable
-private fun EmptyListView() {
+private fun EmptyListView(
+    viewModel: MainViewModel
+) {
+    viewModel.setTobBarActionsForDestination(Destination.CarouselScreen)
+    viewModel.setToolbarTitle(Res.string.label_favorites_cards)
     Text(
         modifier = Modifier.fillMaxSize()
             .wrapContentHeight(align = Alignment.CenterVertically),

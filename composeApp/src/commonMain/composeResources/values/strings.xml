@@ -5,6 +5,7 @@
     <string name="label_available_cards">Available Cards</string>
     <string name="label_add_custom_card">Add custom card</string>
     <string name="label_favorites">Favorites</string>
+    <string name="label_favorites_cards">Favorites Cards</string>
     <string name="label_all_cards">All Cards</string>
     <string name="label_no_favorite_cards">No favorite cards</string>
     <string name="label_no_cards">No cards available</string>
@@ -12,10 +13,22 @@
     <string name="label_add_card_hint">Enter card name\nScan or manually enter card number\nSelect existing brand or use custom card style\n</string>
     <string name="label_enter_card_name">Enter card name</string>
     <string name="label_enter_card_number">Enter card number</string>
+    <string name="label_edit_card">Edit card</string>
     <string name="label_grand_camera_permission">"Grant camera permission to scan barcode"</string>
     <string name="label_request_camera_permission">Request camera permission</string>
     <string name="label_existing_brands">Existing Brands</string>
     <string name="label_custom_style">Custom Style</string>
+    <string name="label_card_search">Search card</string>
+    <string name="label_confirm">Confirm</string>
+    <string name="label_cancel">Cancel</string>
+    <string name="label_save">Save</string>
+
+    <!--content description(contentDescription parameter) labels-->
+    <string name="description_card_search">"Card search"</string>
+    <string name="description_clear_search_text">"Clear search text"</string>
+    <string name="description_go_back_action">Go back button</string>
+    <string name="description_close_action">Close screen</string>
+    <string name="description_edit_card">Edit card number</string>
 
     <string name="btn_import_from_image">Import from image</string>
     <string name="btn_enter_number_manually">Enter number manually</string>
@@ -36,5 +49,6 @@
     <string name="err_fail_remove_card">Failed to remove card!</string>
     <string name="err_card_name_long">Card name shouldn&apos;t be longer then 24 character</string>
     <string name="err_card_name_empty">Card name can&apos;t be empty</string>
+    <string name="err_card_name_same">Card number is the same as before</string>
     <string name="err_card_number_length">Card number must be exactly 12 characters long</string>
 </resources>
