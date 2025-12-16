@@ -48,6 +48,7 @@ import fancycards.composeapp.generated.resources.Res
 import fancycards.composeapp.generated.resources.description_card_search
 import fancycards.composeapp.generated.resources.description_clear_search_text
 import fancycards.composeapp.generated.resources.description_close_action
+import fancycards.composeapp.generated.resources.description_delete_card
 import fancycards.composeapp.generated.resources.description_edit_card
 import fancycards.composeapp.generated.resources.description_go_back_action
 import fancycards.composeapp.generated.resources.err_card_name_same
@@ -55,7 +56,10 @@ import fancycards.composeapp.generated.resources.err_card_number_length
 import fancycards.composeapp.generated.resources.label_cancel
 import fancycards.composeapp.generated.resources.label_card_search
 import fancycards.composeapp.generated.resources.label_confirm
+import fancycards.composeapp.generated.resources.label_delete
 import fancycards.composeapp.generated.resources.label_edit_card
+import fancycards.composeapp.generated.resources.label_remove_card
+import fancycards.composeapp.generated.resources.label_remove_warning
 import fancycards.composeapp.generated.resources.label_save
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -331,16 +335,16 @@ fun DeleteCardAction(
     ) {
         Icon(
             imageVector = Icons.Outlined.DeleteForever,
-            contentDescription = "Edit card number"
+            contentDescription = stringResource(Res.string.description_delete_card)
         )
     }
     if (isDialogShown) {
         AlertDialog(
             title = {
-                Text(text = "Remove this card?")
+                Text(text = stringResource(Res.string.label_remove_card))
             },
             text = {
-                Text(text = "This action can't be undone")
+                Text(text = stringResource(Res.string.label_remove_warning))
             },
             confirmButton = {
                 TextButton(
@@ -349,7 +353,7 @@ fun DeleteCardAction(
                         isDialogShown = false
                     },
                 ) {
-                    Text(text = "Delete")
+                    Text(text = stringResource(Res.string.label_delete))
                 }
             },
             dismissButton = {
@@ -358,7 +362,7 @@ fun DeleteCardAction(
                         isDialogShown = false
                     }
                 ) {
-                    Text(text = "Cancel")
+                    Text(text = stringResource(Res.string.label_cancel))
                 }
             },
             onDismissRequest = {

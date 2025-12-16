@@ -54,7 +54,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import com.ninevastudios.fancycards.data.Brand
 import com.ninevastudios.fancycards.domain.CameraPermissionStatus
 import com.ninevastudios.fancycards.domain.checkCameraPermission
@@ -62,13 +61,13 @@ import com.ninevastudios.fancycards.domain.getLogoRes
 import com.ninevastudios.fancycards.domain.requestCameraPermission
 import com.ninevastudios.fancycards.presentation.components.ScannerView
 import com.ninevastudios.fancycards.presentation.navigation.rememberSettingsController
-import com.ninevastudios.fancycards.presentation.state.MainScreenState
 import com.ninevastudios.fancycards.presentation.theme.colorList
 import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
-import fancycards.composeapp.generated.resources._0868542376b9967a96a571642bb294fe
 import fancycards.composeapp.generated.resources.btn_scan_card_number
+import fancycards.composeapp.generated.resources.description_brand_logo
+import fancycards.composeapp.generated.resources.description_item_selected
 import fancycards.composeapp.generated.resources.err_card_name_empty
 import fancycards.composeapp.generated.resources.err_card_name_long
 import fancycards.composeapp.generated.resources.err_card_number_length
@@ -343,7 +342,7 @@ private fun ExistingBrandsList(
                     Image(
                         modifier = Modifier.padding(targetPadding),
                         painter = targetPainter,
-                        contentDescription = "Brand logo image"
+                        contentDescription = stringResource(Res.string.description_brand_logo)
                     )
                     if (isSelected) {
                         Box(
@@ -356,7 +355,7 @@ private fun ExistingBrandsList(
                                 modifier = Modifier.size(24.dp),
                                 imageVector = Icons.Default.CheckCircle,
                                 tint = Color.White,
-                                contentDescription = "Brand selected indicator"
+                                contentDescription = stringResource(Res.string.description_item_selected)
                             )
                         }
                     }
@@ -432,7 +431,7 @@ private fun CustomStyleList(
                                 modifier = Modifier.size(24.dp),
                                 imageVector = Icons.Default.CheckCircle,
                                 tint = Color.White,
-                                contentDescription = "Brand selected indicator"
+                                contentDescription = stringResource(Res.string.description_item_selected)
                             )
                         }
                     }

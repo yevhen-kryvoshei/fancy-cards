@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.description_item_selected
 import fancycards.composeapp.generated.resources.label_all_cards
 import fancycards.composeapp.generated.resources.label_favorites
 import org.jetbrains.compose.resources.StringResource
@@ -58,7 +59,7 @@ fun FancyBottomBar(
                                 } else {
                                     item.unselectedIcon
                                 },
-                            contentDescription = ""
+                            contentDescription = stringResource(Res.string.description_item_selected)
                         )
 
                     },

@@ -33,6 +33,8 @@ import com.ninevastudios.fancycards.domain.getLogoRes
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
 import fancycards.composeapp.generated.resources.card_number_formatted
+import fancycards.composeapp.generated.resources.description_barcode
+import fancycards.composeapp.generated.resources.description_brand_logo
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import qrgenerator.barcodepainter.BarcodeFormat
@@ -83,7 +85,7 @@ fun CardDetailsScreen(
                     Image(
                         alignment = Alignment.Center,
                         painter = barcodePainter,
-                        contentDescription = "",
+                        contentDescription = stringResource(Res.string.description_barcode),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(
@@ -127,7 +129,7 @@ fun CardDetailsScreen(
                                 .fillMaxSize()
                                 .padding(targetPadding),
                             painter = targetPainter,
-                            contentDescription = "Brand logo image",
+                            contentDescription = stringResource(Res.string.description_brand_logo),
                         )
                     } else {
                         Box(

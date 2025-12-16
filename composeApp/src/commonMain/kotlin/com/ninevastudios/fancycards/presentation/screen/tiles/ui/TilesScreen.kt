@@ -9,7 +9,6 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,20 +44,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
-import coil3.compose.LocalPlatformContext
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.domain.getLogoRes
 import com.ninevastudios.fancycards.presentation.navigation.Destination
@@ -66,6 +59,8 @@ import com.ninevastudios.fancycards.presentation.screen.carousel.components.Load
 import com.ninevastudios.fancycards.presentation.screen.details.CardDetailsScreen
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.description_brand_logo
+import fancycards.composeapp.generated.resources.description_favorite
 import fancycards.composeapp.generated.resources.label_all_cards
 import fancycards.composeapp.generated.resources.label_no_cards
 import fancycards.composeapp.generated.resources.label_no_cards_found
@@ -86,6 +81,7 @@ internal fun TilesScreen(
         uiState.allCardsFiltered.isEmpty() && uiState.isSearchActive -> {
             NoCardsFoundView()
         }
+
         uiState.allUserCards.isNotEmpty() -> {
             viewModel.setToolbarTitle(Res.string.label_all_cards)
             var isFlipped by remember { mutableStateOf(false) }
@@ -123,6 +119,7 @@ internal fun TilesScreen(
                 }
             }
         }
+
         else -> {
             viewModel.setTobBarActionsForDestination(Destination.TilesScreen)
             NoCardsView()
@@ -214,7 +211,7 @@ private fun ListItem(
                             .fillMaxSize()
                             .padding(targetPadding),
                         painter = targetPainter,
-                        contentDescription = "Brand logo image",
+                        contentDescription = stringResource(Res.string.description_brand_logo),
                     )
                 } else {
                     Box(
@@ -292,7 +289,7 @@ private fun FavoriteButton(
                 if (isFavoriteState) Icons.Default.Favorite else Icons.Default.FavoriteBorder
             Icon(
                 imageVector = targetIcon,
-                contentDescription = "",
+                contentDescription = stringResource(Res.string.description_favorite),
                 tint = Color.White
             )
         }

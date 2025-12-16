@@ -8,6 +8,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.description_add_card
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AddCardAction(
@@ -21,7 +24,7 @@ fun AddCardAction(
         Icon(
             modifier = Modifier.size(40.dp),
             imageVector = Icons.Default.Add,
-            contentDescription = "Add new card"
+            contentDescription = stringResource(Res.string.description_add_card)
         )
     }
 }

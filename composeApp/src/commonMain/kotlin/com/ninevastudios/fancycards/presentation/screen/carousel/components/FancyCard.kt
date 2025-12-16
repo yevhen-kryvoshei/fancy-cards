@@ -28,9 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,6 +57,8 @@ import com.ninevastudios.fancycards.domain.getLogoRes
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
 import fancycards.composeapp.generated.resources.card_number_formatted
+import fancycards.composeapp.generated.resources.description_barcode
+import fancycards.composeapp.generated.resources.description_brand_logo
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import qrgenerator.barcodepainter.BarcodeFormat
@@ -228,7 +228,7 @@ private fun CardFace(
                                     .fillMaxSize()
                                     .padding(targetPadding),
                                 painter = targetPainter,
-                                contentDescription = "Brand logo image",
+                                contentDescription = stringResource(Res.string.description_brand_logo),
                             )
                         } else {
                             Box(
@@ -266,7 +266,7 @@ private fun CardFace(
                             Image(
                                 alignment = Alignment.Center,
                                 painter = barcodePainter,
-                                contentDescription = "",
+                                contentDescription = stringResource(Res.string.description_barcode),
                                 modifier = Modifier.fillMaxWidth(0.85f)
                                     .wrapContentHeight(align = Alignment.Top).padding(top = 8.dp)
                             )
@@ -293,7 +293,7 @@ private fun CardFace(
                     Image(
                         alignment = Alignment.Center,
                         painter = barcodePainter,
-                        contentDescription = "",
+                        contentDescription = stringResource(Res.string.description_barcode),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(
