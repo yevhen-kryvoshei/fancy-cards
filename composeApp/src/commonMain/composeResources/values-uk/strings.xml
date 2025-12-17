@@ -1,0 +1,62 @@
+<resources>
+    <string name="label_available_cards">Доступні картки</string>
+    <string name="label_add_custom_card">Додати картку</string>
+    <string name="label_favorites">Вибрані</string>
+    <string name="label_favorites_cards">Вибрані картки</string>
+    <string name="label_all_cards">Всі картки</string>
+    <string name="label_no_favorite_cards">Немає вибраних карток</string>
+    <string name="label_no_cards">Немає карток</string>
+    <string name="label_no_cards_found">Картки не знайдені</string>
+    <string name="label_add_card_hint">Введіть ім&apos;я картки\nВідскануйте чи введіть номер картки вручну\nВиберіть існуючий бренд або використайте власний стиль\n</string>
+    <string name="label_enter_card_name">Введіть назву картки</string>
+    <string name="label_enter_card_number">Введіть номер картки</string>
+    <string name="label_edit_card">Редагування картки</string>
+    <string name="label_grand_camera_permission">Дайте дозвіл для камери щоб відсканувати штрихкод</string>
+    <string name="label_request_camera_permission">Дайте дозвіл для камери</string>
+    <string name="label_existing_brands">Існуючі бренди</string>
+    <string name="label_add_card">Додати нову картку</string>
+    <string name="label_custom_style">Власний стиль</string>
+    <string name="label_card_search">Пошук картки</string>
+    <string name="label_remove_card">Видалити картку?</string>
+    <string name="label_remove_warning">Цю дію не можна скасувати</string>
+    <string name="label_confirm">Підтвердити</string>
+    <string name="label_cancel">Відміна</string>
+    <string name="label_save">Зберігти</string>
+    <string name="label_delete">Видалити</string>
+    <string name="label_not_implemented">Наразі недоступно</string>
+
+    <!--content description(contentDescription parameter) labels-->
+    <string name="description_card_search">Пошук картки</string>
+    <string name="description_clear_search_text">Видалити пошуковий запит</string>
+    <string name="description_go_back_action">Повернутися назад</string>
+    <string name="description_close_action">Закрити екран</string>
+    <string name="description_edit_card">Редагування номеру картки</string>
+    <string name="description_delete_card">Видалення картки</string>
+    <string name="description_item_selected">Вибраний елемент списку</string>
+    <string name="description_barcode">Штрихкод</string>\
+    <string name="description_brand_logo">Логотип бренду</string>
+    <string name="description_add_card">Додавання картки</string>
+    <string name="description_favorite">Додавання картки у вибрані так/ні</string>
+
+    <string name="btn_import_from_image">Зісканувати із зображення</string>
+    <string name="btn_enter_number_manually">Ввести номер вручну</string>
+    <string name="btn_scan_card_number">Сканувати картку</string>
+
+    <!--confirmation_messages-->
+    <string name="msg_card_saved">Картку збережено!</string>
+    <string name="msg_card_updated">Картку оновлено!</string>
+    <string name="msg_card_removed">Картку видалено!</string>
+
+    <!--error_messages-->
+    <string name="err_no_user">Профіль з картками недоступний</string>
+    <string name="err_save_no_card_name">Неможливо зберігти картку без назви</string>
+    <string name="err_save_no_card_number">Неможливо зберігти картку без номераr</string>
+    <string name="err_save_no_card_styler">Неможливо зберігти картку без бренду чи стилю</string>
+    <string name="err_fail_save_card">Не вдалося зберегти картки!</string>
+    <string name="err_fail_update_card">Не вдалося оновити картку!</string>
+    <string name="err_fail_remove_card">Не вдалося видалити картку!</string>
+    <string name="err_card_name_long">Назва картки не повинна перевищувати 24 символи</string>
+    <string name="err_card_name_empty">Назва картки не повинна бути порожньою</string>
+    <string name="err_card_name_same">Номер катки співпадає із попереднім</string>
+    <string name="err_card_number_length">Довжина номеру картки повинена бути 12 символів</string>
+</resources>

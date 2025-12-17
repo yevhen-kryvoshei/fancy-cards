@@ -121,7 +121,7 @@ internal fun TilesScreen(
         }
 
         else -> {
-            viewModel.setTobBarActionsForDestination(Destination.TilesScreen)
+            viewModel.setUiStateToCardsList()
             NoCardsView()
         }
     }
