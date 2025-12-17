@@ -1,4 +1,4 @@
-FancyCards 0.1.7 (2025.12.17)
+FancyCards 0.1.5 (2025.12.17)
 
 Features:
 - Added ukrainian localization.
