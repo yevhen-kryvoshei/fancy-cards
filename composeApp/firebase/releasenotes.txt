@@ -1,16 +1,45 @@
-FancyCards 0.1.1 (2025.27.10)
+FancyCards 0.1.5 (2025.12.17)
+
+Features:
+- Added ukrainian localization.
+
+Fixed:
+- Fixed selector for cards on "Add card" screen.
+- Fixed style for search card composable.
+- Other minor fixes.
+
+
+FancyCards 0.1.4 (2025.12.12)
+
+Features:
+- Added card name if no logo available, like on custom cards
+
+
+FancyCards 0.1.3 (2025.12.12)
+
+Fixes:
+- Fixed crash at startup
+
+
+FancyCards 0.1.2 (2025.12.11)
+
+Features
+- Reworked logo for all cards screen.
+
+
+FancyCards 0.1.1 (2025.11.27)
 
 Features
 - Added implementation for card scanning and adding screen
 
 
-FancyCards 0.1.0 (2025.24.10)
+FancyCards 0.1.0 (2025.11.24)
 
 Features
 - Added Add custom card screen
 
 
-FancyCards 0.0.12 (2025.17.10)
+FancyCards 0.0.12 (2025.11.17)
 
 Features
 - Added ui messages for edit and delete card.
@@ -24,7 +53,7 @@ Fixes:
     and added 'close details screen button to top bar'
 
 
-FancyCards 0.0.11 (2025.17.10)
+FancyCards 0.0.11 (2025.11.17)
 
 Features
 - Added Search, edit and delete options for top bar.

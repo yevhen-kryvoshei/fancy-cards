@@ -2,6 +2,8 @@ package com.ninevastudios.fancycards.presentation.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBackIosNew
@@ -16,10 +18,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBar
-import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,12 +37,32 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
+import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.description_card_search
+import fancycards.composeapp.generated.resources.description_clear_search_text
+import fancycards.composeapp.generated.resources.description_close_action
+import fancycards.composeapp.generated.resources.description_delete_card
+import fancycards.composeapp.generated.resources.description_edit_card
+import fancycards.composeapp.generated.resources.description_go_back_action
+import fancycards.composeapp.generated.resources.err_card_name_same
+import fancycards.composeapp.generated.resources.err_card_number_length
+import fancycards.composeapp.generated.resources.label_cancel
+import fancycards.composeapp.generated.resources.label_card_search
+import fancycards.composeapp.generated.resources.label_confirm
+import fancycards.composeapp.generated.resources.label_delete
+import fancycards.composeapp.generated.resources.label_edit_card
+import fancycards.composeapp.generated.resources.label_remove_card
+import fancycards.composeapp.generated.resources.label_remove_warning
+import fancycards.composeapp.generated.resources.label_save
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SaveCardAction(
@@ -52,7 +74,7 @@ fun SaveCardAction(
         }
     ) {
         Text(
-            text = "Save"
+            text = stringResource(Res.string.label_save),
         )
     }
 }
@@ -64,7 +86,6 @@ fun SearchCardAction(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var isSearchBarShown by rememberSaveable { mutableStateOf(false) }
-    var isExpanded by rememberSaveable { mutableStateOf(false) }
     val state = rememberSearchBarState()
     val textFieldState = rememberTextFieldState()
     var searchQuery by remember { mutableStateOf(uiState.lastSearchedQuery.orEmpty()) }
@@ -79,7 +100,7 @@ fun SearchCardAction(
         ) {
             Icon(
                 imageVector = Icons.Outlined.Search,
-                contentDescription = "Card search"
+                contentDescription = stringResource(Res.string.description_card_search)
             )
         }
     }
@@ -93,16 +114,26 @@ fun SearchCardAction(
         SearchBar(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 4.dp)
+                .padding(start = 4.dp).padding(16.dp)
                 .semantics {
                     isTraversalGroup = true
                 },
             state = state,
             inputField = {
-                SearchBarDefaults.InputField(
+                TextField(
                     modifier = Modifier.focusRequester(focusRequester),
-                    query = searchQuery,
-                    onQueryChange = {
+                    colors = TextFieldDefaults.colors().copy(
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                    ),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done
+                    ),
+                    shape = RoundedCornerShape(8.dp),
+                    singleLine = true,
+                    value = searchQuery,
+                    onValueChange = {
                         searchQuery = textFieldState.apply {
                             edit {
                                 replace(0, length, it)
@@ -112,15 +143,10 @@ fun SearchCardAction(
                             viewModel.onCardSearch(it)
                         }
                     },
-                    onSearch = {
-                        viewModel.onCardSearch(searchQuery)
-                    },
-                    expanded = isExpanded,
-                    onExpandedChange = {
-                        isExpanded = false
-                    },
                     placeholder = {
-                        Text(text = "Search card")
+                        Text(
+                            stringResource(Res.string.label_card_search)
+                        )
                     },
                     trailingIcon = {
                         IconButton(
@@ -128,13 +154,14 @@ fun SearchCardAction(
                                 searchQuery = ""
                                 viewModel.onCardSearch(searchQuery)
                                 isSearchBarShown = false
-                                isExpanded = false
                                 viewModel.toggleSearchIsActive(false)
                             }
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Clear,
-                                contentDescription = "Clear search text"
+                                contentDescription = stringResource(
+                                    Res.string.description_clear_search_text
+                                )
                             )
                         }
                     }
@@ -159,7 +186,7 @@ fun BackAction(
     ) {
         Icon(
             imageVector = Icons.Filled.ArrowBackIosNew,
-            contentDescription = "Close screen"
+            contentDescription = stringResource(Res.string.description_go_back_action)
         )
     }
 }
@@ -177,7 +204,7 @@ fun CloseAction(
     ) {
         Icon(
             imageVector = Icons.Filled.Close,
-            contentDescription = "Close screen"
+            contentDescription = stringResource(Res.string.description_close_action)
         )
     }
 }
@@ -202,7 +229,7 @@ fun EditCardAction(
     ) {
         Icon(
             imageVector = Icons.Outlined.Edit,
-            contentDescription = "Edit card number"
+            contentDescription = stringResource(Res.string.description_edit_card)
         )
     }
 
@@ -212,7 +239,7 @@ fun EditCardAction(
                 Text(
                     modifier = Modifier
                         .padding(12.dp),
-                    text = "Edit card number",
+                    text = stringResource(Res.string.label_edit_card),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.titleLarge,
                 )
@@ -220,6 +247,10 @@ fun EditCardAction(
             text = {
                 TextField(
                     value = newCardNumber,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done
+                    ),
                     onValueChange = {
                         isAllowErrors = true
                         newCardNumber = it
@@ -230,7 +261,7 @@ fun EditCardAction(
                         if (isAllowErrors) {
                             if (!isNumberNotUsedBefore) {
                                 Text(
-                                    text = "Card number is the same as before",
+                                    text = stringResource(Res.string.err_card_name_same),
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         Color.Red.copy(
                                             alpha = 0.7f
@@ -239,7 +270,7 @@ fun EditCardAction(
                                 )
                             } else if (!isNewNumberValid) {
                                 Text(
-                                    text = "Card number must be exactly 12 characters long",
+                                    text = stringResource(Res.string.err_card_number_length),
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         Color.Red.copy(
                                             alpha = 0.7f
@@ -268,7 +299,7 @@ fun EditCardAction(
                     }
                 ) {
                     Text(
-                        text = "Confirm",
+                        text = stringResource(Res.string.label_confirm),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium
                     )
@@ -281,7 +312,7 @@ fun EditCardAction(
                     }
                 ) {
                     Text(
-                        text = "Cancel",
+                        text = stringResource(Res.string.label_cancel),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium
                     )
@@ -304,16 +335,16 @@ fun DeleteCardAction(
     ) {
         Icon(
             imageVector = Icons.Outlined.DeleteForever,
-            contentDescription = "Edit card number"
+            contentDescription = stringResource(Res.string.description_delete_card)
         )
     }
     if (isDialogShown) {
         AlertDialog(
             title = {
-                Text(text = "Remove this card?")
+                Text(text = stringResource(Res.string.label_remove_card))
             },
             text = {
-                Text(text = "This action can't be undone")
+                Text(text = stringResource(Res.string.label_remove_warning))
             },
             confirmButton = {
                 TextButton(
@@ -322,7 +353,7 @@ fun DeleteCardAction(
                         isDialogShown = false
                     },
                 ) {
-                    Text(text = "Delete")
+                    Text(text = stringResource(Res.string.label_delete))
                 }
             },
             dismissButton = {
@@ -331,7 +362,7 @@ fun DeleteCardAction(
                         isDialogShown = false
                     }
                 ) {
-                    Text(text = "Cancel")
+                    Text(text = stringResource(Res.string.label_cancel))
                 }
             },
             onDismissRequest = {

@@ -22,7 +22,7 @@ val commonModule = module {
     }
     single<FancyCardsDao> { get<FancyCardsDB>().getDao() }
     single<FancyCardsRepository> { FancyCardsRepositoryImpl(get(), get()) }
-    single<DataInitializer> { DataInitializer(get()) }
+    single<DataInitializer> { DataInitializer(get(), get()) }
     viewModelOf(::MainViewModel)
     viewModelOf(::AddCardViewModel)
 }

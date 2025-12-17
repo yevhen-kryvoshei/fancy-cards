@@ -20,15 +20,15 @@ import androidx.compose.foundation.layout.safeGesturesPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,23 +41,25 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
-import coil3.compose.LocalPlatformContext
-import coil3.request.ImageRequest
 import com.ninevastudios.fancycards.data.CardWithBrand
-import com.ninevastudios.fancycards.data.sensor.RotationData
 import com.ninevastudios.fancycards.domain.FancyBarcodePainterFactory
+import com.ninevastudios.fancycards.domain.getLogoRes
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
 import fancycards.composeapp.generated.resources.card_number_formatted
+import fancycards.composeapp.generated.resources.description_barcode
+import fancycards.composeapp.generated.resources.description_brand_logo
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import qrgenerator.barcodepainter.BarcodeFormat
 import qrgenerator.barcodepainter.rememberBarcodePainter
@@ -66,25 +68,24 @@ import kotlin.math.sin
 
 @Composable
 internal fun FancyCard(
-    isVisible: Boolean,
+    viewModel: MainViewModel,
+    selectedCardIndex: Int,
+) {
+    RotationReactedCard(
+        viewModel = viewModel,
+        selectedCardIndex = selectedCardIndex
+    )
+}
+
+@Composable
+internal fun RotationReactedCard(
     viewModel: MainViewModel,
     selectedCardIndex: Int,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val rotationState by viewModel.rotationDataState.collectAsStateWithLifecycle()
     val selectedCard = uiState.favoriteCards[selectedCardIndex]
-    val isRequireSensorRotation = selectedCard.card.hasRotationBySensor
-    val rotationData = if (isRequireSensorRotation) {
-        viewModel.rotationDataState.collectAsState().value.rotationData
-    } else {
-        RotationData()
-    }
-
-    var rotationX by remember { mutableFloatStateOf(0f) }
-    var rotationY by remember { mutableFloatStateOf(0f) }
-    var touchX by remember { mutableFloatStateOf(0.5f) }
-    var touchY by remember { mutableFloatStateOf(0.5f) }
-    var cardHeight by remember { mutableFloatStateOf(0f) }
-    var cardWidth by remember { mutableFloatStateOf(0f) }
+    val rotationData = rotationState.rotationData
     var isFlipped by rememberSaveable { mutableStateOf(false) }
 
     val cardFlip by animateFloatAsState(
@@ -99,34 +100,6 @@ internal fun FancyCard(
         animationSpec = tween(
             durationMillis = 500,
             easing = FastOutSlowInEasing
-        )
-    )
-    val cardAnimationRotationX by animateFloatAsState(
-        targetValue = rotationX,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow
-        )
-    )
-    val cardAnimationRotationY by animateFloatAsState(
-        targetValue = rotationY,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow
-        )
-    )
-    val cardAnimationTouchX by animateFloatAsState(
-        targetValue = touchX,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        )
-    )
-    val cardAnimationTouchY by animateFloatAsState(
-        targetValue = touchY,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = Spring.StiffnessMediumLow
         )
     )
     val normalizedPitch = ((rotationData.pitch / 180) * 30f).toFloat()
@@ -146,15 +119,8 @@ internal fun FancyCard(
         )
     )
     val targetFlip = if (isFlipped) moreCardFlip else cardFlip
-    val rotationByGesture = cardAnimationRotationX to (cardAnimationRotationY + targetFlip)
     val rotationBySensor = testX to testY + targetFlip
-    val currentRotationAnimationsTargets =
-        if (isRequireSensorRotation) rotationBySensor else rotationByGesture
-
-    val gradientByGesture = cardAnimationTouchX to cardAnimationTouchY
     val gradientBySensor = (normalizedRoll / 90f) to (normalizedRoll / 90f)
-    val currentGradientAnimationsTargets =
-        if (isRequireSensorRotation) gradientBySensor else gradientByGesture
     val localDensity = LocalDensity.current
 
     val cardScaleMod = animateFloatAsState(
@@ -171,43 +137,10 @@ internal fun FancyCard(
         modifier = Modifier
             .fillMaxSize()
             .safeGesturesPadding()
-            .onGloballyPositioned { layoutCoordinates ->
-                cardWidth = layoutCoordinates.size.width.toFloat()
-                cardHeight = layoutCoordinates.size.height.toFloat()
-            }
-            .pointerInput(Unit) {
-//                detectDragGestures(
-//                    onDragEnd = {
-//                        rotationX = 0f
-//                        rotationY = 0f
-//                        touchX = 0.5f
-//                        touchY = 0.5f
-//                    },
-//                    onDragCancel = {
-//                        rotationX = 0f
-//                        rotationY = 0f
-//                        touchX = 0.5f
-//                        touchY = 0.5f
-//                    }
-//                ) { inputChange, dragOffset ->
-//                    inputChange.consume()
-//                    val currentTouchX = inputChange.position.x
-//                    val currentTouchY = inputChange.position.y
-//                    val normalizedX = (currentTouchX - cardWidth / 2f) / (cardWidth / 2f)
-//                    val normalizedY = (currentTouchY - cardHeight / 2f) / (cardHeight / 2f)
-//                    val maxRotation = 25f
-//                    rotationX = -normalizedY * maxRotation
-//                    rotationY = normalizedX * maxRotation
-//                    touchX = (currentTouchX / cardWidth).coerceIn(0f, 1f)
-//                    touchY = (currentTouchY / cardHeight).coerceIn(0f, 1f)
-//                }
-            }
             .pointerInput(Unit) {
                 detectTapGestures(
                     onTap = {
-                        if (isVisible) {
-                            isFlipped = !isFlipped
-                        }
+                        isFlipped = !isFlipped
                         viewModel.toggleFullBrightness(isFlipped)
                     }
                 )
@@ -215,8 +148,8 @@ internal fun FancyCard(
             .graphicsLayer {
                 scaleX = cardScaleMod.value
                 scaleY = cardScaleMod.value
-                this.rotationX = currentRotationAnimationsTargets.first
-                this.rotationY = currentRotationAnimationsTargets.second
+                this.rotationX = rotationBySensor.first
+                this.rotationY = rotationBySensor.second
                 cameraDistance = 12f * localDensity.density
             },
         contentAlignment = Alignment.Center
@@ -224,8 +157,8 @@ internal fun FancyCard(
         CardFace(
             selectedCard = selectedCard,
             flipValue = targetFlip,
-            touchX = currentGradientAnimationsTargets.first,
-            touchY = currentGradientAnimationsTargets.second
+            touchX = gradientBySensor.first,
+            touchY = gradientBySensor.second
         )
     }
 }
@@ -240,8 +173,6 @@ private fun CardFace(
 ) {
     val cardShape = RoundedCornerShape(20.dp)
     val barcodeShape = RoundedCornerShape(8.dp)
-
-    val cardLogo = selectedCard.brand.largeLogoUrl
     val barcodeText = selectedCard.card.number
     val painterFactory = FancyBarcodePainterFactory()
     val barcodePainter = rememberBarcodePainter(
@@ -249,33 +180,80 @@ private fun CardFace(
         format = BarcodeFormat.Codabar,
         factory = painterFactory
     )
+    val shouldDisplayFrontSide = (flipValue in 270f..360f) || (flipValue in 0f..90f)
+    val isCustomBrand = selectedCard.brand.isCustom
+    val logoDrawable = selectedCard.brand.getLogoRes()
+    val targetBackground = if (logoDrawable != null && shouldDisplayFrontSide) {
+        Color(selectedCard.brand.accentColor)
+    } else {
+        Color.White
+    }
     Box(
-        modifier = modifier.shadow(24.dp, cardShape)
+        modifier = modifier
+            .shadow(24.dp, cardShape)
     ) {
         Card(
             modifier = modifier
                 .clip(shape = cardShape)
                 .aspectRatio(0.66f),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = targetBackground),
         ) {
-            val shouldDisplayFrontSide = (flipValue in 270f..360f) || (flipValue in 0f..90f)
-
             if (shouldDisplayFrontSide) {
-                Box(
-                    contentAlignment = Alignment.BottomCenter
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    AsyncImage(
-                        model = ImageRequest.Builder(LocalPlatformContext.current)
-                            .data(cardLogo)
-                            .build(),
-                        contentDescription = "",
-                        contentScale = ContentScale.FillWidth,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    var targetPadding = 8.dp
+                    var targetPainter: Painter = rememberVectorPainter(Icons.Filled.Image)
+
+                    if (logoDrawable != null) {
+                        targetPainter = painterResource(logoDrawable)
+                        val intrinsicWidth = targetPainter.intrinsicSize.width
+                        val intrinsicHeight = targetPainter.intrinsicSize.height
+                        if (intrinsicWidth.div(intrinsicHeight) <= 2) {
+                            targetPadding = 20.dp
+                        }
+                    }
+                    Card(
+                        modifier = Modifier
+                            .fillMaxSize(0.65f)
+                            .aspectRatio(1f),
+                        shape = cardShape,
+                        colors = CardDefaults.cardColors().copy(containerColor = targetBackground)
+                    ) {
+                        if (!isCustomBrand) {
+                            Image(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(targetPadding),
+                                painter = targetPainter,
+                                contentDescription = stringResource(Res.string.description_brand_logo),
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = selectedCard.brand.name,
+                                    style = MaterialTheme.typography.displaySmall.copy(
+                                        color = Color.DarkGray.copy(
+                                            alpha = 0.75f
+                                        ),
+                                        fontWeight = FontWeight.Bold,
+                                        fontStyle = FontStyle.Italic
+                                    ),
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
+                    }
                     Card(
                         modifier = modifier
                             .wrapContentSize()
-                            .padding(bottom = 48.dp)
+                            .padding(bottom = 24.dp)
                             .padding(horizontal = 24.dp)
                             .clip(shape = barcodeShape)
                             .aspectRatio(1.6f),
@@ -288,7 +266,7 @@ private fun CardFace(
                             Image(
                                 alignment = Alignment.Center,
                                 painter = barcodePainter,
-                                contentDescription = "",
+                                contentDescription = stringResource(Res.string.description_barcode),
                                 modifier = Modifier.fillMaxWidth(0.85f)
                                     .wrapContentHeight(align = Alignment.Top).padding(top = 8.dp)
                             )
@@ -315,7 +293,7 @@ private fun CardFace(
                     Image(
                         alignment = Alignment.Center,
                         painter = barcodePainter,
-                        contentDescription = "",
+                        contentDescription = stringResource(Res.string.description_barcode),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(

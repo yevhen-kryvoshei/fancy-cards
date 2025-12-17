@@ -46,10 +46,18 @@ class AddCardViewModel() : ViewModel() {
         }
     }
 
-    fun setCurrentCardColor(color: Long?) {
+    fun setCurrentCardColor(color: Int?) {
         viewModelScope.launch {
             _uiState.update { state ->
                 state.copy(currentCardColor = color)
+            }
+        }
+    }
+
+    fun setCurrentPage(pageIndex: Int) {
+        viewModelScope.launch {
+            _uiState.update { state ->
+                state.copy(currentSelectedPage = pageIndex)
             }
         }
     }

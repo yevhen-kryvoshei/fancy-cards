@@ -84,6 +84,13 @@ class FancyCardsRepositoryImpl(
         }
     }
 
+    override suspend fun updateCurrentUser(user: User): Int {
+        cacheActiveUser(user)
+        val result = fancyCardsDao.updateUser(user)
+        if (result == 1) cacheActiveUser(user)
+        return result
+    }
+
     override suspend fun updateCard(card: Card): Int {
         return fancyCardsDao.updateCard(card)
     }

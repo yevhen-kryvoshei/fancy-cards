@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -42,24 +44,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
-import coil3.compose.LocalPlatformContext
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 import com.ninevastudios.fancycards.data.CardWithBrand
+import com.ninevastudios.fancycards.domain.getLogoRes
+import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.screen.carousel.components.LoadingView
 import com.ninevastudios.fancycards.presentation.screen.details.CardDetailsScreen
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.description_brand_logo
+import fancycards.composeapp.generated.resources.description_favorite
+import fancycards.composeapp.generated.resources.label_all_cards
 import fancycards.composeapp.generated.resources.label_no_cards
+import fancycards.composeapp.generated.resources.label_no_cards_found
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -69,16 +74,22 @@ internal fun TilesScreen(
     viewModel: MainViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
+    var noCardsFoundState by remember { mutableStateOf(false) }
+    noCardsFoundState = uiState.allCardsFiltered.isEmpty() && uiState.isSearchActive
     when {
         uiState.isLoadingData -> LoadingView()
+        uiState.allCardsFiltered.isEmpty() && uiState.isSearchActive -> {
+            NoCardsFoundView()
+        }
+
         uiState.allUserCards.isNotEmpty() -> {
+            viewModel.setToolbarTitle(Res.string.label_all_cards)
             var isFlipped by remember { mutableStateOf(false) }
             isFlipped = uiState.currentSelectedCard != null
 
             Box(
                 modifier = Modifier
-                    .fillMaxSize(),
+                    .fillMaxSize().padding(paddingValues),
                 contentAlignment = Alignment.TopCenter
             ) {
                 AnimatedContent(
@@ -99,15 +110,9 @@ internal fun TilesScreen(
                 ) {
                     viewModel.toggleFullBrightness(it)
                     if (it) {
-                        CardDetailsScreen(
-                            paddingValues = paddingValues,
-                            viewModel = viewModel
-                        )
+                        CardDetailsScreen(viewModel)
                     } else {
-                        CardsList(
-                            paddingValues = paddingValues,
-                            viewModel = viewModel
-                        ) { card ->
+                        CardsList(viewModel) { card ->
                             viewModel.selectCard(card)
                         }
                     }
@@ -115,13 +120,15 @@ internal fun TilesScreen(
             }
         }
 
-        else -> NoCardsView(paddingValues)
+        else -> {
+            viewModel.setUiStateToCardsList()
+            NoCardsView()
+        }
     }
 }
 
 @Composable
 private fun CardsList(
-    paddingValues: PaddingValues,
     viewModel: MainViewModel,
     onCardClickedAction: (CardWithBrand) -> Unit
 ) {
@@ -132,8 +139,6 @@ private fun CardsList(
         if (isSearchActive) allCardsFiltered else allUserCards
     }
     LazyVerticalGrid(
-        modifier = Modifier
-            .padding(paddingValues),
         columns = GridCells.Adaptive(minSize = 120.dp),
         contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -162,11 +167,32 @@ private fun ListItem(
     val cardShape = RoundedCornerShape(12.dp)
 
     Column {
+        val logoDrawable = selectedCard.brand.getLogoRes()
+        val isCustomCard = selectedCard.brand.isCustom
+        val targetBackground = if (logoDrawable != null) {
+            Color(selectedCard.brand.accentColor)
+        } else {
+            Color.LightGray
+        }
         Box(
             modifier = Modifier
-                .wrapContentSize(align = Alignment.BottomCenter)
-                .clip(cardShape)
+                .padding(2.dp)
+                .wrapContentSize(align = Alignment.Center)
+                .aspectRatio(1f)
+                .fillMaxSize(),
+            contentAlignment = Alignment.TopEnd,
         ) {
+            var targetPadding = 8.dp
+            var targetPainter: Painter = rememberVectorPainter(Icons.Filled.Image)
+
+            if (logoDrawable != null) {
+                targetPainter = painterResource(logoDrawable)
+                val intrinsicWidth = targetPainter.intrinsicSize.width
+                val intrinsicHeight = targetPainter.intrinsicSize.height
+                if (intrinsicWidth.div(intrinsicHeight) <= 2) {
+                    targetPadding = 20.dp
+                }
+            }
             Card(
                 modifier = Modifier
                     .fillMaxSize()
@@ -176,25 +202,34 @@ private fun ListItem(
                     onCardSelectedAction(selectedCard)
                 },
                 colors = CardDefaults.cardColors().copy(
-                    containerColor = if (selectedCard.brand.smallLogoUrl.isEmpty()) {
-                        Color(selectedCard.brand.accentColor)
-                    } else {
-                        Color.Transparent
-                    }
+                    containerColor = targetBackground
                 )
             ) {
-                if (selectedCard.brand.smallLogoUrl.isNotEmpty()) {
-                    AsyncImage(
+                if (!isCustomCard) {
+                    Image(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(targetPadding),
+                        painter = targetPainter,
+                        contentDescription = stringResource(Res.string.description_brand_logo),
+                    )
+                } else {
+                    Box(
                         modifier = Modifier
                             .fillMaxSize(),
-                        model = ImageRequest.Builder(LocalPlatformContext.current)
-                            .data(selectedCard.brand.smallLogoUrl)
-                            .crossfade(true)
-                            .build(),
-                        contentDescription = "",
-                        placeholder = rememberVectorPainter(Icons.Filled.Image),
-                        error = rememberVectorPainter(Icons.Filled.Image),
-                    )
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = selectedCard.brand.name,
+                            style = MaterialTheme.typography.headlineSmall.copy(
+                                color = Color.DarkGray.copy(
+                                    alpha = 0.75f
+                                ),
+                                fontWeight = FontWeight.SemiBold,
+                            ),
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             }
             var isFavorite by remember { mutableStateOf(selectedCard.card.isFavorite) }
@@ -254,7 +289,7 @@ private fun FavoriteButton(
                 if (isFavoriteState) Icons.Default.Favorite else Icons.Default.FavoriteBorder
             Icon(
                 imageVector = targetIcon,
-                contentDescription = "",
+                contentDescription = stringResource(Res.string.description_favorite),
                 tint = Color.White
             )
         }
@@ -262,16 +297,35 @@ private fun FavoriteButton(
 }
 
 @Composable
-private fun NoCardsView(
-    paddingValues: PaddingValues
-) {
-    Box(
-        modifier = Modifier.fillMaxSize().padding(paddingValues),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = stringResource(Res.string.label_no_cards),
+private fun NoCardsView() {
+    Text(
+        modifier = Modifier.fillMaxSize()
+            .wrapContentHeight(align = Alignment.CenterVertically),
+        text = stringResource(Res.string.label_no_cards),
+        style = MaterialTheme.typography.headlineLarge.copy(
+            color = Color.DarkGray.copy(
+                alpha = 0.3f
+            ),
             textAlign = TextAlign.Center
-        )
-    }
+        ),
+        fontWeight = FontWeight.SemiBold,
+        textAlign = TextAlign.Center,
+    )
+}
+
+@Composable
+private fun NoCardsFoundView() {
+    Text(
+        modifier = Modifier.fillMaxSize()
+            .wrapContentHeight(align = Alignment.CenterVertically),
+        text = stringResource(Res.string.label_no_cards_found),
+        style = MaterialTheme.typography.headlineLarge.copy(
+            color = Color.DarkGray.copy(
+                alpha = 0.3f
+            ),
+            textAlign = TextAlign.Center
+        ),
+        fontWeight = FontWeight.SemiBold,
+        textAlign = TextAlign.Center,
+    )
 }

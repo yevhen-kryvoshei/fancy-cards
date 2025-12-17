@@ -53,6 +53,7 @@ class MainViewModel(
     init {
         getCardsData()
         getAllBrands()
+        dataInitializer.initData()
     }
 
     fun addCardWithExistingBrand(
@@ -75,7 +76,7 @@ class MainViewModel(
     fun addCardWithoutBrand(
         cardName: String,
         cardNumber: String,
-        cardColor: Long
+        cardColor: Int
     ) {
         viewModelScope.launch {
             val user = repository.getCurrentUser().first() ?: run {
@@ -84,8 +85,13 @@ class MainViewModel(
             }
             val state = _uiState.value
             val cardId = state.allUserCards.size.plus(1).toLong()
-            val brandId = "10$cardId".toLong()
-            val newBrand = Brand(brandId, cardName, "", "", cardColor, isCustom = true)
+            val brandId = "1000$cardId"
+            val newBrand = Brand(
+                brandId = brandId,
+                name = cardName,
+                accentColor = cardColor,
+                logoReference = "",
+                isCustom = true)
             val newCard = Card(cardId, user.userId, cardNumber, cardName)
             addNewCard(newCard, newBrand)
         }
@@ -214,7 +220,11 @@ class MainViewModel(
 
     fun setToolbarTitle(titleRes: StringResource) {
         viewModelScope.launch {
-            getString(titleRes)
+            _uiState.update { state ->
+                state.copy(
+                    currentScreenTitle = getString(titleRes)
+                )
+            }
         }
     }
 
@@ -319,17 +329,12 @@ class MainViewModel(
         }
     }
 
-    fun goToSettingsScreen() {
-        viewModelScope.launch {
-            navigator.navigate(Destination.SettingsScreen)
-        }
-    }
-
     fun goToAddCardScreen() {
         viewModelScope.launch {
             navigator.navigate(Destination.AddCardScreen)
             _uiState.update { state ->
                 state.copy(
+                    isSearchActive = false,
                     lastNavIndex = 1
                 )
             }
@@ -417,7 +422,7 @@ class MainViewModel(
         var tries = 3
         viewModelScope.launch {
             if (tries > 0) {
-                dataInitializer.initMockData()
+                dataInitializer.initData()
                 getCardsData()
                 tries--
             } else {

@@ -1,6 +1,5 @@
 package com.ninevastudios.fancycards.data
 
-import androidx.room.AutoMigration
 import androidx.room.ColumnInfo
 import androidx.room.ConstructedBy
 import androidx.room.Dao
@@ -19,23 +18,16 @@ import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
 import androidx.room.Transaction
 import androidx.room.Update
-import androidx.room.migration.Migration
-import androidx.sqlite.SQLiteConnection
-import androidx.sqlite.execSQL
 import kotlinx.coroutines.flow.Flow
 
 @Database(
-    version = 9,
+    version = 1,
     entities = [
         User::class,
         Card::class,
         Brand::class,
         CardBrandCrossRef::class
     ],
-    autoMigrations = [
-        AutoMigration(from = 1, to = 5),
-        AutoMigration(from = 6, to = 9),
-    ]
 )
 @ConstructedBy(FancyCardsDBConstructor::class)
 abstract class FancyCardsDB : RoomDatabase() {
@@ -43,7 +35,7 @@ abstract class FancyCardsDB : RoomDatabase() {
 }
 
 @Suppress("KotlinNoActualForExpect", "EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING")
-expect object FancyCardsDBConstructor: RoomDatabaseConstructor<FancyCardsDB> {
+expect object FancyCardsDBConstructor : RoomDatabaseConstructor<FancyCardsDB> {
     override fun initialize(): FancyCardsDB
 }
 
@@ -82,6 +74,9 @@ interface FancyCardsDao {
     suspend fun deleteAllUsed()
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun updateUser(user: User): Int
+
+    @Update(onConflict = OnConflictStrategy.REPLACE)
     suspend fun updateCard(card: Card): Int
 
     @Delete
@@ -92,7 +87,8 @@ interface FancyCardsDao {
 data class User(
     @PrimaryKey val userId: Long,
     val name: String,
-    val imageUri: String?
+    val imageUri: String?,
+    val countryCode: String
 )
 
 @Entity
@@ -108,11 +104,11 @@ data class Card(
 
 @Entity
 data class Brand(
-    @PrimaryKey val brandId: Long,
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val brandId: String,
     val name: String,
-    val smallLogoUrl: String,
-    val largeLogoUrl: String,
-    @ColumnInfo(defaultValue = "0xFF9fa8da") val accentColor: Long,
+    val logoReference: String,
+    @ColumnInfo(defaultValue = "0xFFFFFFFF") val accentColor: Int,
     @ColumnInfo(defaultValue = "0") val isCustom: Boolean = false,
 )
 
@@ -122,7 +118,7 @@ data class Brand(
 )
 data class CardBrandCrossRef(
     val cardId: Long,
-    val brandId: Long
+    val brandId: String
 )
 
 data class CardWithBrand(
@@ -144,10 +140,3 @@ data class UserWithBrandedCard(
     )
     val cards: List<CardWithBrand>
 )
-
-val migration_5_6 = object : Migration(5, 6) {
-    override fun migrate(connection: SQLiteConnection) {
-        connection.execSQL("ALTER TABLE Brand RENAME COLUMN logoUri TO smallLogoUrl")
-        connection.execSQL("ALTER TABLE Brand ADD largeLogoUrl TEXT NOT NULL DEFAULT 'url'")
-    }
-}

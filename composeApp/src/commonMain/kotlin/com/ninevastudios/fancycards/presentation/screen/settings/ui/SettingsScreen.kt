@@ -14,6 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
+import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.label_not_implemented
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SettingsScreen(
@@ -30,7 +33,7 @@ fun SettingsScreen(
     ) {
         Text(
             modifier = Modifier.wrapContentSize(),
-            text = "Not implemented yet",
+            text = stringResource(Res.string.label_not_implemented),
             style = MaterialTheme.typography.headlineLarge.copy(Color.DarkGray.copy(alpha = 0.3f)),
             textAlign = TextAlign.Center
         )

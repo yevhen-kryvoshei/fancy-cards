@@ -15,7 +15,6 @@ fun getDatabase(context: Context): FancyCardsDB {
             context = appContext,
             name = dbFile.absolutePath
         )
-        .addMigrations(migration_5_6)
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()
