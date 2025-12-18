@@ -51,7 +51,7 @@
     <string name="err_no_user">Профіль з картками недоступний</string>
     <string name="err_save_no_card_name">Неможливо зберігти картку без назви</string>
     <string name="err_save_no_card_number">Неможливо зберігти картку без номераr</string>
-    <string name="err_save_no_card_styler">Неможливо зберігти картку без бренду чи стилю</string>
+    <string name="err_save_no_card_style">Неможливо зберігти картку без бренду чи стилю</string>
     <string name="err_fail_save_card">Не вдалося зберегти картки!</string>
     <string name="err_fail_update_card">Не вдалося оновити картку!</string>
     <string name="err_fail_remove_card">Не вдалося видалити картку!</string>

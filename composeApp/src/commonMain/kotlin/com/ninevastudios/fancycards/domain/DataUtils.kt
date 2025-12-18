@@ -12,10 +12,8 @@ fun CardWithBrand.getLogoRes(): DrawableResource? {
 
 fun Brand.getLogoRes() : DrawableResource? {
     val logoFileName = this.logoReference
-    println("MY_LOG --- logoFileName: $logoFileName")
     val cardLogo = Res.allDrawableResources.firstNotNullOfOrNull { entry ->
         entry.value.takeIf { entry.key.contains(other = logoFileName, ignoreCase = true) }
     }
-    println("MY_LOG --- cardLogo: $cardLogo")
     return cardLogo
 }

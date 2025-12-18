@@ -56,7 +56,7 @@ fun App(
         ) { innerPadding ->
             val snackBarHostState = remember { SnackbarHostState() }
             FancyNavigation(viewModel, addCardViewModel, innerPadding)
-            UiMessageBar(snackBarHostState, viewModel, innerPadding)
+            UiMessageBar(snackBarHostState, viewModel)
         }
     }
 }

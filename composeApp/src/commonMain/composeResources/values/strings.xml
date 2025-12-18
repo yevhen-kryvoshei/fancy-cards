@@ -54,7 +54,7 @@
     <string name="err_no_user">No user available</string>
     <string name="err_save_no_card_name">Can&apos;t save card without name</string>
     <string name="err_save_no_card_number">Can&apos;t save card without number</string>
-    <string name="err_save_no_card_styler">Can&apos;t save card without brand or style</string>
+    <string name="err_save_no_card_style">Can&apos;t save card without brand or style</string>
     <string name="err_fail_save_card">Failed to save card!</string>
     <string name="err_fail_update_card">Failed to update card!</string>
     <string name="err_fail_remove_card">Failed to remove card!</string>

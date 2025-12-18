@@ -471,7 +471,7 @@ private fun CardNameInput(
             }
             isCardNameTooLong = cardNameInput.length == 24
             isCardNameEmpty = cardNameInput.isEmpty()
-            if (!isCardNameEmpty && !isCardNameTooLong) {
+            if (!isCardNameTooLong) {
                 addCardViewModel.setCurrentCardName(cardNameInput)
             }
         },
