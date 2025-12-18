@@ -20,10 +20,13 @@ import fancycards.composeapp.generated.resources.label_add_custom_card
 import fancycards.composeapp.generated.resources.label_available_cards
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -39,7 +42,13 @@ class MainViewModel(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MainScreenState())
-    val uiState = _uiState.asStateFlow()
+    val uiState = _uiState
+        .onStart { loadData() }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Lazily,
+            initialValue = MainScreenState()
+        )
 
     private val _events = MutableSharedFlow<MainScreenEvents>(replay = 1, extraBufferCapacity = 2)
     val events = _events.asSharedFlow()
@@ -50,7 +59,8 @@ class MainViewModel(
     private val saveMutex = Mutex()
     private var isSaving = false
 
-    init {
+    private fun loadData() {
+        println("MY_LOG --- loadData()")
         getCardsData()
         getAllBrands()
         dataInitializer.initData()

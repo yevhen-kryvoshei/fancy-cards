@@ -252,14 +252,6 @@ private fun ListItem(
             maxLines = 1,
             overflow = TextOverflow.MiddleEllipsis
         )
-        Text(
-            text = selectedCard.card.number,
-            textAlign = TextAlign.Start,
-            style = MaterialTheme.typography.bodySmall.copy(Color.DarkGray.copy(alpha = 0.7f)),
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.MiddleEllipsis
-        )
     }
 }
 

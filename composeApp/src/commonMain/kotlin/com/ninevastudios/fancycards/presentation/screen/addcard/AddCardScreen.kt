@@ -518,10 +518,8 @@ private fun CardNumberInput(
         value = newCardNumber,
         onValueChange = {
             isAllowErrors = true
-            if (it.length <= 12) {
-                newCardNumber = it
-            }
-            isNewNumberValid = newCardNumber.length == 12
+            newCardNumber = it
+            isNewNumberValid = newCardNumber.isNotEmpty()
             if (isNewNumberValid) {
                 addCardViewModel.setCurrentCardNumber(newCardNumber)
             }

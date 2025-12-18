@@ -13,7 +13,7 @@
     <string name="label_add_card_hint">Enter card name\nScan or manually enter card number\nSelect existing brand or use custom card style\n</string>
     <string name="label_enter_card_name">Enter card name</string>
     <string name="label_enter_card_number">Enter card number</string>
-    <string name="label_edit_card">Edit card</string>
+    <string name="label_edit_card">Edit card number</string>
     <string name="label_grand_camera_permission">Grant camera permission to scan barcode</string>
     <string name="label_request_camera_permission">Request camera permission</string>
     <string name="label_existing_brands">Existing Brands</string>
@@ -61,5 +61,5 @@
     <string name="err_card_name_long">Card name shouldn&apos;t be longer then 24 character</string>
     <string name="err_card_name_empty">Card name can&apos;t be empty</string>
     <string name="err_card_name_same">Card number is the same as before</string>
-    <string name="err_card_number_length">Card number must be exactly 12 characters long</string>
+    <string name="err_card_number_length">Card number can&apos;t be empty</string>
 </resources>
