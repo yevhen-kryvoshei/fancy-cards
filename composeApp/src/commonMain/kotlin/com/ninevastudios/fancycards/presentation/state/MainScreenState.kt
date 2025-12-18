@@ -16,7 +16,6 @@ data class MainScreenState(
     val isLoadingData: Boolean = false,
     val isNavBarRequired: Boolean = true,
     val isFullBrightnessRequired: Boolean = false,
-    val userMessage: String? = null,
     val lastNavIndex: Int = 0,
     val isSaveCardActionRequired: Boolean = false,
     val isSearchActive: Boolean = false,

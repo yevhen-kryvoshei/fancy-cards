@@ -19,12 +19,9 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.presentation.navigation.Destination
+import com.ninevastudios.fancycards.presentation.state.TextMessage
 import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
-import fancycards.composeapp.generated.resources.Res
-import fancycards.composeapp.generated.resources.err_save_no_card_name
-import fancycards.composeapp.generated.resources.err_save_no_card_number
-import fancycards.composeapp.generated.resources.err_save_no_card_styler
 
 @Composable
 fun FancyTopBar(
@@ -86,11 +83,11 @@ fun FancyTopBar(
                             with(cardState) {
                                 when {
                                     currentCardName.isNullOrEmpty() -> {
-                                        viewModel.showUserMessage(Res.string.err_save_no_card_name)
+                                        viewModel.sendEvent(TextMessage.ERROR_NO_CARD_NAME)
                                     }
 
                                     currentCardNumber.isNullOrEmpty() -> {
-                                        viewModel.showUserMessage(Res.string.err_save_no_card_number)
+                                        viewModel.sendEvent(TextMessage.ERROR_NO_CARD_NUMBER)
                                     }
 
                                     else -> {
@@ -109,7 +106,7 @@ fun FancyTopBar(
                                             )
                                             addCardViewModel.resetCurrentData()
                                         } else {
-                                            viewModel.showUserMessage(Res.string.err_save_no_card_styler)
+                                            viewModel.sendEvent(TextMessage.ERROR_NO_CARD_STYLE)
                                         }
                                     }
                                 }

@@ -99,7 +99,6 @@ private fun init(
     captureSession.beginConfiguration()
     val captureDevice = prepareCaptureDevice()
     if (captureDevice == null) {
-        println("MY_LOG --- captureDevice is null, aborting init()")
         return
     }
     val deviceInput = AVCaptureDeviceInput.deviceInputWithDevice(
@@ -107,7 +106,6 @@ private fun init(
         error = null
     )
     if (deviceInput == null) {
-        println("MY_LOG --- deviceInput is null, aborting init()")
         return
     }
 
@@ -188,8 +186,6 @@ private class BarcodeAnalyzer(
         didOutputMetadataObjects: List<*>,
         fromConnection: AVCaptureConnection
     ) {
-        println("MY_LOG --- BarcodeAnalyzer iOS, captureOutput")
-        println("MY_LOG --- output: $output")
         for (metadata in didOutputMetadataObjects) {
             if (metadata !is AVMetadataMachineReadableCodeObject) continue
             if (metadata.type.asFormat in allFormats) {
@@ -197,7 +193,6 @@ private class BarcodeAnalyzer(
                     metadataObject = metadata
                 ) as? AVMetadataMachineReadableCodeObject
                 onScanSuccess.invoke(barcode?.stringValue.orEmpty())
-                println("MY_LOG --- BarcodeAnalyzer iOS, onScanSuccess: $barcode")
             }
         }
     }

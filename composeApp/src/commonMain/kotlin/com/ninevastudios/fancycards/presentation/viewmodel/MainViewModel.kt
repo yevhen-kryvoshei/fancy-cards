@@ -11,22 +11,22 @@ import com.ninevastudios.fancycards.data.FancyCardsRepository
 import com.ninevastudios.fancycards.domain.RotationSensorManager
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.navigation.Navigator
+import com.ninevastudios.fancycards.presentation.state.MainScreenEvents
 import com.ninevastudios.fancycards.presentation.state.MainScreenState
 import com.ninevastudios.fancycards.presentation.state.SensorDataState
+import com.ninevastudios.fancycards.presentation.state.TextMessage
 import fancycards.composeapp.generated.resources.Res
-import fancycards.composeapp.generated.resources.err_fail_remove_card
-import fancycards.composeapp.generated.resources.err_fail_save_card
-import fancycards.composeapp.generated.resources.err_fail_update_card
-import fancycards.composeapp.generated.resources.err_no_user
 import fancycards.composeapp.generated.resources.label_add_custom_card
 import fancycards.composeapp.generated.resources.label_available_cards
-import fancycards.composeapp.generated.resources.msg_card_removed
-import fancycards.composeapp.generated.resources.msg_card_saved
-import fancycards.composeapp.generated.resources.msg_card_updated
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -42,7 +42,16 @@ class MainViewModel(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MainScreenState())
-    val uiState = _uiState.asStateFlow()
+    val uiState = _uiState
+        .onStart { loadData() }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Lazily,
+            initialValue = MainScreenState()
+        )
+
+    private val _events = MutableSharedFlow<MainScreenEvents>(replay = 1, extraBufferCapacity = 2)
+    val events = _events.asSharedFlow()
 
     private val _rotationDataState = MutableStateFlow(SensorDataState())
     val rotationDataState = _rotationDataState.asStateFlow()
@@ -50,7 +59,8 @@ class MainViewModel(
     private val saveMutex = Mutex()
     private var isSaving = false
 
-    init {
+    private fun loadData() {
+        println("MY_LOG --- loadData()")
         getCardsData()
         getAllBrands()
         dataInitializer.initData()
@@ -63,7 +73,7 @@ class MainViewModel(
     ) {
         viewModelScope.launch {
             val user = repository.getCurrentUser().first() ?: run {
-                showUserMessage(Res.string.err_no_user)
+                sendEvent(TextMessage.ERROR_NO_USER_AVAILABLE)
                 return@launch
             }
             val state = _uiState.value
@@ -80,7 +90,7 @@ class MainViewModel(
     ) {
         viewModelScope.launch {
             val user = repository.getCurrentUser().first() ?: run {
-                showUserMessage(Res.string.err_no_user)
+                sendEvent(TextMessage.ERROR_NO_USER_AVAILABLE)
                 return@launch
             }
             val state = _uiState.value
@@ -91,7 +101,8 @@ class MainViewModel(
                 name = cardName,
                 accentColor = cardColor,
                 logoReference = "",
-                isCustom = true)
+                isCustom = true
+            )
             val newCard = Card(cardId, user.userId, cardNumber, cardName)
             addNewCard(newCard, newBrand)
         }
@@ -115,10 +126,10 @@ class MainViewModel(
                     brandResult.firstOrNull()?.let { it > 0 } == true &&
                     refResult.firstOrNull()?.let { it > 0 } == true
                 if (ok) {
-                    showUserMessage(Res.string.msg_card_saved)
+                    sendEvent(TextMessage.MESSAGE_CARD_SAVED)
                     goToTilesScreen()
                 } else {
-                    showUserMessage(Res.string.err_fail_save_card)
+                    sendEvent(TextMessage.ERROR_CARD_SAVE_FAIL)
                 }
             } finally {
                 isSaving = false
@@ -138,11 +149,11 @@ class MainViewModel(
                     }
                 }
                 if (showUpdateMessage) {
-                    showUserMessage(Res.string.msg_card_updated)
+                    sendEvent(TextMessage.MESSAGE_CARD_UPDATED)
                 }
             } else {
                 if (showUpdateMessage) {
-                    showUserMessage(Res.string.err_fail_update_card)
+                    sendEvent(TextMessage.ERROR_CARD_UPDATE_FAIL)
                 }
             }
         }
@@ -157,9 +168,9 @@ class MainViewModel(
                         currentSelectedCard = null
                     )
                 }
-                showUserMessage(Res.string.msg_card_removed)
+                sendEvent(TextMessage.MESSAGE_CARD_REMOVED)
             } else {
-                showUserMessage(Res.string.err_fail_remove_card)
+                sendEvent(TextMessage.ERROR_CARD_REMOVE_FAIL)
             }
         }
     }
@@ -192,29 +203,9 @@ class MainViewModel(
         }
     }
 
-    fun showUserMessage(messageRes: StringResource) {
+    fun sendEvent(event: MainScreenEvents) {
         viewModelScope.launch {
-            showUserMessage(getString(messageRes))
-        }
-    }
-
-    fun showUserMessage(message: String) {
-        viewModelScope.launch {
-            _uiState.update { state ->
-                state.copy(
-                    userMessage = message
-                )
-            }
-        }
-    }
-
-    fun onUserMessageShown() {
-        viewModelScope.launch {
-            _uiState.update { state ->
-                state.copy(
-                    userMessage = null
-                )
-            }
+            _events.emit(event)
         }
     }
 

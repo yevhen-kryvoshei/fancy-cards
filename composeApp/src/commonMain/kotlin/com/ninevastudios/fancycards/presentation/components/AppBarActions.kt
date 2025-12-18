@@ -126,10 +126,6 @@ fun SearchCardAction(
                         focusedIndicatorColor = Color.Transparent,
                         unfocusedIndicatorColor = Color.Transparent,
                     ),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Done
-                    ),
                     shape = RoundedCornerShape(8.dp),
                     singleLine = true,
                     value = searchQuery,
@@ -254,7 +250,7 @@ fun EditCardAction(
                     onValueChange = {
                         isAllowErrors = true
                         newCardNumber = it
-                        isNewNumberValid = newCardNumber.length == 12
+                        isNewNumberValid = newCardNumber.isNotEmpty()
                         isNumberNotUsedBefore = newCardNumber != previousCardNumber
                     },
                     supportingText = {
