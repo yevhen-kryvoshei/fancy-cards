@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
 import fancycards.composeapp.generated.resources.description_item_selected
@@ -49,7 +50,9 @@ fun FancyBottomBar(
                     onClick = {
                         selectedItemIndex = index
                         item.onClickedAction.invoke()
-                        viewModel.toggleSearchIsActive(false)
+                        if (uiState.currentDestination != Destination.TilesScreen) {
+                            viewModel.toggleSearchIsActive(false)
+                        }
                     },
                     icon = {
                         Icon(

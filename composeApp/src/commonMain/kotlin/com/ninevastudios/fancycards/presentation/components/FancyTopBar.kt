@@ -34,6 +34,9 @@ fun FancyTopBar(
     val targetDestination = uiState.currentDestination
     val currentSelectedCard = uiState.currentSelectedCard
     currentTitle = if (uiState.isSearchActive) "" else title
+    println("MY_LOG --- isSearchActive: ${uiState.isSearchActive}")
+    println("MY_LOG --- currentDestination: ${uiState.currentDestination}")
+    println("MY_LOG --- currentTitle: $currentTitle")
     TopAppBar(
         title = {
             Text(
