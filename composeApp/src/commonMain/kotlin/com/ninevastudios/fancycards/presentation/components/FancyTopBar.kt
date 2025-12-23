@@ -6,17 +6,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.TextUnitType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.state.TextMessage
@@ -34,25 +30,15 @@ fun FancyTopBar(
     val targetDestination = uiState.currentDestination
     val currentSelectedCard = uiState.currentSelectedCard
     currentTitle = if (uiState.isSearchActive) "" else title
-    println("MY_LOG --- isSearchActive: ${uiState.isSearchActive}")
-    println("MY_LOG --- currentDestination: ${uiState.currentDestination}")
-    println("MY_LOG --- currentTitle: $currentTitle")
     TopAppBar(
         title = {
             Text(
                 text = currentTitle,
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    color = Color.DarkGray,
-                    fontWeight = FontWeight.Bold
-                ),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
-                letterSpacing = TextUnit(1.2f, TextUnitType.Sp)
             )
         },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.White,
-            titleContentColor = Color.DarkGray.copy(alpha = 0.9f)
-        ),
         navigationIcon = {
             when (targetDestination) {
                 Destination.DetailsScreen -> {
