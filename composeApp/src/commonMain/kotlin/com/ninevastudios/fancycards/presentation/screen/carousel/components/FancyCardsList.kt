@@ -54,7 +54,7 @@ internal fun FancyCardsList(
                 val pagerState =
                     rememberPagerState(initialPage = 0) { pageCount }
                 val isCountValid =
-                    pagerState.currentPage <= 0 || pagerState.currentPage >= pageCount
+                    pagerState.currentPage !in 1..<pageCount
                 val beyondViewportPageCount = if (isCountValid) pageCount else 0
 
                 LaunchedEffect(pagerState, pageCount) {
@@ -93,9 +93,7 @@ private fun EmptyListView(
             .wrapContentHeight(align = Alignment.CenterVertically),
         text = stringResource(Res.string.label_no_favorite_cards),
         style = MaterialTheme.typography.headlineLarge.copy(
-            color = Color.DarkGray.copy(
-                alpha = 0.3f
-            ),
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
             textAlign = TextAlign.Center
         ),
         fontWeight = FontWeight.SemiBold,

@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeGesturesPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Card
@@ -50,9 +49,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.domain.FancyBarcodePainterFactory
 import com.ninevastudios.fancycards.domain.getLogoRes
+import com.ninevastudios.fancycards.presentation.theme.largeCardShape
+import com.ninevastudios.fancycards.presentation.theme.smallCardShape
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
-import fancycards.composeapp.generated.resources.card_number_formatted
 import fancycards.composeapp.generated.resources.description_barcode
 import fancycards.composeapp.generated.resources.description_brand_logo
 import org.jetbrains.compose.resources.painterResource
@@ -172,8 +172,6 @@ private fun CardFace(
     touchX: Float = 0.5f,
     touchY: Float = 0.5f
 ) {
-    val cardShape = RoundedCornerShape(20.dp)
-    val barcodeShape = RoundedCornerShape(8.dp)
     val barcodeText = selectedCard.card.number
     val painterFactory = FancyBarcodePainterFactory()
     val barcodePainter = rememberBarcodePainter(
@@ -191,11 +189,14 @@ private fun CardFace(
     }
     Box(
         modifier = modifier
-            .shadow(24.dp, cardShape)
+            .shadow(
+                elevation = 24.dp,
+                shape = largeCardShape
+            )
     ) {
         Card(
             modifier = modifier
-                .clip(shape = cardShape)
+                .clip(shape = largeCardShape)
                 .aspectRatio(0.66f),
             colors = CardDefaults.cardColors(containerColor = targetBackground),
         ) {
@@ -230,7 +231,8 @@ private fun CardFace(
                         }
                     } else {
                         Image(
-                            modifier = Modifier.weight(0.5f).fillMaxWidth(0.75f)
+                            modifier = Modifier.weight(0.5f)
+                                .fillMaxWidth(0.75f)
                                 .fillMaxSize()
                                 .padding(targetPadding),
                             painter = targetPainter,
@@ -241,7 +243,7 @@ private fun CardFace(
                         modifier = modifier
                             .fillMaxWidth(0.7f)
                             .padding(bottom = 24.dp)
-                            .clip(shape = barcodeShape)
+                            .clip(shape = smallCardShape)
                             .background(Color.White)
                             .aspectRatio(1.6f),
                     ) {
@@ -251,13 +253,15 @@ private fun CardFace(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Image(
-                                modifier = Modifier.weight(0.8f).padding(top = 8.dp),
+                                modifier = Modifier.weight(0.8f)
+                                    .padding(top = 8.dp),
                                 alignment = Alignment.Center,
                                 painter = barcodePainter,
                                 contentDescription = stringResource(Res.string.description_barcode)
                             )
                             Text(
-                                modifier = Modifier.weight(0.2f).fillMaxWidth(),
+                                modifier = Modifier.weight(0.2f)
+                                    .fillMaxWidth(),
                                 text = barcodeText,
                                 style = MaterialTheme.typography.bodyMedium.copy(Color.Black),
                                 textAlign = TextAlign.Center,
@@ -271,7 +275,11 @@ private fun CardFace(
                         .fillMaxSize()
                         .background(Color.White)
                         .aspectRatio(0.66f)
-                        .graphicsLayer(rotationY = 180f, scaleX = 1.3f, scaleY = 1.3f)
+                        .graphicsLayer(
+                            rotationY = 180f,
+                            scaleX = 1.3f,
+                            scaleY = 1.3f
+                        )
                         .rotate(270f),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -289,10 +297,7 @@ private fun CardFace(
                     )
                     Text(
                         style = MaterialTheme.typography.bodyLarge.copy(Color.Black),
-                        text = stringResource(
-                            Res.string.card_number_formatted,
-                            barcodeText
-                        )
+                        text = barcodeText
                     )
                 }
             }
@@ -308,7 +313,7 @@ private fun CardFace(
             Canvas(
                 modifier = Modifier
                     .matchParentSize()
-                    .clip(shape = cardShape)
+                    .clip(shape = largeCardShape)
             ) {
                 val staticGradientBrush = Brush.linearGradient(
                     colors = reflectionColor,

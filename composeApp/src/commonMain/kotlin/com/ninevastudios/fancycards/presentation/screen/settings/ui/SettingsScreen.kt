@@ -34,7 +34,9 @@ fun SettingsScreen(
         Text(
             modifier = Modifier.wrapContentSize(),
             text = stringResource(Res.string.label_not_implemented),
-            style = MaterialTheme.typography.headlineLarge.copy(Color.DarkGray.copy(alpha = 0.3f)),
+            style = MaterialTheme.typography.headlineLarge.copy(
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            ),
             textAlign = TextAlign.Center
         )
     }

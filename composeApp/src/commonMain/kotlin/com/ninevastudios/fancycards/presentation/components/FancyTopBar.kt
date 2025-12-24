@@ -68,36 +68,26 @@ fun FancyTopBar(
                 Destination.AddCardScreen -> {
                     if (uiState.isSaveCardActionRequired) {
                         val cardState by addCardViewModel.uiState.collectAsStateWithLifecycle()
-                        SaveCardAction {
+                        SaveCardAction(
+                            addCardViewModel
+                        ) {
                             with(cardState) {
-                                when {
-                                    currentCardName.isNullOrEmpty() -> {
-                                        viewModel.sendEvent(TextMessage.ERROR_NO_CARD_NAME)
-                                    }
-
-                                    currentCardNumber.isNullOrEmpty() -> {
-                                        viewModel.sendEvent(TextMessage.ERROR_NO_CARD_NUMBER)
-                                    }
-
-                                    else -> {
-                                        if (currentCardBrand != null) {
-                                            viewModel.addCardWithExistingBrand(
-                                                currentCardName,
-                                                currentCardNumber,
-                                                currentCardBrand
-                                            )
-                                            addCardViewModel.resetCurrentData()
-                                        } else if (currentCardColor != null) {
-                                            viewModel.addCardWithoutBrand(
-                                                currentCardName,
-                                                currentCardNumber,
-                                                currentCardColor
-                                            )
-                                            addCardViewModel.resetCurrentData()
-                                        } else {
-                                            viewModel.sendEvent(TextMessage.ERROR_NO_CARD_STYLE)
-                                        }
-                                    }
+                                if (currentCardBrand != null) {
+                                    viewModel.addCardWithExistingBrand(
+                                        currentCardName,
+                                        currentCardNumber,
+                                        currentCardBrand
+                                    )
+                                    addCardViewModel.resetCurrentData()
+                                } else if (currentCardColor != null) {
+                                    viewModel.addCardWithoutBrand(
+                                        currentCardName,
+                                        currentCardNumber,
+                                        currentCardColor
+                                    )
+                                    addCardViewModel.resetCurrentData()
+                                } else {
+                                    viewModel.sendEvent(TextMessage.ERROR_NO_CARD_STYLE)
                                 }
                             }
                         }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -23,7 +22,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Image
@@ -59,9 +57,11 @@ import com.ninevastudios.fancycards.domain.CameraPermissionStatus
 import com.ninevastudios.fancycards.domain.checkCameraPermission
 import com.ninevastudios.fancycards.domain.getLogoRes
 import com.ninevastudios.fancycards.domain.requestCameraPermission
+import com.ninevastudios.fancycards.presentation.components.CommonButton
 import com.ninevastudios.fancycards.presentation.components.ScannerView
 import com.ninevastudios.fancycards.presentation.navigation.rememberSettingsController
 import com.ninevastudios.fancycards.presentation.theme.colorList
+import com.ninevastudios.fancycards.presentation.theme.commonCardShape
 import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
@@ -165,14 +165,14 @@ private fun AddCustomCardView(
         verticalArrangement = Arrangement.Top
     ) {
         Column(
-            modifier = Modifier.weight(0.5f, true)
+            modifier = Modifier.weight(1f)
         ) {
             HintView()
             CardNameInput(addCardViewModel)
             CardNumberInput(addCardViewModel)
         }
         Column(
-            modifier = Modifier.weight(0.5f, true)
+            modifier = Modifier.weight(1.5f)
         ) {
             TabsWithTitles(
                 addCardViewModel = addCardViewModel,
@@ -185,7 +185,9 @@ private fun AddCustomCardView(
                 onBrandSelectedAction,
                 onStyleSelectedAction
             )
-            ScanCardButton {
+            CommonButton(
+                text = stringResource(Res.string.btn_scan_card_number)
+            ) {
                 onScanButtonClickedAction.invoke()
             }
         }
@@ -238,7 +240,7 @@ private fun BrandsAndStyles(
     onStyleSelectedAction: (Int?) -> Unit
 ) {
     HorizontalPager(
-        modifier = Modifier.fillMaxHeight(0.7f),
+        modifier = Modifier.fillMaxHeight(0.825f),
         state = pagerState
     ) { pageIndex ->
         when (pageIndex) {
@@ -259,29 +261,10 @@ private fun BrandsAndStyles(
 }
 
 @Composable
-private fun ScanCardButton(
-    onScanButtonClickedAction: () -> Unit
-) {
-    TextButton(
-        modifier = Modifier.fillMaxWidth()
-            .height(60.dp)
-            .padding(8.dp)
-            .background(color = Color.White, RoundedCornerShape(12.dp)),
-        onClick = { onScanButtonClickedAction.invoke() },
-        shape = RoundedCornerShape(8.dp)
-    ) {
-        Text(
-            text = stringResource(Res.string.btn_scan_card_number),
-            style = MaterialTheme.typography.bodyMedium.copy(color = Color.DarkGray)
-        )
-    }
-}
-
-@Composable
 private fun ExistingBrandsList(
     mainViewModel: MainViewModel,
     addCardViewModel: AddCardViewModel,
-    onBrandSelectedAction: (Brand) -> Unit
+    onBrandSelectedAction: (Brand?) -> Unit
 ) {
     val mainState by mainViewModel.uiState.collectAsStateWithLifecycle()
     val addCardState by addCardViewModel.uiState.collectAsStateWithLifecycle()
@@ -294,27 +277,26 @@ private fun ExistingBrandsList(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(items = brandsList, key = { it.brandId }) { currentBrand ->
-            val cardShape = RoundedCornerShape(12.dp)
             val isSelected = currentBrand == selectedBrand
             Column(
-                modifier = Modifier.clip(cardShape)
+                modifier = Modifier.clip(commonCardShape)
                     .background(
-                        shape = cardShape,
+                        shape = commonCardShape,
                         color = if (isSelected) Color.LightGray else Color.Transparent
                     )
                     .border(
-                        width = 2.dp, shape = cardShape, color =
-                            if (isSelected) Color.LightGray else Color.Transparent
+                        width = 2.dp, shape = commonCardShape, color =
+                            if (isSelected) Color.White else Color.Transparent
                     ).clickable {
-                        onBrandSelectedAction(currentBrand)
                         selectedBrand = if (isSelected) null else currentBrand
+                        onBrandSelectedAction(selectedBrand)
                     },
             ) {
                 val logoDrawable = currentBrand.getLogoRes()
                 val targetBackground = if (logoDrawable != null) {
                     Color(currentBrand.accentColor)
                 } else {
-                    Color.LightGray
+                    MaterialTheme.colorScheme.background
                 }
                 Box(
                     modifier = Modifier
@@ -323,7 +305,7 @@ private fun ExistingBrandsList(
                         .aspectRatio(1f)
                         .fillMaxSize()
                         .background(
-                            shape = cardShape,
+                            shape = commonCardShape,
                             color = targetBackground
                         ),
                     contentAlignment = Alignment.Center,
@@ -365,9 +347,7 @@ private fun ExistingBrandsList(
                     text = currentBrand.name,
                     textAlign = TextAlign.Start,
                     style = MaterialTheme.typography.bodyLarge.copy(
-                        Color.DarkGray.copy(
-                            alpha = 0.8f
-                        )
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     ),
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
@@ -390,24 +370,23 @@ private fun CustomStyleList(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(items = colorList, key = { it }) { currentColor ->
-            val cardShape = RoundedCornerShape(12.dp)
             val aRGBColor = Color(currentColor).toArgb()
             val isSelected = aRGBColor == selectedColor
             Box(
                 modifier = Modifier
                     .padding(2.dp)
                     .wrapContentSize(align = Alignment.Center)
-                    .clip(cardShape)
+                    .clip(commonCardShape)
                     .background(
-                        shape = cardShape,
+                        shape = commonCardShape,
                         color = if (isSelected) Color.LightGray else Color.Transparent
                     )
                     .border(
-                        width = 2.dp, shape = cardShape, color =
+                        width = 2.dp, shape = commonCardShape, color =
                             if (isSelected) Color.LightGray else Color.Transparent
                     ).clickable {
-                        onStyleSelectedAction(aRGBColor)
                         selectedColor = if (isSelected) null else aRGBColor
+                        onStyleSelectedAction(selectedColor)
                     },
                 contentAlignment = Alignment.Center
             ) {
@@ -415,7 +394,7 @@ private fun CustomStyleList(
                     modifier = Modifier
                         .fillMaxSize()
                         .aspectRatio(1f),
-                    shape = cardShape,
+                    shape = commonCardShape,
                     colors = CardDefaults.cardColors().copy(
                         containerColor = Color(currentColor)
                     )
@@ -444,9 +423,12 @@ private fun CustomStyleList(
 @Composable
 private fun HintView() {
     Text(
-        modifier = Modifier.padding(4.dp),
+        modifier = Modifier
+            .padding(4.dp),
         text = stringResource(Res.string.label_add_card_hint),
-        style = MaterialTheme.typography.bodyMedium.copy(Color.DarkGray),
+        style = MaterialTheme.typography.bodyMedium.copy(
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
         textAlign = TextAlign.Start
     )
 }
@@ -455,24 +437,27 @@ private fun HintView() {
 private fun CardNameInput(
     addCardViewModel: AddCardViewModel,
 ) {
-    val addCardState by addCardViewModel.uiState.collectAsStateWithLifecycle()
-    var cardNameInput by remember { mutableStateOf("") }
     var isCardNameTooLong by remember { mutableStateOf(false) }
     var isCardNameEmpty by remember { mutableStateOf(false) }
     var isAllowErrors by remember { mutableStateOf(false) }
-    cardNameInput = addCardState.currentCardName ?: addCardState.currentCardBrand?.name.orEmpty()
+    var inputValue by remember { mutableStateOf("") }
+
     TextField(
-        modifier = Modifier.padding(4.dp),
-        value = cardNameInput,
+        maxLines = 1,
+        modifier = Modifier
+            .fillMaxWidth(0.7f)
+            .padding(4.dp),
+        value = inputValue,
         onValueChange = {
             isAllowErrors = true
-            if (it.length <= 24) {
-                cardNameInput = it
-            }
-            isCardNameTooLong = cardNameInput.length == 24
-            isCardNameEmpty = cardNameInput.isEmpty()
-            if (!isCardNameTooLong) {
-                addCardViewModel.setCurrentCardName(cardNameInput)
+            inputValue = it
+            isCardNameTooLong = inputValue.length >= 24
+            isCardNameEmpty = inputValue.isEmpty()
+
+            if (!isCardNameTooLong && !isCardNameEmpty) {
+                addCardViewModel.setCurrentCardName(inputValue)
+            } else {
+                addCardViewModel.setCurrentCardName(null)
             }
         },
         singleLine = true,
@@ -485,18 +470,14 @@ private fun CardNameInput(
                     Text(
                         text = stringResource(Res.string.err_card_name_long),
                         style = MaterialTheme.typography.bodySmall.copy(
-                            Color.Red.copy(
-                                alpha = 0.7f
-                            )
+                            color = MaterialTheme.colorScheme.error
                         )
                     )
                 } else if (isCardNameEmpty) {
                     Text(
                         text = stringResource(Res.string.err_card_name_empty),
                         style = MaterialTheme.typography.bodySmall.copy(
-                            Color.Red.copy(
-                                alpha = 0.7f
-                            )
+                            color = MaterialTheme.colorScheme.error
                         )
                     )
                 }
@@ -509,19 +490,23 @@ private fun CardNameInput(
 private fun CardNumberInput(
     addCardViewModel: AddCardViewModel,
 ) {
-    val addCardState by addCardViewModel.uiState.collectAsStateWithLifecycle()
-    var newCardNumber by remember { mutableStateOf(addCardState.currentCardNumber.orEmpty()) }
     var isNewNumberValid by remember { mutableStateOf(false) }
     var isAllowErrors by remember { mutableStateOf(false) }
+    var inputValue by remember { mutableStateOf("") }
     TextField(
-        modifier = Modifier.padding(4.dp),
-        value = newCardNumber,
+        maxLines = 1,
+        modifier = Modifier.fillMaxWidth(0.7f)
+            .padding(4.dp),
+        value = inputValue,
         onValueChange = {
             isAllowErrors = true
-            newCardNumber = it
-            isNewNumberValid = newCardNumber.isNotEmpty()
+            inputValue = it
+            isNewNumberValid = inputValue.length in 4..20
+
             if (isNewNumberValid) {
-                addCardViewModel.setCurrentCardNumber(newCardNumber)
+                addCardViewModel.setCurrentCardNumber(inputValue)
+            } else {
+                addCardViewModel.setCurrentCardNumber(null)
             }
         },
         placeholder = {
@@ -533,9 +518,7 @@ private fun CardNumberInput(
                     Text(
                         text = stringResource(Res.string.err_card_number_length),
                         style = MaterialTheme.typography.bodySmall.copy(
-                            Color.Red.copy(
-                                alpha = 0.7f
-                            )
+                            color = MaterialTheme.colorScheme.error
                         )
                     )
                 }

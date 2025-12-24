@@ -22,7 +22,7 @@ class AddCardViewModel() : ViewModel() {
         }
     }
 
-    fun setCurrentCardName(name: String) {
+    fun setCurrentCardName(name: String?) {
         viewModelScope.launch {
             _uiState.update { state ->
                 state.copy(currentCardName = name)
@@ -30,7 +30,7 @@ class AddCardViewModel() : ViewModel() {
         }
     }
 
-    fun setCurrentCardNumber(number: String) {
+    fun setCurrentCardNumber(number: String?) {
         viewModelScope.launch {
             _uiState.update { state ->
                 state.copy(currentCardNumber = number)
