@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,7 +26,7 @@ fun CarouselScreen(
     paddingValues: PaddingValues,
     viewModel: MainViewModel,
 ) {
-    var backgroundColor by remember { mutableStateOf(Color.White.copy(alpha = 0.4f)) }
+    var backgroundColor by remember { mutableStateOf(Color.Transparent) }
     val animatedColor by animateColorAsState(
         targetValue = backgroundColor,
         animationSpec = tween(durationMillis = 1000)
@@ -42,7 +43,7 @@ fun CarouselScreen(
         FancyCardsList(
             viewModel = viewModel,
             onCardSelectedAction = { selectedCard ->
-                backgroundColor = Color(selectedCard.brand.accentColor).copy(alpha = 0.15f)
+                backgroundColor = Color(selectedCard.brand.accentColor).copy(alpha = 0.2f)
                 viewModel.setToolbarTitle(selectedCard.brand.name)
             },
         )

@@ -17,7 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
@@ -50,7 +49,7 @@ internal fun AnimatedTitles(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.headlineMedium.copy(
-                        color = Color.DarkGray,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         fontWeight = FontWeight.Bold
                     ),
                     textAlign = TextAlign.Center,
@@ -67,7 +66,7 @@ internal fun AnimatedTitles(
                 Text(
                     text = subTitle,
                     style = MaterialTheme.typography.headlineSmall.copy(
-                        color = Color.DarkGray.copy(alpha = 0.7f),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
                     ),

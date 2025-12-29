@@ -69,7 +69,7 @@ actual fun ScannerView(
             modifier = Modifier.fillMaxSize(),
             factory = { uiView }
         )
-        OverlayView(addCardViewModel)
+        OverlayView(addCardViewModel, paddingValues)
     }
 }
 
@@ -97,10 +97,7 @@ private fun init(
     onScannedFailed: (String) -> Unit
 ) {
     captureSession.beginConfiguration()
-    val captureDevice = prepareCaptureDevice()
-    if (captureDevice == null) {
-        return
-    }
+    val captureDevice = prepareCaptureDevice() ?: return
     val deviceInput = AVCaptureDeviceInput.deviceInputWithDevice(
         device = captureDevice,
         error = null

@@ -67,44 +67,78 @@ class MainViewModel(
     }
 
     fun addCardWithExistingBrand(
-        cardName: String,
-        cardNumber: String,
-        brand: Brand
+        cardName: String?,
+        cardNumber: String?,
+        brand: Brand?
     ) {
         viewModelScope.launch {
-            val user = repository.getCurrentUser().first() ?: run {
-                sendEvent(TextMessage.ERROR_NO_USER_AVAILABLE)
-                return@launch
+            val user = repository.getCurrentUser().first()
+            when {
+                user == null -> {
+                    sendEvent(TextMessage.ERROR_NO_USER_AVAILABLE)
+                }
+
+                cardNumber == null -> {
+                    sendEvent(TextMessage.ERROR_NO_CARD_NUMBER)
+                }
+
+                cardName == null -> {
+                    sendEvent(TextMessage.ERROR_NO_CARD_NAME)
+                }
+
+                brand == null -> {
+                    sendEvent(TextMessage.ERROR_NO_CARD_STYLE)
+                }
+
+                else -> {
+                    val state = _uiState.value
+                    val cardId = state.allUserCards.size.plus(1).toLong()
+                    val newCard = Card(cardId, user.userId, cardNumber, cardName)
+                    addNewCard(newCard, brand)
+                }
             }
-            val state = _uiState.value
-            val cardId = state.allUserCards.size.plus(1).toLong()
-            val newCard = Card(cardId, user.userId, cardNumber, cardName)
-            addNewCard(newCard, brand)
         }
     }
 
     fun addCardWithoutBrand(
-        cardName: String,
-        cardNumber: String,
-        cardColor: Int
+        cardName: String?,
+        cardNumber: String?,
+        cardColor: Int?
     ) {
         viewModelScope.launch {
-            val user = repository.getCurrentUser().first() ?: run {
-                sendEvent(TextMessage.ERROR_NO_USER_AVAILABLE)
-                return@launch
+            val user = repository.getCurrentUser().first()
+            when {
+                user == null -> {
+                    sendEvent(TextMessage.ERROR_NO_USER_AVAILABLE)
+                }
+
+                cardNumber == null -> {
+                    sendEvent(TextMessage.ERROR_NO_CARD_NUMBER)
+                }
+
+                cardName == null -> {
+                    sendEvent(TextMessage.ERROR_NO_CARD_NAME)
+                }
+
+                cardColor == null -> {
+                    sendEvent(TextMessage.ERROR_NO_CARD_STYLE)
+                }
+
+                else -> {
+                    val state = _uiState.value
+                    val cardId = state.allUserCards.size.plus(1).toLong()
+                    val brandId = "1000$cardId"
+                    val newBrand = Brand(
+                        brandId = brandId,
+                        name = cardName,
+                        accentColor = cardColor,
+                        logoReference = "",
+                        isCustom = true
+                    )
+                    val newCard = Card(cardId, user.userId, cardNumber, cardName)
+                    addNewCard(newCard, newBrand)
+                }
             }
-            val state = _uiState.value
-            val cardId = state.allUserCards.size.plus(1).toLong()
-            val brandId = "1000$cardId"
-            val newBrand = Brand(
-                brandId = brandId,
-                name = cardName,
-                accentColor = cardColor,
-                logoReference = "",
-                isCustom = true
-            )
-            val newCard = Card(cardId, user.userId, cardNumber, cardName)
-            addNewCard(newCard, newBrand)
         }
     }
 

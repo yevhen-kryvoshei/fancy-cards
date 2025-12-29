@@ -1,7 +1,6 @@
 package com.ninevastudios.fancycards
 
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -15,6 +14,7 @@ import com.ninevastudios.fancycards.presentation.components.FancyNavigation
 import com.ninevastudios.fancycards.presentation.components.FancyTopBar
 import com.ninevastudios.fancycards.presentation.components.UiMessageBar
 import com.ninevastudios.fancycards.presentation.navigation.Destination
+import com.ninevastudios.fancycards.presentation.theme.AppTheme
 import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -34,7 +34,7 @@ fun App(
     } else {
         screenUtils.setNormalBrightness()
     }
-    MaterialTheme {
+    AppTheme {
         Scaffold(
             topBar = {
                 FancyTopBar(viewModel, addCardViewModel)

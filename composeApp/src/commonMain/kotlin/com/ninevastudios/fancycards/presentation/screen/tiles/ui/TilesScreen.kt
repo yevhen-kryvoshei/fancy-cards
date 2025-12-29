@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -54,9 +53,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.data.CardWithBrand
 import com.ninevastudios.fancycards.domain.getLogoRes
-import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.screen.carousel.components.LoadingView
 import com.ninevastudios.fancycards.presentation.screen.details.CardDetailsScreen
+import com.ninevastudios.fancycards.presentation.theme.commonCardShape
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
 import fancycards.composeapp.generated.resources.description_brand_logo
@@ -74,8 +73,6 @@ internal fun TilesScreen(
     viewModel: MainViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var noCardsFoundState by remember { mutableStateOf(false) }
-    noCardsFoundState = uiState.allCardsFiltered.isEmpty() && uiState.isSearchActive
     when {
         uiState.isLoadingData -> LoadingView()
         uiState.allCardsFiltered.isEmpty() && uiState.isSearchActive -> {
@@ -139,7 +136,9 @@ private fun CardsList(
         if (isSearchActive) allCardsFiltered else allUserCards
     }
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 120.dp),
+        columns = GridCells.Adaptive(
+            minSize = 120.dp
+        ),
         contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -164,16 +163,13 @@ private fun ListItem(
     viewModel: MainViewModel,
     onCardSelectedAction: (CardWithBrand) -> Unit,
 ) {
-    val cardShape = RoundedCornerShape(12.dp)
-
     Column {
-        val logoDrawable = selectedCard.brand.getLogoRes()
+        val logoDrawable = selectedCard.getLogoRes()
         val isCustomCard = selectedCard.brand.isCustom
-        val targetBackground = if (logoDrawable != null) {
-            Color(selectedCard.brand.accentColor)
-        } else {
-            Color.LightGray
-        }
+        val initContainerColor = MaterialTheme.colorScheme.secondaryContainer
+        var targetBackground by remember { mutableStateOf(initContainerColor) }
+        targetBackground = Color(selectedCard.brand.accentColor)
+
         Box(
             modifier = Modifier
                 .padding(2.dp)
@@ -182,22 +178,11 @@ private fun ListItem(
                 .fillMaxSize(),
             contentAlignment = Alignment.TopEnd,
         ) {
-            var targetPadding = 8.dp
-            var targetPainter: Painter = rememberVectorPainter(Icons.Filled.Image)
-
-            if (logoDrawable != null) {
-                targetPainter = painterResource(logoDrawable)
-                val intrinsicWidth = targetPainter.intrinsicSize.width
-                val intrinsicHeight = targetPainter.intrinsicSize.height
-                if (intrinsicWidth.div(intrinsicHeight) <= 2) {
-                    targetPadding = 20.dp
-                }
-            }
             Card(
                 modifier = Modifier
                     .fillMaxSize()
                     .aspectRatio(1f),
-                shape = cardShape,
+                shape = commonCardShape,
                 onClick = {
                     onCardSelectedAction(selectedCard)
                 },
@@ -206,6 +191,18 @@ private fun ListItem(
                 )
             ) {
                 if (!isCustomCard) {
+                    var targetPadding = 8.dp
+                    var targetPainter: Painter = rememberVectorPainter(Icons.Filled.Image)
+
+                    if (logoDrawable != null) {
+                        targetBackground = Color(selectedCard.brand.accentColor)
+                        targetPainter = painterResource(logoDrawable)
+                        val intrinsicWidth = targetPainter.intrinsicSize.width
+                        val intrinsicHeight = targetPainter.intrinsicSize.height
+                        if (intrinsicWidth.div(intrinsicHeight) <= 2) {
+                            targetPadding = 20.dp
+                        }
+                    }
                     Image(
                         modifier = Modifier
                             .fillMaxSize()
@@ -222,9 +219,7 @@ private fun ListItem(
                         Text(
                             text = selectedCard.brand.name,
                             style = MaterialTheme.typography.headlineSmall.copy(
-                                color = Color.DarkGray.copy(
-                                    alpha = 0.75f
-                                ),
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 fontWeight = FontWeight.SemiBold,
                             ),
                             textAlign = TextAlign.Center
@@ -247,7 +242,9 @@ private fun ListItem(
         Text(
             text = selectedCard.brand.name,
             textAlign = TextAlign.Start,
-            style = MaterialTheme.typography.bodyLarge.copy(Color.DarkGray.copy(alpha = 0.8f)),
+            style = MaterialTheme.typography.bodyLarge.copy(
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            ),
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.MiddleEllipsis
@@ -291,13 +288,14 @@ private fun FavoriteButton(
 @Composable
 private fun NoCardsView() {
     Text(
-        modifier = Modifier.fillMaxSize()
-            .wrapContentHeight(align = Alignment.CenterVertically),
+        modifier = Modifier
+            .fillMaxSize()
+            .wrapContentHeight(
+                align = Alignment.CenterVertically
+            ),
         text = stringResource(Res.string.label_no_cards),
         style = MaterialTheme.typography.headlineLarge.copy(
-            color = Color.DarkGray.copy(
-                alpha = 0.3f
-            ),
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
             textAlign = TextAlign.Center
         ),
         fontWeight = FontWeight.SemiBold,
@@ -308,13 +306,14 @@ private fun NoCardsView() {
 @Composable
 private fun NoCardsFoundView() {
     Text(
-        modifier = Modifier.fillMaxSize()
-            .wrapContentHeight(align = Alignment.CenterVertically),
+        modifier = Modifier
+            .fillMaxSize()
+            .wrapContentHeight(
+                align = Alignment.CenterVertically
+            ),
         text = stringResource(Res.string.label_no_cards_found),
         style = MaterialTheme.typography.headlineLarge.copy(
-            color = Color.DarkGray.copy(
-                alpha = 0.3f
-            ),
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
             textAlign = TextAlign.Center
         ),
         fontWeight = FontWeight.SemiBold,

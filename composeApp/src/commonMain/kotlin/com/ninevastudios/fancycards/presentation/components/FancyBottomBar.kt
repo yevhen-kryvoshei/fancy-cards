@@ -8,16 +8,15 @@ import androidx.compose.material.icons.outlined.ViewCozy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
 import fancycards.composeapp.generated.resources.description_item_selected
@@ -34,22 +33,19 @@ fun FancyBottomBar(
     val isNavBarRequired = uiState.isNavBarRequired
 
     if (isNavBarRequired) {
-        NavigationBar(
-            containerColor = Color.White
-        ) {
+        NavigationBar {
             var selectedItemIndex by rememberSaveable {
                 mutableStateOf(uiState.lastNavIndex)
             }
             getNavigationItemsList(viewModel).forEachIndexed { index, item ->
                 NavigationBarItem(
-                    colors = NavigationBarItemDefaults.colors(
-                        indicatorColor = Color.White
-                    ),
                     selected = selectedItemIndex == index,
                     onClick = {
                         selectedItemIndex = index
                         item.onClickedAction.invoke()
-                        viewModel.toggleSearchIsActive(false)
+                        if (uiState.currentDestination != Destination.TilesScreen) {
+                            viewModel.toggleSearchIsActive(false)
+                        }
                     },
                     icon = {
                         Icon(

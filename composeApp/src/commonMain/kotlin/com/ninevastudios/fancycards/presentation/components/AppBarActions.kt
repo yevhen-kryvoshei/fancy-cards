@@ -2,7 +2,6 @@ package com.ninevastudios.fancycards.presentation.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
@@ -43,6 +42,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.data.CardWithBrand
+import com.ninevastudios.fancycards.presentation.theme.smallCardShape
+import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
 import fancycards.composeapp.generated.resources.description_card_search
@@ -66,9 +67,22 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SaveCardAction(
+    addCardViewModel: AddCardViewModel,
     onAddCardClickedAction: () -> Unit
 ) {
+    val addCardState by addCardViewModel.uiState.collectAsStateWithLifecycle()
+    val inputsAreValid = !addCardState.currentCardName.isNullOrEmpty()
+        && !addCardState.currentCardName.isNullOrBlank()
+        && !addCardState.currentCardNumber.isNullOrEmpty()
+        && !addCardState.currentCardNumber.isNullOrBlank()
+    val imagesAreAvailable = addCardState.currentCardBrand != null
+        || addCardState.currentCardColor != null
+
+    var isSaveEnabled by remember { mutableStateOf(false) }
+    isSaveEnabled = inputsAreValid && imagesAreAvailable
+
     TextButton(
+        enabled = isSaveEnabled,
         onClick = {
             onAddCardClickedAction.invoke()
         }
@@ -126,7 +140,7 @@ fun SearchCardAction(
                         focusedIndicatorColor = Color.Transparent,
                         unfocusedIndicatorColor = Color.Transparent,
                     ),
-                    shape = RoundedCornerShape(8.dp),
+                    shape = smallCardShape,
                     singleLine = true,
                     value = searchQuery,
                     onValueChange = {

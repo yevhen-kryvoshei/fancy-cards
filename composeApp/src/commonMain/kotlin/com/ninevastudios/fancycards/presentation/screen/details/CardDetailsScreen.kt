@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -30,9 +29,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.domain.FancyBarcodePainterFactory
 import com.ninevastudios.fancycards.domain.getLogoRes
+import com.ninevastudios.fancycards.presentation.theme.largeCardShape
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
-import fancycards.composeapp.generated.resources.card_number_formatted
 import fancycards.composeapp.generated.resources.description_barcode
 import fancycards.composeapp.generated.resources.description_brand_logo
 import org.jetbrains.compose.resources.painterResource
@@ -50,7 +49,6 @@ fun CardDetailsScreen(
     if (currentSelectedCard != null) {
         viewModel.setUiStateToCardDetails(currentSelectedCard.brand.name)
 
-        val cardShape = RoundedCornerShape(20.dp)
         val barcodeText = currentSelectedCard.card.number
         val painterFactory = FancyBarcodePainterFactory()
         val barcodePainter = rememberBarcodePainter(
@@ -71,8 +69,14 @@ fun CardDetailsScreen(
                 modifier = Modifier
                     .fillMaxSize(0.8f)
                     .aspectRatio(0.66f)
-                    .shadow(elevation = 8.dp, shape = cardShape, clip = true),
-                colors = CardDefaults.cardColors().copy(containerColor = Color.White),
+                    .shadow(
+                        elevation = 8.dp,
+                        shape = largeCardShape,
+                        clip = true
+                    ),
+                colors = CardDefaults.cardColors().copy(
+                    containerColor = Color.White
+                ),
             ) {
                 Column(
                     modifier = Modifier
@@ -95,10 +99,7 @@ fun CardDetailsScreen(
                     )
                     Text(
                         fontSize = 12.sp,
-                        text = stringResource(
-                            Res.string.card_number_formatted,
-                            barcodeText
-                        )
+                        text = barcodeText
                     )
                 }
             }
@@ -118,7 +119,7 @@ fun CardDetailsScreen(
                         .fillMaxWidth(0.8f)
                         .padding(bottom = 48.dp)
                         .aspectRatio(2.5f),
-                    shape = cardShape,
+                    shape = largeCardShape,
                     colors = CardDefaults.cardColors().copy(
                         containerColor = Color(currentSelectedCard.brand.accentColor)
                     )
@@ -140,9 +141,7 @@ fun CardDetailsScreen(
                             Text(
                                 text = currentSelectedCard.brand.name,
                                 style = MaterialTheme.typography.displaySmall.copy(
-                                    color = Color.DarkGray.copy(
-                                        alpha = 0.75f
-                                    ),
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     fontWeight = FontWeight.Bold,
                                     fontStyle = FontStyle.Italic
                                 ),

@@ -6,17 +6,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.TextUnitType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.state.TextMessage
@@ -38,18 +34,11 @@ fun FancyTopBar(
         title = {
             Text(
                 text = currentTitle,
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    color = Color.DarkGray,
-                    fontWeight = FontWeight.Bold
-                ),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
-                letterSpacing = TextUnit(1.2f, TextUnitType.Sp)
             )
         },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.White,
-            titleContentColor = Color.DarkGray.copy(alpha = 0.9f)
-        ),
         navigationIcon = {
             when (targetDestination) {
                 Destination.DetailsScreen -> {
@@ -79,36 +68,26 @@ fun FancyTopBar(
                 Destination.AddCardScreen -> {
                     if (uiState.isSaveCardActionRequired) {
                         val cardState by addCardViewModel.uiState.collectAsStateWithLifecycle()
-                        SaveCardAction {
+                        SaveCardAction(
+                            addCardViewModel
+                        ) {
                             with(cardState) {
-                                when {
-                                    currentCardName.isNullOrEmpty() -> {
-                                        viewModel.sendEvent(TextMessage.ERROR_NO_CARD_NAME)
-                                    }
-
-                                    currentCardNumber.isNullOrEmpty() -> {
-                                        viewModel.sendEvent(TextMessage.ERROR_NO_CARD_NUMBER)
-                                    }
-
-                                    else -> {
-                                        if (currentCardBrand != null) {
-                                            viewModel.addCardWithExistingBrand(
-                                                currentCardName,
-                                                currentCardNumber,
-                                                currentCardBrand
-                                            )
-                                            addCardViewModel.resetCurrentData()
-                                        } else if (currentCardColor != null) {
-                                            viewModel.addCardWithoutBrand(
-                                                currentCardName,
-                                                currentCardNumber,
-                                                currentCardColor
-                                            )
-                                            addCardViewModel.resetCurrentData()
-                                        } else {
-                                            viewModel.sendEvent(TextMessage.ERROR_NO_CARD_STYLE)
-                                        }
-                                    }
+                                if (currentCardBrand != null) {
+                                    viewModel.addCardWithExistingBrand(
+                                        currentCardName,
+                                        currentCardNumber,
+                                        currentCardBrand
+                                    )
+                                    addCardViewModel.resetCurrentData()
+                                } else if (currentCardColor != null) {
+                                    viewModel.addCardWithoutBrand(
+                                        currentCardName,
+                                        currentCardNumber,
+                                        currentCardColor
+                                    )
+                                    addCardViewModel.resetCurrentData()
+                                } else {
+                                    viewModel.sendEvent(TextMessage.ERROR_NO_CARD_STYLE)
                                 }
                             }
                         }

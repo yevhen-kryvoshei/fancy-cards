@@ -1,3 +1,5 @@
+@file:Suppress("COMPOSE_APPLIER_CALL_MISMATCH")
+
 package com.ninevastudios.fancycards.presentation.components
 
 import android.content.Context
@@ -80,7 +82,7 @@ actual fun ScannerView(
                 previewView
             }
         )
-        OverlayView(addCardViewModel)
+        OverlayView(addCardViewModel, paddingValues)
     }
 }
 

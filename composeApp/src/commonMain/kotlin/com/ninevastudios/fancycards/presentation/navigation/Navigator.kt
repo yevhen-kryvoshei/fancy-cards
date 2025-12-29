@@ -31,14 +31,14 @@ class DefaultNavigator(
         destination: Destination,
         navOptions: NavOptionsBuilder.() -> Unit
     ) {
-        _navigationActions.send(
-            NavigationAction.Navigate(
-                destination = destination,
-                navOptions = navOptions,
-            )
-        )
         if (_currentDestination != destination) {
             _currentDestination = destination
+            _navigationActions.send(
+                NavigationAction.Navigate(
+                    destination = destination,
+                    navOptions = navOptions,
+                )
+            )
         }
     }
 
