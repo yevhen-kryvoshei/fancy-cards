@@ -2,7 +2,6 @@ package com.ninevastudios.fancycards.presentation.navigation
 
 import androidx.navigation.NavOptionsBuilder
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.consume
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
 
@@ -16,6 +15,8 @@ interface Navigator {
     )
 
     suspend fun navigateUp()
+
+    suspend fun rememberCurrentDestination(destination: Destination)
 }
 
 class DefaultNavigator(
@@ -24,7 +25,7 @@ class DefaultNavigator(
     private val _navigationActions = Channel<NavigationAction>()
     override val navigationActions = _navigationActions.receiveAsFlow()
 
-    private var _currentDestination: Destination = Destination.CarouselScreen
+    private var _currentDestination: Destination = Destination.Screen.Carousel
     override val currentDestination = _currentDestination
 
     override suspend fun navigate(
@@ -43,8 +44,11 @@ class DefaultNavigator(
     }
 
     override suspend fun navigateUp() {
-        _currentDestination = Destination.MainGraph
         _navigationActions.send(NavigationAction.NavigateUp)
+    }
+
+    override suspend fun rememberCurrentDestination(destination: Destination) {
+        _currentDestination = destination
     }
 
 }

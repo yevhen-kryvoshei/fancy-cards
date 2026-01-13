@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -14,13 +15,16 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
 import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.navigation.NavigationAction
 import com.ninevastudios.fancycards.presentation.navigation.Navigator
-import com.ninevastudios.fancycards.presentation.screen.addcard.AddCardScreen
+import com.ninevastudios.fancycards.presentation.navigation.toDestination
+import com.ninevastudios.fancycards.presentation.screen.addcard.BrandSelectionScreen
+import com.ninevastudios.fancycards.presentation.screen.addcard.CardConfirmationScreen
+import com.ninevastudios.fancycards.presentation.screen.addcard.ScanCardScreen
 import com.ninevastudios.fancycards.presentation.screen.carousel.ui.CarouselScreen
 import com.ninevastudios.fancycards.presentation.screen.settings.ui.SettingsScreen
 import com.ninevastudios.fancycards.presentation.screen.tiles.ui.TilesScreen
@@ -45,7 +49,7 @@ fun FancyNavigation(
         navController = navController,
         startDestination = navigator.startDestination,
     ) {
-        navigation<Destination.MainGraph>(
+        navigation<Destination.Route.Main>(
             enterTransition = {
                 fadeIn(
                     animationSpec = tween(300)
@@ -56,31 +60,49 @@ fun FancyNavigation(
                     animationSpec = tween(300)
                 )
             },
-            startDestination = Destination.CarouselScreen,
+            startDestination = Destination.Screen.Carousel,
         ) {
-            composable<Destination.CarouselScreen> {
+            composable<Destination.Screen.Carousel> {
                 CarouselScreen(
                     paddingValues = innerPadding,
                     viewModel = viewModel,
                 )
             }
-            composable<Destination.TilesScreen> {
+            composable<Destination.Screen.Tiles> {
                 TilesScreen(
                     paddingValues = innerPadding,
                     viewModel = viewModel,
                 )
             }
-            composable<Destination.SettingsScreen> {
-                val args = it.toRoute<Destination.SettingsScreen>()
+            composable<Destination.Screen.Settings> {
+//                val args = it.toRoute<Destination.Screen.Settings>()
                 SettingsScreen(
                     paddingValues = innerPadding,
                     viewModel = viewModel
                 )
             }
-            composable<Destination.AddCardScreen> {
-                AddCardScreen(
+        }
+        navigation<Destination.Route.AddCard>(
+            startDestination = Destination.Screen.BrandSelection
+        ) {
+            composable<Destination.Screen.BrandSelection> {
+                BrandSelectionScreen(
                     paddingValues = innerPadding,
-                    viewModel = viewModel,
+                    mainViewModel = viewModel,
+                    addCardViewModel = addCardViewModel
+                )
+            }
+            composable<Destination.Screen.ScanCard> {
+                ScanCardScreen(
+                    paddingValues = innerPadding,
+                    mainViewModel = viewModel,
+                    addCardViewModel = addCardViewModel,
+                )
+            }
+            composable<Destination.Screen.CardConfirmation> {
+                CardConfirmationScreen(
+                    paddingValues = innerPadding,
+                    mainViewModel = viewModel,
                     addCardViewModel = addCardViewModel
                 )
             }
@@ -103,14 +125,8 @@ private fun ObserverNavigation(
                             route = action.destination,
                         ) {
                             action.navOptions(this)
-                            if (action.destination == Destination.AddCardScreen) {
-                                popUpTo(Destination.TilesScreen) {
-                                    inclusive = false
-                                }
-                            } else {
-                                popUpTo(Destination.MainGraph) {
-                                    inclusive = true
-                                }
+                            popUpTo(action.popUpTo.toString()) {
+                                inclusive = action.isInclusive
                             }
                         }
 
@@ -119,5 +135,10 @@ private fun ObserverNavigation(
                 }
             }
         }
+    }
+    val navBackStackEntries by navController.currentBackStackEntryAsState()
+    LaunchedEffect(navBackStackEntries) {
+        val route = navBackStackEntries?.destination?.route
+        navigator.rememberCurrentDestination(route.toDestination())
     }
 }

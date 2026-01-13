@@ -33,12 +33,12 @@ import com.google.mlkit.vision.common.InputImage
 import com.ninevastudios.fancycards.domain.allFormats
 import com.ninevastudios.fancycards.domain.asFormat
 import com.ninevastudios.fancycards.domain.toBarcodeScannerOptions
-import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
+import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 
 @Composable
 actual fun ScannerView(
     paddingValues: PaddingValues,
-    addCardViewModel: AddCardViewModel,
+    mainViewModel: MainViewModel,
     onScanSuccess: (String) -> Unit,
     onScannedFailed: (String) -> Unit,
 ) {
@@ -82,7 +82,7 @@ actual fun ScannerView(
                 previewView
             }
         )
-        OverlayView(addCardViewModel, paddingValues)
+        OverlayView(mainViewModel, paddingValues)
     }
 }
 

@@ -27,6 +27,7 @@
     <string name="label_save">Save</string>
     <string name="label_delete">Delete</string>
     <string name="label_not_implemented">Not implemented yet</string>
+    <string name="label_brand_search">Search brand</string>
 
     <!--content description(contentDescription parameter) labels-->
     <string name="description_card_search">Card search</string>
@@ -40,7 +41,9 @@
     <string name="description_brand_logo">Brand logo</string>
     <string name="description_add_card">Add card</string>
     <string name="description_favorite">Toggle card as favorite</string>
+    <string name="description_brand_search">Brand search</string>
 
+    <string name="btn_custom_card">Add custom card</string>
     <string name="btn_import_from_image">Import from image</string>
     <string name="btn_enter_number_manually">Enter number manually</string>
     <string name="btn_scan_card_number">Scan card number</string>

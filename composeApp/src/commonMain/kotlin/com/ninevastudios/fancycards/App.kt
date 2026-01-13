@@ -41,7 +41,7 @@ fun App(
             },
             floatingActionButton = {
                 when (uiState.currentDestination) {
-                    Destination.TilesScreen -> {
+                    Destination.Screen.Tiles -> {
                         AddCardAction {
                             viewModel.goToAddCardScreen()
                         }

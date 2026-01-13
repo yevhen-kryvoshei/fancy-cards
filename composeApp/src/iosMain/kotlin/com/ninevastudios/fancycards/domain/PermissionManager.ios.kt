@@ -11,7 +11,7 @@ import platform.AVFoundation.authorizationStatusForMediaType
 import platform.AVFoundation.requestAccessForMediaType
 
 @Composable
-internal actual fun checkCameraPermission(): CameraPermissionStatus {
+actual fun checkCameraPermission(): CameraPermissionStatus {
     return when (AVCaptureDevice.authorizationStatusForMediaType(AVMediaTypeVideo)) {
         AVAuthorizationStatusAuthorized -> CameraPermissionStatus.GRANTED
         AVAuthorizationStatusDenied -> CameraPermissionStatus.DENIED
@@ -22,7 +22,7 @@ internal actual fun checkCameraPermission(): CameraPermissionStatus {
 }
 
 @Composable
-internal actual fun requestCameraPermission(
+actual fun requestCameraPermission(
     onPermissionResult: (CameraPermissionStatus) -> Unit
 ) {
     AVCaptureDevice.requestAccessForMediaType(AVMediaTypeVideo) { granted ->

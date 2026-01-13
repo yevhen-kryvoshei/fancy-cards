@@ -42,10 +42,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ninevastudios.fancycards.data.CardWithBrand
+import com.ninevastudios.fancycards.presentation.navigation.Destination
 import com.ninevastudios.fancycards.presentation.theme.smallCardShape
 import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
 import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
+import fancycards.composeapp.generated.resources.description_brand_search
 import fancycards.composeapp.generated.resources.description_card_search
 import fancycards.composeapp.generated.resources.description_clear_search_text
 import fancycards.composeapp.generated.resources.description_close_action
@@ -54,6 +56,7 @@ import fancycards.composeapp.generated.resources.description_edit_card
 import fancycards.composeapp.generated.resources.description_go_back_action
 import fancycards.composeapp.generated.resources.err_card_name_same
 import fancycards.composeapp.generated.resources.err_card_number_length
+import fancycards.composeapp.generated.resources.label_brand_search
 import fancycards.composeapp.generated.resources.label_cancel
 import fancycards.composeapp.generated.resources.label_card_search
 import fancycards.composeapp.generated.resources.label_confirm
@@ -99,6 +102,13 @@ fun SearchCardAction(
     viewModel: MainViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val searchTextRes = when (uiState.currentDestination) {
+        Destination.Screen.Tiles -> stringResource(Res.string.label_card_search) to
+            stringResource(Res.string.description_card_search)
+        Destination.Screen.BrandSelection -> stringResource(Res.string.label_brand_search) to
+            stringResource(Res.string.description_brand_search)
+        else -> null
+    }
     var isSearchBarShown by rememberSaveable { mutableStateOf(false) }
     val state = rememberSearchBarState()
     val textFieldState = rememberTextFieldState()
@@ -114,13 +124,13 @@ fun SearchCardAction(
         ) {
             Icon(
                 imageVector = Icons.Outlined.Search,
-                contentDescription = stringResource(Res.string.description_card_search)
+                contentDescription = searchTextRes?.second
             )
         }
     }
 
     if (isSearchBarShown) {
-        viewModel.onCardSearch(searchQuery)
+        viewModel.onSearch(searchQuery)
         val scope = rememberCoroutineScope()
         LaunchedEffect(Unit) {
             focusRequester.requestFocus()
@@ -150,21 +160,21 @@ fun SearchCardAction(
                             }
                         }.text.toString()
                         scope.launch {
-                            viewModel.onCardSearch(it)
+                            viewModel.onSearch(it)
                         }
                     },
                     placeholder = {
                         Text(
-                            stringResource(Res.string.label_card_search)
+                            text = searchTextRes?.first.orEmpty()
                         )
                     },
                     trailingIcon = {
                         IconButton(
                             onClick = {
                                 searchQuery = ""
-                                viewModel.onCardSearch(searchQuery)
-                                isSearchBarShown = false
+                                viewModel.onSearch(searchQuery)
                                 viewModel.toggleSearchIsActive(false)
+                                isSearchBarShown = false
                             }
                         ) {
                             Icon(
@@ -179,7 +189,7 @@ fun SearchCardAction(
             },
         )
     } else {
-        viewModel.onCardSearch("")
+        viewModel.onSearch("")
     }
 }
 

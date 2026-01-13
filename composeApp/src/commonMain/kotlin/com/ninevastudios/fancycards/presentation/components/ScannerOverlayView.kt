@@ -14,14 +14,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.ninevastudios.fancycards.presentation.theme.commonCardShape
-import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
+import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import fancycards.composeapp.generated.resources.Res
 import fancycards.composeapp.generated.resources.btn_enter_number_manually
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun OverlayView(
-    addCardViewModel: AddCardViewModel,
+    mainViewModel: MainViewModel,
     paddingValues: PaddingValues
 ) {
     Column(
@@ -46,7 +46,7 @@ internal fun OverlayView(
         ) {
             CommonButton(
                 text = stringResource(Res.string.btn_enter_number_manually),
-            ) { addCardViewModel.setNeedToScanCard(false) }
+            ) { mainViewModel.goToCardConfirmationScreen() }
         }
     }
 }

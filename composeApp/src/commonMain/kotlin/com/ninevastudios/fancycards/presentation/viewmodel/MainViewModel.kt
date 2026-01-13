@@ -60,7 +60,6 @@ class MainViewModel(
     private var isSaving = false
 
     private fun loadData() {
-        println("MY_LOG --- loadData()")
         getCardsData()
         getAllBrands()
         dataInitializer.initData()
@@ -209,21 +208,34 @@ class MainViewModel(
         }
     }
 
-    fun setUiStateToAddCard() {
+    fun setUiStateToBrandSelection() {
         setToolbarTitle(Res.string.label_add_custom_card)
-        setTobBarActionsForDestination(Destination.AddCardScreen)
+        setTobBarActionsForDestination(Destination.Screen.BrandSelection)
+        toggleBottomNavBarVisibility(false)
+
+    }
+
+    fun setUiStateToScanCard() {
+        setToolbarTitle(null)
+        setTobBarActionsForDestination(Destination.Screen.ScanCard)
+        toggleBottomNavBarVisibility(false)
+    }
+
+    fun setUiStateToCardConfirmation() {
+        setToolbarTitle(Res.string.label_add_custom_card)
+        setTobBarActionsForDestination(Destination.Screen.CardConfirmation)
         toggleBottomNavBarVisibility(false)
     }
 
     fun setUiStateToCardsList() {
         setToolbarTitle(Res.string.label_available_cards)
-        setTobBarActionsForDestination(Destination.TilesScreen)
+        setTobBarActionsForDestination(Destination.Screen.Tiles)
         toggleBottomNavBarVisibility(true)
     }
 
     fun setUiStateToCardDetails(topBarTitle: String) {
         setToolbarTitle(topBarTitle)
-        setTobBarActionsForDestination(Destination.DetailsScreen)
+        setTobBarActionsForDestination(Destination.Screen.Details)
         toggleBottomNavBarVisibility(false)
     }
 
@@ -253,7 +265,7 @@ class MainViewModel(
         }
     }
 
-    fun setToolbarTitle(title: String) {
+    fun setToolbarTitle(title: String?) {
         viewModelScope.launch {
             _uiState.update { state ->
                 state.copy(
@@ -301,45 +313,72 @@ class MainViewModel(
         }
     }
 
-    fun onCardSearch(query: String) {
+    fun onSearch(query: String) {
         viewModelScope.launch {
-            if (query.isNotEmpty()) {
-                _uiState.update { state ->
-                    state.copy(lastSearchedQuery = query)
+            _uiState.update { state ->
+                state.copy(lastSearchedQuery = query)
+            }
+            when (_uiState.value.currentDestination) {
+                Destination.Screen.Tiles -> {
+                    if (query.isNotEmpty()) {
+                        val sortedList = _uiState.value.allUserCards.filter { (card, brand) ->
+                            card.number.contains(
+                                query,
+                                true
+                            )
+                                || brand.name.contains(
+                                query,
+                                true
+                            )
+                        }
+                        _uiState.update { state ->
+                            state.copy(allCardsFiltered = sortedList)
+                        }
+                    } else {
+                        _uiState.update { state ->
+                            state.copy(
+                                allCardsFiltered = state.allUserCards,
+                                lastSearchedQuery = null
+                            )
+                        }
+                    }
                 }
-                val sortedList = _uiState.value.allUserCards.filter { (card, brand) ->
-                    card.number.contains(
-                        query,
-                        true
-                    )
-                        || brand.name.contains(
-                        query,
-                        true
-                    )
+
+                Destination.Screen.BrandSelection -> {
+                    if (query.isNotEmpty()) {
+                        val sortedList = _uiState.value.allBrands.filter { brand ->
+                            brand.name.contains(
+                                query,
+                                true
+                            )
+                        }
+                        _uiState.update { state ->
+                            state.copy(allBrandsFiltered = sortedList)
+                        }
+                    } else {
+                        _uiState.update { state ->
+                            state.copy(
+                                allBrandsFiltered = state.allBrands,
+                                lastSearchedQuery = null
+                            )
+                        }
+                    }
                 }
-                _uiState.update { state ->
-                    state.copy(allCardsFiltered = sortedList)
-                }
-            } else {
-                _uiState.update { state ->
-                    state.copy(
-                        allCardsFiltered = state.allUserCards,
-                        lastSearchedQuery = null
-                    )
-                }
+
+                else -> {}
             }
         }
     }
 
     fun goToCarouselScreen() {
         viewModelScope.launch {
-            navigator.navigate(Destination.CarouselScreen)
+            navigator.navigate(Destination.Screen.Carousel)
         }
     }
 
     fun goToTilesScreen() {
         viewModelScope.launch {
-            navigator.navigate(Destination.TilesScreen)
+            navigator.navigate(Destination.Screen.Tiles)
         }
     }
 
@@ -356,13 +395,25 @@ class MainViewModel(
 
     fun goToAddCardScreen() {
         viewModelScope.launch {
-            navigator.navigate(Destination.AddCardScreen)
+            navigator.navigate(Destination.Route.AddCard)
             _uiState.update { state ->
                 state.copy(
                     isSearchActive = false,
                     lastNavIndex = 1
                 )
             }
+        }
+    }
+
+    fun goToScanCardScreen() {
+        viewModelScope.launch {
+            navigator.navigate(Destination.Screen.ScanCard)
+        }
+    }
+
+    fun goToCardConfirmationScreen() {
+        viewModelScope.launch {
+            navigator.navigate(Destination.Screen.CardConfirmation)
         }
     }
 
@@ -425,18 +476,6 @@ class MainViewModel(
                 _uiState.update { state ->
                     state.copy(
                         allBrands = brands
-                    )
-                }
-            }
-        }
-    }
-
-    fun updateSaveButtonState(showSaveButton: Boolean) {
-        viewModelScope.launch {
-            repository.getAllBrands().collect { brands ->
-                _uiState.update { state ->
-                    state.copy(
-                        isSaveCardActionRequired = showSaveButton
                     )
                 }
             }

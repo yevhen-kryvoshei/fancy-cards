@@ -48,7 +48,7 @@ internal fun FancyCardsList(
         when {
             uiState.isLoadingData -> LoadingView()
             uiState.favoriteCards.isNotEmpty() -> {
-                viewModel.setTobBarActionsForDestination(Destination.CarouselScreen)
+                viewModel.setTobBarActionsForDestination(Destination.Screen.Carousel)
 
                 val pageCount = uiState.favoriteCards.size
                 val pagerState =
@@ -86,7 +86,7 @@ internal fun FancyCardsList(
 private fun EmptyListView(
     viewModel: MainViewModel
 ) {
-    viewModel.setTobBarActionsForDestination(Destination.CarouselScreen)
+    viewModel.setTobBarActionsForDestination(Destination.Screen.Carousel)
     viewModel.setToolbarTitle(Res.string.label_favorites_cards)
     Text(
         modifier = Modifier.fillMaxSize()

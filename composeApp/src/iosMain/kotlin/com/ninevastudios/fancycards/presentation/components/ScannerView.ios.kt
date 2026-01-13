@@ -13,7 +13,7 @@ import androidx.compose.ui.viewinterop.UIKitView
 import com.ninevastudios.fancycards.domain.allFormats
 import com.ninevastudios.fancycards.domain.asFormat
 import com.ninevastudios.fancycards.domain.toMetadataObjectTypes
-import com.ninevastudios.fancycards.presentation.viewmodel.AddCardViewModel
+import com.ninevastudios.fancycards.presentation.viewmodel.MainViewModel
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCObjectVar
@@ -54,7 +54,7 @@ import platform.darwin.dispatch_get_main_queue
 @Composable
 actual fun ScannerView(
     paddingValues: PaddingValues,
-    addCardViewModel: AddCardViewModel,
+    mainViewModel: MainViewModel,
     onScanSuccess: (String) -> Unit,
     onScannedFailed: (String) -> Unit,
 ) {
@@ -69,7 +69,7 @@ actual fun ScannerView(
             modifier = Modifier.fillMaxSize(),
             factory = { uiView }
         )
-        OverlayView(addCardViewModel, paddingValues)
+        OverlayView(mainViewModel, paddingValues)
     }
 }
 

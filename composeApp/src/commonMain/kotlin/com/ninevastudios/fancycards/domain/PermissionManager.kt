@@ -3,10 +3,10 @@ package com.ninevastudios.fancycards.domain
 import androidx.compose.runtime.Composable
 
 @Composable
-internal expect fun checkCameraPermission(): CameraPermissionStatus
+expect fun checkCameraPermission(): CameraPermissionStatus
 
 @Composable
-internal expect fun requestCameraPermission(
+expect fun requestCameraPermission(
     onPermissionResult: (CameraPermissionStatus) -> Unit
 )
 

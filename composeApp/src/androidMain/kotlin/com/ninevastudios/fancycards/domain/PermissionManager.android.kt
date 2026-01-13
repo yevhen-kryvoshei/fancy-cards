@@ -12,7 +12,7 @@ import androidx.core.content.ContextCompat
 import kotlinx.coroutines.delay
 
 @Composable
-internal actual fun checkCameraPermission(): CameraPermissionStatus {
+actual fun checkCameraPermission(): CameraPermissionStatus {
     return when (ContextCompat.checkSelfPermission(
         LocalContext.current,
         Manifest.permission.CAMERA
@@ -23,7 +23,7 @@ internal actual fun checkCameraPermission(): CameraPermissionStatus {
 }
 
 @Composable
-internal actual fun requestCameraPermission(
+actual fun requestCameraPermission(
     onPermissionResult: (CameraPermissionStatus) -> Unit
 ) {
     val requestPermissionLauncher = rememberLauncherForActivityResult(

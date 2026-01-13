@@ -24,12 +24,13 @@ fun FancyTopBar(
     viewModel: MainViewModel,
     addCardViewModel: AddCardViewModel
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val title = uiState.currentScreenTitle.orEmpty()
+    val mainUiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val addCardUiState by addCardViewModel.uiState.collectAsStateWithLifecycle()
+    val title = mainUiState.currentScreenTitle.orEmpty()
     var currentTitle by remember { mutableStateOf(title) }
-    val targetDestination = uiState.currentDestination
-    val currentSelectedCard = uiState.currentSelectedCard
-    currentTitle = if (uiState.isSearchActive) "" else title
+    val targetDestination = mainUiState.currentDestination
+    val currentSelectedCard = mainUiState.currentSelectedCard
+    currentTitle = if (mainUiState.isSearchActive) "" else title
     TopAppBar(
         title = {
             Text(
@@ -41,11 +42,13 @@ fun FancyTopBar(
         },
         navigationIcon = {
             when (targetDestination) {
-                Destination.DetailsScreen -> {
+                Destination.Screen.Details -> {
                     CloseAction { viewModel.closeDetailsScreen() }
                 }
 
-                Destination.AddCardScreen -> {
+                Destination.Screen.BrandSelection,
+                Destination.Screen.ScanCard,
+                Destination.Screen.CardConfirmation -> {
                     BackAction { viewModel.goBack() }
                 }
 
@@ -54,41 +57,39 @@ fun FancyTopBar(
         },
         actions = {
             when (targetDestination) {
-                Destination.TilesScreen -> {
+                Destination.Screen.Tiles, Destination.Screen.BrandSelection -> {
                     SearchCardAction(viewModel)
                 }
 
-                Destination.DetailsScreen -> {
+                Destination.Screen.Details -> {
                     if (currentSelectedCard != null) {
                         EditCardAction(currentSelectedCard, viewModel)
                         DeleteCardAction(currentSelectedCard, viewModel)
                     }
                 }
 
-                Destination.AddCardScreen -> {
-                    if (uiState.isSaveCardActionRequired) {
-                        val cardState by addCardViewModel.uiState.collectAsStateWithLifecycle()
-                        SaveCardAction(
-                            addCardViewModel
-                        ) {
-                            with(cardState) {
-                                if (currentCardBrand != null) {
-                                    viewModel.addCardWithExistingBrand(
-                                        currentCardName,
-                                        currentCardNumber,
-                                        currentCardBrand
-                                    )
-                                    addCardViewModel.resetCurrentData()
-                                } else if (currentCardColor != null) {
-                                    viewModel.addCardWithoutBrand(
-                                        currentCardName,
-                                        currentCardNumber,
-                                        currentCardColor
-                                    )
-                                    addCardViewModel.resetCurrentData()
-                                } else {
-                                    viewModel.sendEvent(TextMessage.ERROR_NO_CARD_STYLE)
-                                }
+                Destination.Screen.CardConfirmation -> {
+                    val cardState by addCardViewModel.uiState.collectAsStateWithLifecycle()
+                    SaveCardAction(
+                        addCardViewModel
+                    ) {
+                        with(cardState) {
+                            if (currentCardBrand != null) {
+                                viewModel.addCardWithExistingBrand(
+                                    currentCardName,
+                                    currentCardNumber,
+                                    currentCardBrand
+                                )
+                                addCardViewModel.resetCurrentData()
+                            } else if (currentCardColor != null) {
+                                viewModel.addCardWithoutBrand(
+                                    currentCardName,
+                                    currentCardNumber,
+                                    currentCardColor
+                                )
+                                addCardViewModel.resetCurrentData()
+                            } else {
+                                viewModel.sendEvent(TextMessage.ERROR_NO_CARD_STYLE)
                             }
                         }
                     }

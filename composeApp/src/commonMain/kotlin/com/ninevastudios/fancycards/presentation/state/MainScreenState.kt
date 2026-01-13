@@ -9,15 +9,15 @@ data class MainScreenState(
     val allCardsFiltered: List<CardWithBrand> = emptyList(),
     val favoriteCards: List<CardWithBrand> = emptyList(),
     val allBrands: List<Brand> = emptyList(),
+    val allBrandsFiltered: List<Brand> = emptyList(),
     val currentFavoriteItem: Int = 0,
     val currentScreenTitle: String? = null,
-    val currentDestination: Destination = Destination.CarouselScreen,
+    val currentDestination: Destination = Destination.Screen.Carousel,
     val currentSelectedCard: CardWithBrand? = null,
     val isLoadingData: Boolean = false,
     val isNavBarRequired: Boolean = true,
     val isFullBrightnessRequired: Boolean = false,
     val lastNavIndex: Int = 0,
-    val isSaveCardActionRequired: Boolean = false,
     val isSearchActive: Boolean = false,
     val lastSearchedQuery: String? = null
 )

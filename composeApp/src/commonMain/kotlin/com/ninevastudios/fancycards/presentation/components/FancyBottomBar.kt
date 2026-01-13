@@ -43,7 +43,7 @@ fun FancyBottomBar(
                     onClick = {
                         selectedItemIndex = index
                         item.onClickedAction.invoke()
-                        if (uiState.currentDestination != Destination.TilesScreen) {
+                        if (uiState.currentDestination != Destination.Screen.Tiles) {
                             viewModel.toggleSearchIsActive(false)
                         }
                     },

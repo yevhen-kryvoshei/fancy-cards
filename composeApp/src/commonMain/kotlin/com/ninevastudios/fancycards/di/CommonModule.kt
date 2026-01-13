@@ -18,7 +18,7 @@ import org.koin.dsl.module
  */
 val commonModule = module {
     single<Navigator> {
-        DefaultNavigator(startDestination = Destination.MainGraph)
+        DefaultNavigator(startDestination = Destination.Route.Main)
     }
     single<FancyCardsDao> { get<FancyCardsDB>().getDao() }
     single<FancyCardsRepository> { FancyCardsRepositoryImpl(get(), get()) }

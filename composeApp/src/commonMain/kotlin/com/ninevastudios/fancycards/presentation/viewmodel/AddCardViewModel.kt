@@ -62,6 +62,14 @@ class AddCardViewModel() : ViewModel() {
         }
     }
 
+    fun setCardBrandAsCustom(isCustom: Boolean) {
+        viewModelScope.launch {
+            _uiState.update { state ->
+                state.copy(isCustomBrand = isCustom)
+            }
+        }
+    }
+
     fun resetCurrentData() {
         viewModelScope.launch {
             _uiState.update { state ->
